@@ -2,17 +2,17 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev.legacyforge' version '2.0.121'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
-version = "${mod_version}-mc${minecraft_version}-forge"
+version = mod_version
 group = mod_group_id
 base.archivesName = mod_id
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-legacyForge {
-    version = "${minecraft_version}-${forge_version}"
+neoForge {
+    version = project.neo_version
 
     runs {
         client {
@@ -31,8 +31,8 @@ legacyForge {
             programArgument file('src/generated/resources/').absolutePath
             programArgument '--existing'
             programArgument file('src/main/resources/').absolutePath
-            systemProperty 'plerocottage.resources', file('src/main/resources/').absolutePath
             gameDirectory = project.file('run-data')
+            systemProperty 'plerocottage.resources', file('src/main/resources').absolutePath
         }
 
         configureEach {
@@ -54,14 +54,14 @@ sourceSets.main.resources {
     exclude '.cache/**'
 }
 
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs << '-Xlint:-removal'
-}
-
-mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
-    config "${mod_id}.mixins.json"
+    options.compilerArgs << '-Xmaxerrs' << '10000'
 }
 
 repositories {
@@ -74,11 +74,6 @@ repositories {
             includeGroupByRegex 'software\\.bernie.*'
             includeGroup 'com.eliotlash.mclib'
         }
-    }
-
-    maven {
-        name = "Progwml6's maven"
-        url = "https://dvs1.progwml6.com/files/maven/"
     }
 
     maven {
@@ -96,17 +91,14 @@ repositories {
 }
 
 dependencies {
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-
-    modImplementation "software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}"
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"
-    modRuntimeOnly "mezz.jei:jei-${minecraft_version}-forge:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
-    // 可选模组兼容仅在编译期使用其 API，不将依赖带入本模组运行时。
-    modCompileOnly "maven.modrinth:jade:${jade_version}"
-    modCompileOnly "maven.modrinth:farmers-delight:${farmers_delight_version}"
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    compileOnly "maven.modrinth:farmers-delight:${farmers_delight_version}"
 }
 
 processResources {
@@ -115,19 +107,22 @@ processResources {
     def replaceProperties = [
         minecraft_version      : minecraft_version,
         minecraft_version_range: minecraft_version_range,
-        forge_version          : forge_version,
-        forge_version_range    : forge_version_range,
+        neo_version            : neo_version,
+        neo_version_range      : neo_version_range,
         loader_version_range   : loader_version_range,
         mod_id                 : mod_id,
         geckolib_version       : geckolib_version,
         mod_name               : mod_name,
         mod_license            : mod_license,
         mod_version            : mod_version,
-        mod_authors             : mod_authors,
-        mod_description        : mod_description
+        mod_authors            : mod_authors,
+        mod_description        : mod_description,
+        jei_version            : jei_version,
+        jade_version           : jade_version,
+        farmers_delight_version: farmers_delight_version
     ]
     inputs.properties replaceProperties
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]
     }
     exclude '.cache/**'
@@ -142,7 +137,6 @@ jar {
         'Implementation-Title'    : project.name,
         'Implementation-Version'  : project.jar.archiveVersion,
         'Implementation-Vendor'    : mod_authors,
-        'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-        'MixinConfigs'            : "${mod_id}.mixins.json"
+        'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
     ])
 }

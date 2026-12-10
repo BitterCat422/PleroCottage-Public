@@ -9,45 +9,52 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 logoFile="plerocottage.png"
 description='''${mod_description}'''
+enumExtensions="META-INF/enumextensions.json"
+
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"
 
 [[dependencies.${mod_id}]]
-modId="forge"
-mandatory=true
-versionRange="${forge_version_range}"
+modId="neoforge"
+type="required"
+versionRange="${neo_version_range}"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="minecraft"
-mandatory=true
+type="required"
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="geckolib"
-mandatory=true
+type="required"
 versionRange="[${geckolib_version},)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="jei"
-mandatory=false
-versionRange="[15.20.0.112,)"
+type="optional"
+versionRange="[${jei_version},)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="jade"
-mandatory=false
-versionRange="[11,)"
+type="optional"
+versionRange="[15,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="farmersdelight"
-mandatory=false
-versionRange="[1.20.1-1.3.4,)"
+type="optional"
+versionRange="[${farmers_delight_version},)"
 ordering="AFTER"
 side="BOTH"

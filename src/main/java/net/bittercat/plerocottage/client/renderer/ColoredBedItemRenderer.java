@@ -1,6 +1,9 @@
 package net.bittercat.plerocottage.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -31,15 +34,15 @@ public final class ColoredBedItemRenderer extends BlockEntityWithoutLevelRendere
 
     private static final class BlockStateHolder {
         // 物品形态每帧都要画，方块实体只建一次
-        private static final java.util.Map<net.minecraft.world.level.block.Block, BlockEntity> ITEM_ENTITIES =
-            new java.util.HashMap<>();
+        private static final Map<Block, BlockEntity> ITEM_ENTITIES =
+            new HashMap<>();
 
         private static void render(BedBlock bed, PoseStack poseStack, MultiBufferSource buffers,
                                    int packedLight, int packedOverlay) {
             BlockEntity blockEntity = ITEM_ENTITIES.computeIfAbsent(bed,
                 block -> bed.newBlockEntity(BlockPos.ZERO, bed.defaultBlockState()));
             if (blockEntity != null) {
-                net.minecraft.client.Minecraft.getInstance().getBlockEntityRenderDispatcher()
+                Minecraft.getInstance().getBlockEntityRenderDispatcher()
                     .renderItem(blockEntity, poseStack, buffers, packedLight, packedOverlay);
             }
         }

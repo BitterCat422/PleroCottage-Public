@@ -28,7 +28,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -67,9 +67,11 @@ import net.minecraft.world.level.levelgen.placement.SurfaceWaterDepthFilter;
 
 public final class WorldGenRegistry {
 
-    private static final HolderSet<Block> STRUCTURE_IGNORED_BLOCKS = HolderSet.direct(
-        BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.AIR),
-        BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.STRUCTURE_BLOCK));
+    private static HolderSet<Block> structureIgnoredBlocks(HolderGetter<Block> blocks) {
+        return HolderSet.direct(
+            blocks.getOrThrow(Blocks.AIR.builtInRegistryHolder().key()),
+            blocks.getOrThrow(Blocks.STRUCTURE_BLOCK.builtInRegistryHolder().key()));
+    }
 
     private static final List<StructureTree> ELDERBERRY_TREES = List.of(
         new StructureTree("elderberry_tree_1", -1, 0, -1),
@@ -178,7 +180,9 @@ public final class WorldGenRegistry {
         return placedKey("wild_" + species + "_tree");
     }
 
-    public static void bootstrapConfigured(BootstapContext<ConfiguredFeature<?, ?>> context) {
+    public static void bootstrapConfigured(BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        HolderGetter<Block> blockLookup = context.lookup(Registries.BLOCK);
+        HolderSet<Block> ignoredBlocks = structureIgnoredBlocks(blockLookup);
         context.register(configuredKey("mugwort"), wildFlowerPatch(FrigidGrass.BLOCK.get(), 8));
         context.register(configuredKey("hyacinth"), wildFlowerPatch(Flowers.block("hyacinth").get(), 12));
         context.register(configuredKey("mediterranean_plain_bonemeal_flowers"),
@@ -200,11 +204,11 @@ public final class WorldGenRegistry {
         }
 
         SAPLING_STRUCTURES.forEach((species, trees) ->
-            context.register(configuredKey(species + "_tree"), randomStructureTree(trees)));
+            context.register(configuredKey(species + "_tree"), randomStructureTree(ignoredBlocks, trees)));
         WILD_STRUCTURES.forEach((species, trees) ->
-            context.register(configuredKey("wild_" + species + "_tree"), randomStructureTree(trees,
+            context.register(configuredKey("wild_" + species + "_tree"), randomStructureTree(ignoredBlocks, trees,
                 species.equals("myriclave") ? Optional.of(petals("unlucky_clovers")) : Optional.empty())));
-        context.register(configuredKey("wild_dragon_fruit_cactus"), randomStructureTree(DRAGON_FRUIT_CACTUS));
+        context.register(configuredKey("wild_dragon_fruit_cactus"), randomStructureTree(ignoredBlocks, DRAGON_FRUIT_CACTUS));
 
         for (Bushes.Entry bush : Bushes.entries()) {
             if (bush.wild() != null) {
@@ -272,16 +276,16 @@ public final class WorldGenRegistry {
         return lavender;
     }
 
-    private static ConfiguredFeature<?, ?> randomStructureTree(List<StructureTree> trees) {
-        return randomStructureTree(trees, Optional.empty());
+    private static ConfiguredFeature<?, ?> randomStructureTree(HolderSet<Block> ignoredBlocks, List<StructureTree> trees) {
+        return randomStructureTree(ignoredBlocks, trees, Optional.empty());
     }
 
-    private static ConfiguredFeature<?, ?> randomStructureTree(List<StructureTree> trees,
+    private static ConfiguredFeature<?, ?> randomStructureTree(HolderSet<Block> ignoredBlocks, List<StructureTree> trees,
                                                                Optional<PinkPetalsBlock> groundPetals) {
         List<Holder<PlacedFeature>> options = new ArrayList<>();
         for (StructureTree tree : trees) {
             StructureTemplateFeatureConfig config = new StructureTemplateFeatureConfig(
-                id(tree.name()), tree.randomRotation(), tree.randomMirror(), STRUCTURE_IGNORED_BLOCKS, tree.offset(),
+                id(tree.name()), tree.randomRotation(), tree.randomMirror(), ignoredBlocks, tree.offset(),
                 groundPetals);
             ConfiguredFeature<?, ?> configured =
                 new ConfiguredFeature<>(FeatureContent.STRUCTURE_FEATURE.get(), config);
@@ -291,7 +295,7 @@ public final class WorldGenRegistry {
             new SimpleRandomFeatureConfiguration(HolderSet.direct(options)));
     }
 
-    public static void bootstrapPlaced(BootstapContext<PlacedFeature> context) {
+    public static void bootstrapPlaced(BootstrapContext<PlacedFeature> context) {
         HolderGetter<ConfiguredFeature<?, ?>> features = context.lookup(Registries.CONFIGURED_FEATURE);
         context.register(placedKey("mediterranean_plain_bonemeal_flowers"),
             new PlacedFeature(features.getOrThrow(configuredKey("mediterranean_plain_bonemeal_flowers")),
@@ -308,7 +312,7 @@ public final class WorldGenRegistry {
             if (wild == null || UNUSED_WILD_TREE_FEATURES.contains(tree.name())) {
                 continue;
             }
-            
+
             context.register(placedKey("wild_" + tree.name() + "_tree"), new PlacedFeature(
                 features.getOrThrow(configuredKey("wild_" + tree.name() + "_tree")),
                 placement(wild, tree.sapling().get())));
@@ -545,7 +549,7 @@ public final class WorldGenRegistry {
     }
 
     private static ResourceLocation id(String name) {
-        return new ResourceLocation(PleroCottage.MODID, name);
+        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, name);
     }
 }
 

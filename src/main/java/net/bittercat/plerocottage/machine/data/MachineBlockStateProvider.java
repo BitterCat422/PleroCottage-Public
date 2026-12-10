@@ -1,13 +1,15 @@
 package net.bittercat.plerocottage.machine.data;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.client.model.generators.ConfiguredModel;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blocks.FryerBlock;
 import net.bittercat.plerocottage.machine.blocks.OvenBlock;
@@ -15,7 +17,7 @@ import net.bittercat.plerocottage.machine.blocks.StockPotBlock;
 import net.bittercat.plerocottage.machine.blocks.TeapotBlock;
 import net.bittercat.plerocottage.init.BlockRegistry;
 
-public class MachineBlockStateProvider extends net.minecraftforge.client.model.generators.BlockStateProvider {
+public class MachineBlockStateProvider extends BlockStateProvider {
     public MachineBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
         super(output, PleroCottageMachine.MOD_ID, exFileHelper);
     }
@@ -39,7 +41,7 @@ public class MachineBlockStateProvider extends net.minecraftforge.client.model.g
 
     public void iceCreamMachine() {
         Block block = BlockRegistry.ICE_CREAM_MACHINE.get();
-        ResourceLocation registerKey = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation registerKey = BuiltInRegistries.BLOCK.getKey(block);
         String namespace = registerKey.getNamespace();
         String path = registerKey.getPath();
         String texture = namespace + ":block/" + path;
@@ -52,7 +54,7 @@ public class MachineBlockStateProvider extends net.minecraftforge.client.model.g
 
     public void fryer() {
         Block block = BlockRegistry.FRYER.get();
-        ResourceLocation registerKey = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation registerKey = BuiltInRegistries.BLOCK.getKey(block);
         String namespace = registerKey.getNamespace();
         String path = registerKey.getPath();
         String texture = namespace + ":block/" + path;
@@ -69,7 +71,7 @@ public class MachineBlockStateProvider extends net.minecraftforge.client.model.g
 
     public void oven() {
         Block block = BlockRegistry.OVEN.get();
-        ResourceLocation registerKey = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation registerKey = BuiltInRegistries.BLOCK.getKey(block);
         String namespace = registerKey.getNamespace();
         String path = registerKey.getPath();
         String texture1 = namespace + ":block/" + path;
@@ -91,7 +93,7 @@ public class MachineBlockStateProvider extends net.minecraftforge.client.model.g
 
     public void teapot() {
         Block block = BlockRegistry.TEAPOT.get();
-        ResourceLocation registerKey = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation registerKey = BuiltInRegistries.BLOCK.getKey(block);
         String namespace = registerKey.getNamespace();
         String path = registerKey.getPath();
         String texture = namespace + ":block/" + path;
@@ -108,7 +110,7 @@ public class MachineBlockStateProvider extends net.minecraftforge.client.model.g
 
     public void fermenter() {
         Block block = BlockRegistry.FERMENTER.get();
-        ResourceLocation registerKey = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation registerKey = BuiltInRegistries.BLOCK.getKey(block);
         String namespace = registerKey.getNamespace();
         String path = registerKey.getPath();
         String texture = namespace + ":block/" + path;
@@ -125,7 +127,7 @@ public class MachineBlockStateProvider extends net.minecraftforge.client.model.g
 
     public void cuttingBoard() {
         Block block = BlockRegistry.CUTTING_BOARD.get();
-        ResourceLocation registerKey = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation registerKey = BuiltInRegistries.BLOCK.getKey(block);
         String namespace = registerKey.getNamespace();
         String path = registerKey.getPath();
         String texture = namespace + ":block/" + path;
@@ -138,7 +140,7 @@ public class MachineBlockStateProvider extends net.minecraftforge.client.model.g
 
     public void stockPot() {
         Block block = BlockRegistry.STOCK_POT.get();
-        ResourceLocation registerKey = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation registerKey = BuiltInRegistries.BLOCK.getKey(block);
         String namespace = registerKey.getNamespace();
         String path = registerKey.getPath();
         String texture = namespace + ":block/" + path;
@@ -155,7 +157,7 @@ public class MachineBlockStateProvider extends net.minecraftforge.client.model.g
 
     public void cooktop() {
         Block block = BlockRegistry.COOKTOP.get();
-        ResourceLocation registerKey = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation registerKey = BuiltInRegistries.BLOCK.getKey(block);
         String namespace = registerKey.getNamespace();
         String path = registerKey.getPath();
         String texture = namespace + ":block/" + path;

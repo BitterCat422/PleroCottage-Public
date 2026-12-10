@@ -1,13 +1,14 @@
 package net.bittercat.plerocottage.events;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.entities.ai.TruffleDigGoal;
 import net.minecraft.world.entity.animal.Pig;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = PleroCottage.MODID)
+@EventBusSubscriber(modid = PleroCottage.MODID)
 public final class TrufflePigEvents {
 
     private TrufflePigEvents() {

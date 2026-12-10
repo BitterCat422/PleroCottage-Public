@@ -11,7 +11,8 @@ import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.client.events.MachineClientConfigSyncEvents;
@@ -186,8 +187,9 @@ public class PleroCottageMachineJeiPlugin implements IModPlugin {
         return newRecipes;
     }
 
-    public <C extends Container, T extends BaseRecipe<C>> List<T> getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType<T> recipeType) {
+    public <C extends RecipeInput, T extends BaseRecipe<C>> List<T> getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType<T> recipeType) {
         RecipeManager recipeManager = this.getRecipeManager();
-        return this.sort(recipeManager.getAllRecipesFor(recipeType));
+        List<T> recipes = recipeManager.getAllRecipesFor(recipeType).stream().map(RecipeHolder::value).toList();
+        return this.sort(recipes);
     }
 }

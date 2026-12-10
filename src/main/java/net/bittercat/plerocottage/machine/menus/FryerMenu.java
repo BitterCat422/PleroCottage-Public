@@ -12,11 +12,12 @@ import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.SmokingRecipe;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.FryerBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
@@ -28,7 +29,7 @@ import net.bittercat.plerocottage.machine.recipes.SlowFryRecipe;
 
 import static net.bittercat.plerocottage.machine.blockentities.FryerBlockEntity.INPUT_SLOTS;
 
-public class FryerMenu extends RecipeBookMenu<FryerBlockEntity.FryerCraftContainer> {
+public class FryerMenu extends RecipeBookMenu<FryerBlockEntity.FryerCraftContainer, FastFryRecipe> {
     public final Inventory playerInventory;
     public final FluidTank fluidTank;
     public final FryerBlockEntity blockEntity;
@@ -124,8 +125,8 @@ public class FryerMenu extends RecipeBookMenu<FryerBlockEntity.FryerCraftContain
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super FryerBlockEntity.FryerCraftContainer> recipe) {
-        Ingredient input = getRecipeInput(recipe);
+    public boolean recipeMatches(RecipeHolder<FastFryRecipe> holder) {
+        Ingredient input = getRecipeInput(holder.value());
         if (input.isEmpty() || this.getCookingTime() != 0) {
             return false;
         }
@@ -169,12 +170,12 @@ public class FryerMenu extends RecipeBookMenu<FryerBlockEntity.FryerCraftContain
     }
 
     @Override
-    public void handlePlacement(boolean useMaxItems, Recipe<?> recipe, ServerPlayer player) {
+    public void handlePlacement(boolean useMaxItems, RecipeHolder<?> recipeHolder, ServerPlayer player) {
         if (this.blockEntity.isRunning || this.getCookingTime() != 0
-                || !player.getRecipeBook().contains(recipe)) {
+                || !player.getRecipeBook().contains(recipeHolder)) {
             return;
         }
-        Ingredient input = getRecipeInput(recipe);
+        Ingredient input = getRecipeInput(recipeHolder.value());
         if (input.isEmpty()) {
             return;
         }
@@ -191,7 +192,7 @@ public class FryerMenu extends RecipeBookMenu<FryerBlockEntity.FryerCraftContain
                 for (int inventorySlot = 0; inventorySlot < player.getInventory().items.size(); inventorySlot++) {
                     ItemStack available = player.getInventory().getItem(inventorySlot);
                     if (available.isEmpty() || !input.test(available) || !target.mayPlace(available)
-                            || (!current.isEmpty() && !ItemStack.isSameItemSameTags(current, available))) {
+                            || (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, available))) {
                         continue;
                     }
                     int capacity = Math.min(target.getMaxStackSize(available), available.getMaxStackSize())
@@ -215,7 +216,7 @@ public class FryerMenu extends RecipeBookMenu<FryerBlockEntity.FryerCraftContain
             player.getInventory().setChanged();
             this.broadcastChanges();
         } else if (!this.recipeMatchesInput(input)) {
-            player.connection.send(new ClientboundPlaceGhostRecipePacket(this.containerId, recipe));
+            player.connection.send(new ClientboundPlaceGhostRecipePacket(this.containerId, recipeHolder));
         }
     }
 

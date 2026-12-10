@@ -45,8 +45,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 public abstract class AbstractFruitLeavesBlock<S extends Enum<S> & StringRepresentable> extends LeavesBlock
     implements BonemealableBlock {
@@ -319,14 +319,14 @@ public abstract class AbstractFruitLeavesBlock<S extends Enum<S> & StringReprese
             harvest(level, pos, state, random);
             return;
         }
-        if (ForgeHooks.onCropsGrowPre(level, pos, state, random.nextDouble() < growthChance(stage))) {
+        if (CommonHooks.canCropGrow(level, pos, state, random.nextDouble() < growthChance(stage))) {
             grow(level, pos, state, random);
-            ForgeHooks.onCropsGrowPost(level, pos, state);
+            CommonHooks.fireCropGrowPost(level, pos, state);
         }
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         if (state.getValue(PERSISTENT)) {
             
             return true;
@@ -350,8 +350,8 @@ public abstract class AbstractFruitLeavesBlock<S extends Enum<S> & StringReprese
     }
 
     @Override
-    public final InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                       InteractionHand hand, BlockHitResult hit) {
+    public final InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+                                                  BlockHitResult hit) {
         if (!isRipe(stageOf(state))) {
             return InteractionResult.PASS;
         }

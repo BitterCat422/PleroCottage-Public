@@ -2,6 +2,7 @@ package net.bittercat.plerocottage.items;
 
 import java.util.List;
 
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -16,17 +17,16 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 public final class TieredSwordItem extends SwordItem {
     private final Item repairMaterial;
     private final int burnTime;
 
     public TieredSwordItem(Tier tier, int attackDamage, Item repairMaterial, int burnTime) {
-        
-        super(tier, attackDamage - 1 - (int) tier.getAttackDamageBonus(), -2.0F,
-            new Item.Properties().durability(tier.getUses()));
+        super(tier, new Item.Properties().durability(tier.getUses())
+            .attributes(SwordItem.createAttributes(tier, attackDamage - 1 - (int) tier.getAttackDamageBonus(), -2.0F)));
         this.repairMaterial = repairMaterial;
         this.burnTime = burnTime;
     }
@@ -52,26 +52,26 @@ public final class TieredSwordItem extends SwordItem {
     }
 
     @Override
-    public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
-        return toolAction != ToolActions.SWORD_SWEEP && super.canPerformAction(stack, toolAction);
+    public boolean canPerformAction(ItemStack stack, ItemAbility toolAction) {
+        return toolAction != ItemAbilities.SWORD_SWEEP && super.canPerformAction(stack, toolAction);
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        return enchantment != Enchantments.SWEEPING_EDGE && super.canApplyAtEnchantingTable(stack, enchantment);
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return !enchantment.is(Enchantments.SWEEPING_EDGE) && super.supportsEnchantment(stack, enchantment);
     }
 
     @Override
     public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-        return EnchantmentHelper.getEnchantments(book).keySet().stream()
-            .noneMatch(enchantment -> enchantment == Enchantments.SWEEPING_EDGE)
+        return EnchantmentHelper.getEnchantmentsForCrafting(book).keySet().stream()
+            .noneMatch(enchantment -> enchantment.is(Enchantments.SWEEPING_EDGE))
             && super.isBookEnchantable(stack, book);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level level,
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
                                 List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tips.plerocottage.utensil_eating"));
     }
 }

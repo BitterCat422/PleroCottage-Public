@@ -16,7 +16,7 @@ public class WildPeanutBlock extends FlowerBlock {
     private static final int EFFECT_DURATION = 100;
 
     public WildPeanutBlock() {
-        super(() -> MobEffects.MOVEMENT_SPEED, EFFECT_DURATION, BlockBehaviour.Properties.of()
+        super(MobEffects.MOVEMENT_SPEED, EFFECT_DURATION, BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .sound(SoundType.GRASS)
             .instabreak()
@@ -25,7 +25,6 @@ public class WildPeanutBlock extends FlowerBlock {
             .pushReaction(PushReaction.DESTROY));
     }
 
-    @Override
     public int getEffectDuration() {
         return EFFECT_DURATION;
     }

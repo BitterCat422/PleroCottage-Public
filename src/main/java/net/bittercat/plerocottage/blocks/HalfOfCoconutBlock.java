@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.blockentities.HalfOfCoconutBlockEntity;
@@ -8,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -21,7 +23,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HalfOfCoconutBlock extends BaseEntityBlock {
 
+    public static final MapCodec<HalfOfCoconutBlock> CODEC = simpleCodec(HalfOfCoconutBlock::new);
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     private static final VoxelShape SHAPE = Block.box(3.351D, 0.001D, 3.351D, 12.649D, 7.299D, 12.649D);
+
+    public HalfOfCoconutBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
 
     public HalfOfCoconutBlock() {
         super(BlockBehaviour.Properties.of()
@@ -64,7 +77,7 @@ public class HalfOfCoconutBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(Coconuts.HALF_OF_COCONUT_ITEM.get());
     }
 }

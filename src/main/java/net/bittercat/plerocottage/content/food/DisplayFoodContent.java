@@ -24,7 +24,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class DisplayFoodContent {
     public enum ItemModelType {
@@ -34,13 +34,13 @@ public final class DisplayFoodContent {
         GECKO_BOWL
     }
 
-    private static final List<RegistryObject<Block>> DISPLAY_BLOCKS = new ArrayList<>();
+    private static final List<DeferredHolder<Block, Block>> DISPLAY_BLOCKS = new ArrayList<>();
     private static final List<DisplayLoot> DISPLAY_LOOT = new ArrayList<>();
     private static final List<DisplayModel> DISPLAY_MODELS = new ArrayList<>();
     private static final Map<String, ItemModelType> SPECIAL_ITEM_MODELS = new HashMap<>();
 
-    public record DisplayLoot(RegistryObject<Block> block, RegistryObject<Item> item) {}
-    public record DisplayModel(RegistryObject<Block> block, String modelName, boolean geo,
+    public record DisplayLoot(DeferredHolder<Block, Block> block, DeferredHolder<Item, Item> item) {}
+    public record DisplayModel(DeferredHolder<Block, Block> block, String modelName, boolean geo,
                                boolean rotatable, String transparencyType) {}
 
     private DisplayFoodContent() {}
@@ -222,7 +222,7 @@ public final class DisplayFoodContent {
         FoodModelProperties modelProperties = FoodModelProperties.get(id);
         boolean canRotate = modelProperties.rotationMode() != 0;
         boolean canWaterlog = modelProperties.waterloggable();
-        RegistryObject<Block> block = BlockRegistry.register(id,
+        DeferredHolder<Block, Block> block = BlockRegistry.register(id,
             () -> geo ? new StaticFoodDisplayBlock(canRotate, canWaterlog, FoodCollisionShapes.get(id),
                     false, id, () -> FoodContent.item(foodName).get())
                 : new FoodShapeBlock(BlockBehaviour.Properties.of().strength(0.2F).noOcclusion()
@@ -231,7 +231,7 @@ public final class DisplayFoodContent {
                     () -> FoodContent.item(foodName).get()));
         DISPLAY_BLOCKS.add(block);
         DISPLAY_MODELS.add(new DisplayModel(block, foodName, geo, canRotate, modelProperties.transparencyType()));
-        RegistryObject<Item> food = ItemRegistry.register(foodName, () -> {
+        DeferredHolder<Item, Item> food = ItemRegistry.register(foodName, () -> {
             FoodDefinition definition = FoodDefinition.get(foodName);
             if (itemModelType == ItemModelType.GECKO_CUP || itemModelType == ItemModelType.GECKO_BOWL) {
                 FoodDisplayTransform transforms = itemModelType == ItemModelType.GECKO_BOWL
@@ -248,7 +248,7 @@ public final class DisplayFoodContent {
     }
 
     public static Block[] allBlocks() {
-        return DISPLAY_BLOCKS.stream().map(RegistryObject::get).toArray(Block[]::new);
+        return DISPLAY_BLOCKS.stream().map(DeferredHolder::get).toArray(Block[]::new);
     }
 
     public static List<DisplayLoot> displayLoot() {

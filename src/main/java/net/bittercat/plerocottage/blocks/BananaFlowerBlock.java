@@ -74,7 +74,7 @@ public class BananaFlowerBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean clientSide) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         BlockState above = level.getBlockState(pos.above());
         boolean room = above.canBeReplaced()
             || (above.is(Bananas.TREE_BUNCH.get()) && stageAt(level, pos.above()) < BananaTreeBunchBlock.RIPE);

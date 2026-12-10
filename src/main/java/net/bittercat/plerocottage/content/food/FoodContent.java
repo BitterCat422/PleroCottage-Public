@@ -19,7 +19,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class FoodContent {
 
@@ -27,14 +27,15 @@ public final class FoodContent {
     }
 
     // 物品提示每帧都会按名字查，逐个比对全部注册项太慢；只缓存查到的结果
-    private static final Map<String, RegistryObject<Item>> BY_NAME = new ConcurrentHashMap<>();
+    private static final Map<String, DeferredHolder<Item, Item>> BY_NAME = new ConcurrentHashMap<>();
 
-    public static RegistryObject<Item> item(String name) {
-        RegistryObject<Item> cached = BY_NAME.get(name);
+    public static DeferredHolder<Item, Item> item(String name) {
+        DeferredHolder<Item, Item> cached = BY_NAME.get(name);
         if (cached != null) {
             return cached;
         }
-        RegistryObject<Item> found = ItemRegistry.ITEMS.getEntries().stream()
+        @SuppressWarnings("unchecked")
+        DeferredHolder<Item, Item> found = (DeferredHolder<Item, Item>) ItemRegistry.ITEMS.getEntries().stream()
             .filter(entry -> entry.getId().getPath().equals(name))
             .findFirst()
             .orElseThrow(() -> new IllegalStateException("找不到食物物品：" + name));
@@ -42,7 +43,7 @@ public final class FoodContent {
         return found;
     }
 
-    public static RegistryObject<Item> registerPlantFood(String name,
+    public static DeferredHolder<Item, Item> registerPlantFood(String name,
                                                          Supplier<? extends Item> factory) {
         return ItemRegistry.register(name, factory);
     }
@@ -173,7 +174,7 @@ public final class FoodContent {
         registerRemainderFoods("chocolate_banana_pop");
         registerRemainderFoods("grape_paleta");
         registerRemainderFoods("muscat_grape_paleta");
-        RegistryObject<Item> grapeTwinPaleteria = ItemRegistry.register("grape_twin_paleta",
+        DeferredHolder<Item, Item> grapeTwinPaleteria = ItemRegistry.register("grape_twin_paleta",
             () -> new GrapeTwinPaleteriaItem(
                 () -> item("grape_paleta").get(),
                 () -> item("muscat_grape_paleta").get()));
@@ -235,7 +236,7 @@ public final class FoodContent {
 
     private static void registerFood(CreativeTabRegistry.Tab tab, String name,
                                      java.util.function.Supplier<? extends Item> factory) {
-        RegistryObject<Item> item = ItemRegistry.register(name, factory);
+        DeferredHolder<Item, Item> item = ItemRegistry.register(name, factory);
         
     }
 

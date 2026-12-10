@@ -12,14 +12,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class PoultryThrowableEggItem extends Item {
     private final String variant;
-    private final RegistryObject<EntityType<PoultryEggProjectile>> projectileType;
+    private final DeferredHolder<EntityType<?>, EntityType<PoultryEggProjectile>> projectileType;
 
     public PoultryThrowableEggItem(String variant,
-                                   RegistryObject<EntityType<PoultryEggProjectile>> projectileType) {
+                                   DeferredHolder<EntityType<?>, EntityType<PoultryEggProjectile>> projectileType) {
         super(new Item.Properties().stacksTo(16));
         this.variant = variant;
         this.projectileType = projectileType;
@@ -31,7 +31,7 @@ public final class PoultryThrowableEggItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 

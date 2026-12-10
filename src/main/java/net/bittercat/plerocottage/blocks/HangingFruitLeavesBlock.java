@@ -68,8 +68,8 @@ public class HangingFruitLeavesBlock extends AbstractFruitLeavesBlock<HangingFru
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
-        if (!super.isValidBonemealTarget(level, pos, state, isClient)) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+        if (!super.isValidBonemealTarget(level, pos, state)) {
             return false;
         }
         if (state.getValue(PERSISTENT)) {

@@ -27,6 +27,6 @@ public class BananaCrownGeoModel extends GeoModel<BananaBlockEntity> {
     }
 
     private static ResourceLocation resource(String path) {
-        return new ResourceLocation(PleroCottage.MODID, path);
+        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, path);
     }
 }

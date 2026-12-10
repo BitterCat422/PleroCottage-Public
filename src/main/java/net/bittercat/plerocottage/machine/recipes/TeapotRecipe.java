@@ -1,10 +1,11 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -13,7 +14,6 @@ import net.minecraft.world.level.Level;
 import net.bittercat.plerocottage.machine.blockentities.TeapotBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.init.RecipeRegistry;
-import org.jetbrains.annotations.Nullable;
 
 import static net.bittercat.plerocottage.machine.blockentities.TeapotBlockEntity.*;
 
@@ -21,10 +21,10 @@ public class TeapotRecipe extends BaseRecipe<TeapotBlockEntity> implements HasCo
     public final Ingredient container;
     public final NonNullList<Ingredient> input;
 
-    public TeapotRecipe(ResourceLocation id, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
-        super(id, output);
+    public TeapotRecipe(Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
+        super(output);
         this.container = container;
-        this.input = input;
+        this.input = padIngredients(input, INPUT_SLOTS.length);
     }
 
     @Override
@@ -38,7 +38,7 @@ public class TeapotRecipe extends BaseRecipe<TeapotBlockEntity> implements HasCo
     }
 
     @Override
-    public ItemStack assemble(TeapotBlockEntity pContainer, RegistryAccess pRegistryAccess) {
+    public ItemStack assemble(TeapotBlockEntity pContainer, HolderLookup.Provider pRegistryAccess) {
         ItemStack output = this.output.copy();
         int count = output.getCount();
         int multiple = Math.min(pContainer.getMaxStackSize(), output.getMaxStackSize()) / count;
@@ -92,31 +92,26 @@ public class TeapotRecipe extends BaseRecipe<TeapotBlockEntity> implements HasCo
     }
 
     public static class Serializer extends BaseRecipeSerializer<TeapotRecipe> {
+        private static final MapCodec<TeapotRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            OPTIONAL_INGREDIENT_CODEC.optionalFieldOf("container", Ingredient.EMPTY).forGetter(recipe -> recipe.container),
+            INGREDIENT_LIST_CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
+            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
+        ).apply(instance, TeapotRecipe::new));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, TeapotRecipe> STREAM_CODEC = StreamCodec.composite(
+            Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.container,
+            INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.input,
+            ItemStack.STREAM_CODEC, recipe -> recipe.output,
+            TeapotRecipe::new);
+
         @Override
-        public TeapotRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
-            return new TeapotRecipe(
-                    pRecipeId,
-                    this.getContainer(pSerializedRecipe),
-                    this.getInput(pSerializedRecipe, INPUT_SLOTS.length),
-                    this.getOutput(pSerializedRecipe)
-            );
+        public MapCodec<TeapotRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public @Nullable TeapotRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
-            return new TeapotRecipe(
-                    pRecipeId,
-                    this.getContainer(pBuffer),
-                    this.getInput(pBuffer, INPUT_SLOTS.length),
-                    this.getOutput(pBuffer)
-            );
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf pBuffer, TeapotRecipe pRecipe) {
-            this.toContainer(pBuffer, pRecipe.container);
-            this.toInput(pBuffer, pRecipe.input);
-            this.toOutput(pBuffer, pRecipe.output);
+        public StreamCodec<RegistryFriendlyByteBuf, TeapotRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

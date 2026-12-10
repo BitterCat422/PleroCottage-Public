@@ -10,8 +10,8 @@ import net.bittercat.plerocottage.content.food.DisplayModelResources;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
-import software.bernie.geckolib.core.object.Color;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.util.Color;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
@@ -39,9 +39,8 @@ public final class StaticModelLayer<T extends GeoAnimatable> extends GeoRenderLa
             
             getRenderer().reRender(model.getBakedModel(resources.model()), poseStack, bufferSource,
                 animatable, partType, bufferSource.getBuffer(partType), partialTick, packedLight,
-                packedOverlay, color.getRedFloat() * resources.red(),
-                color.getGreenFloat() * resources.green(), color.getBlueFloat() * resources.blue(),
-                color.getAlphaFloat());
+                packedOverlay, Color.ofARGB(color.getAlphaFloat(), color.getRedFloat() * resources.red(),
+                    color.getGreenFloat() * resources.green(), color.getBlueFloat() * resources.blue()).argbInt());
         }
     }
 }

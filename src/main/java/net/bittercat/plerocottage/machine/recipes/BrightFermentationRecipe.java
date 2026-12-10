@@ -1,7 +1,9 @@
 package net.bittercat.plerocottage.machine.recipes;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -12,8 +14,8 @@ import net.bittercat.plerocottage.init.RecipeRegistry;
 public class BrightFermentationRecipe extends BaseFermentationRecipe {
     public static final FermenterBlockEntity.LightState LIGHT_STATE = FermenterBlockEntity.LightState.BRIGHT;
 
-    public BrightFermentationRecipe(ResourceLocation id, int cookingTime, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
-        super(id, LIGHT_STATE, cookingTime, container, input, output);
+    public BrightFermentationRecipe(int cookingTime, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
+        super(LIGHT_STATE, cookingTime, container, input, output);
     }
 
     @Override
@@ -28,8 +30,18 @@ public class BrightFermentationRecipe extends BaseFermentationRecipe {
 
     public static class Serializer extends BaseFermentationRecipeSerializer<BrightFermentationRecipe> {
         @Override
-        public BrightFermentationRecipe createRecipe(ResourceLocation id, int cookingTime, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
-            return new BrightFermentationRecipe(id, cookingTime, container, input, output);
+        public BrightFermentationRecipe createRecipe(int cookingTime, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
+            return new BrightFermentationRecipe(cookingTime, container, input, output);
+        }
+
+        @Override
+        public MapCodec<BrightFermentationRecipe> codec() {
+            return this.mapCodec();
+        }
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, BrightFermentationRecipe> streamCodec() {
+            return this.networkCodec();
         }
     }
 }

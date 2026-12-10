@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.machine.blocks;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.ItemStack;
 import net.bittercat.plerocottage.machine.blockentities.TeapotBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -8,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -16,7 +18,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.network.NetworkHooks;
 import net.bittercat.plerocottage.machine.blockentities.BaseHasItemBlockEntity;
 import net.bittercat.plerocottage.machine.blockentities.BaseMachineBlockEntity;
 import org.jetbrains.annotations.Nullable;
@@ -27,6 +28,11 @@ public abstract class BaseMachineBlock extends BaseEntityBlock {
     public BaseMachineBlock(Properties pProperties) {
         super(pProperties);
         this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(() -> null);
     }
 
     @Override
@@ -57,14 +63,14 @@ public abstract class BaseMachineBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
-        super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos,
+                                              Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         if (!pLevel.isClientSide()) {
             if (pLevel.getBlockEntity(pPos) instanceof BaseMachineBlockEntity blockEntity) {
-                NetworkHooks.openScreen((ServerPlayer) pPlayer, blockEntity, pPos);
+                ((ServerPlayer) pPlayer).openMenu(blockEntity, pPos);
             }
         }
-        return InteractionResult.sidedSuccess(pLevel.isClientSide());
+        return ItemInteractionResult.sidedSuccess(pLevel.isClientSide());
     }
 
     @Override

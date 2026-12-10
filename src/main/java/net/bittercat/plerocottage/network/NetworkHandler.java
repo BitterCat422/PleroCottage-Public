@@ -1,66 +1,61 @@
 package net.bittercat.plerocottage.network;
 
+import java.util.List;
+
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.content.effects.MobEffectContent;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.fml.DistExecutor;
-
-import java.util.function.Supplier;
-import java.util.Optional;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class NetworkHandler {
     private static final String PROTOCOL_VERSION = "4";
     private static final String GEM_EXCAVATION_PARTICLE_TICK = "PleroCottageGemExcavationParticleTick";
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-        new ResourceLocation(PleroCottage.MODID, "main"),
-        () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
-    private static int nextId;
-
-    static {
-        CHANNEL.registerMessage(nextId++, TomatoKnowledgeMessage.class,
-            TomatoKnowledgeMessage::encode, TomatoKnowledgeMessage::decode,
-            TomatoKnowledgeMessage::handle);
-        CHANNEL.registerMessage(nextId++, GemExcavationParticlesMessage.class,
-            GemExcavationParticlesMessage::encode, GemExcavationParticlesMessage::decode,
-            GemExcavationParticlesMessage::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(nextId++, ServerConfigSyncPacket.class,
-            ServerConfigSyncPacket::encode, ServerConfigSyncPacket::decode,
-            ServerConfigSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-    }
 
     private NetworkHandler() {
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToClient(TomatoKnowledgeMessage.TYPE, TomatoKnowledgeMessage.STREAM_CODEC,
+            TomatoKnowledgeMessage::handle);
+        registrar.playToServer(GemExcavationParticlesMessage.TYPE, GemExcavationParticlesMessage.STREAM_CODEC,
+            GemExcavationParticlesMessage::handle);
+        registrar.playToClient(ServerConfigSyncPacket.TYPE, ServerConfigSyncPacket.STREAM_CODEC,
+            ServerConfigSyncPacket::handle);
     }
 
     public static void init() {
     }
 
     public static void syncTomatoKnowledge(ServerPlayer player, boolean value) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-            new TomatoKnowledgeMessage(value));
+        PacketDistributor.sendToPlayer(player, new TomatoKnowledgeMessage(value));
     }
 
-    public record GemExcavationParticlesMessage() {
-        private static void encode(GemExcavationParticlesMessage message, FriendlyByteBuf buffer) {
+    public record GemExcavationParticlesMessage() implements CustomPacketPayload {
+        public static final Type<GemExcavationParticlesMessage> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "gem_excavation_particles"));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, GemExcavationParticlesMessage> STREAM_CODEC =
+            StreamCodec.unit(new GemExcavationParticlesMessage());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
         }
 
-        private static GemExcavationParticlesMessage decode(FriendlyByteBuf buffer) {
-            return new GemExcavationParticlesMessage();
-        }
-
-        private static void handle(GemExcavationParticlesMessage message,
-                                   Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
+        public static void handle(GemExcavationParticlesMessage payload, IPayloadContext context) {
             context.enqueueWork(() -> {
-                ServerPlayer player = context.getSender();
-                if (player == null || !player.hasEffect(MobEffectContent.GEM_EXCAVATION.get())) {
+                if (!(context.player() instanceof ServerPlayer player)
+                    || !player.hasEffect(MobEffectContent.GEM_EXCAVATION)) {
                     return;
                 }
                 var data = player.getPersistentData();
@@ -83,29 +78,25 @@ public final class NetworkHandler {
                     }
                 }
             });
-            context.setPacketHandled(true);
         }
     }
 
-    public record TomatoKnowledgeMessage(boolean hasEatenTomato) {
-        private static void encode(TomatoKnowledgeMessage message, FriendlyByteBuf buffer) {
-            buffer.writeBoolean(message.hasEatenTomato);
+    public record TomatoKnowledgeMessage(boolean hasEatenTomato) implements CustomPacketPayload {
+        public static final Type<TomatoKnowledgeMessage> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "tomato_knowledge"));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, TomatoKnowledgeMessage> STREAM_CODEC =
+            StreamCodec.composite(
+                ByteBufCodecs.BOOL, TomatoKnowledgeMessage::hasEatenTomato,
+                TomatoKnowledgeMessage::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
         }
 
-        private static TomatoKnowledgeMessage decode(FriendlyByteBuf buffer) {
-            return new TomatoKnowledgeMessage(buffer.readBoolean());
-        }
-
-        private static void handle(TomatoKnowledgeMessage message,
-                                   Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
-            context.enqueueWork(() -> {
-                if (context.getDirection().getReceptionSide().isClient()) {
-                    DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
-                        () -> () -> TomatoKnowledgeClientHandler.handle(message.hasEatenTomato));
-                }
-            });
-            context.setPacketHandled(true);
+        public static void handle(TomatoKnowledgeMessage payload, IPayloadContext context) {
+            context.enqueueWork(() -> TomatoKnowledgeClientHandler.handle(payload.hasEatenTomato));
         }
     }
 }

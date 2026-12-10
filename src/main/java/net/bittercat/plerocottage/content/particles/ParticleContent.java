@@ -8,18 +8,19 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.init.ParticleTypeRegistry;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class ParticleContent {
-    public static final RegistryObject<SimpleParticleType> TRANSMUTATION_MAGIC_CIRCLE =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TRANSMUTATION_MAGIC_CIRCLE =
         ParticleTypeRegistry.PARTICLE_TYPES.register(
             "transmutation_magic_circle", () -> new SimpleParticleType(false));
-    public static final RegistryObject<SimpleParticleType> MOMENTARY_METEOR_STARS =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MOMENTARY_METEOR_STARS =
         ParticleTypeRegistry.PARTICLE_TYPES.register(
             "momentary_meteor_stars", () -> new SimpleParticleType(false));
 
-    private static final Map<String, RegistryObject<SimpleParticleType>> LEAF_PARTICLES = new LinkedHashMap<>();
+    private static final Map<String, DeferredHolder<ParticleType<?>, SimpleParticleType>> LEAF_PARTICLES = new LinkedHashMap<>();
 
     private ParticleContent() {
     }
@@ -45,7 +46,7 @@ public final class ParticleContent {
         return LEAF_PARTICLES.get(species);
     }
 
-    public static Collection<RegistryObject<SimpleParticleType>> leafParticles() {
+    public static Collection<DeferredHolder<ParticleType<?>, SimpleParticleType>> leafParticles() {
         return LEAF_PARTICLES.values();
     }
 }

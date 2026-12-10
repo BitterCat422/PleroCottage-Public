@@ -37,7 +37,7 @@ public final class ColoredBedRenderer implements BlockEntityRenderer<ColoredBedB
         String color = bed.getBlockState().getBlock() instanceof ColoredBedBlock colored
             ? colored.colorName() : "snow";
         Material material = new Material(Sheets.BED_SHEET,
-            new ResourceLocation(PleroCottage.MODID, "entity/bed/" + color));
+            ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "entity/bed/" + color));
         if (bed.hasLevel()) {
             BlockState state = bed.getBlockState();
             ModelPart piece = state.getValue(BedBlock.PART) == BedPart.HEAD ? head : foot;

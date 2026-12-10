@@ -1,0 +1,43 @@
+{
+  "entries": [
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_TEAPOT_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "TEAPOT_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_TEAPOT_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "TEAPOT_RECIPES" } },
+
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_STOCK_POT_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "STOCK_POT_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_STOCK_POT_NATIVE_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "STOCK_POT_NATIVE_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_STOCK_POT_NATIVE_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "STOCK_POT_NATIVE_RECIPES" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_STOCK_POT_FARMERS_DELIGHT_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "STOCK_POT_FARMERS_DELIGHT_RECIPES" } },
+
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_SAUCEPAN_AND_WHISK_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "SAUCEPAN_AND_WHISK_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_SAUCEPAN_AND_WHISK_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "SAUCEPAN_AND_WHISK_RECIPES" } },
+
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_OVEN_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "OVEN_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_OVEN_NATIVE_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "OVEN_NATIVE_RECIPES" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_OVEN_SMOKING_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "OVEN_SMOKING_RECIPES" } },
+
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_ICE_CREAM_MACHINE_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "ICE_CREAM_MACHINE_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_ICE_CREAM_MACHINE_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "ICE_CREAM_MACHINE_RECIPES" } },
+
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_FRYER_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "FRYER_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_FRYER_FAST_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "FRYER_FAST_RECIPES" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_FRYER_SLOW_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "FRYER_SLOW_RECIPES" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_FRYER_SMOKING_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "FRYER_SMOKING_RECIPES" } },
+
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_FERMENTER_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "FERMENTER_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_FERMENTER_DIM", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "FERMENTER_DIM" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_FERMENTER_NORMAL", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "FERMENTER_NORMAL" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_FERMENTER_BRIGHT", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "FERMENTER_BRIGHT" } },
+
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_BLENDER_SEARCH", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "BLENDER_SEARCH" } },
+    { "enum": "net/minecraft/client/RecipeBookCategories", "name": "PLEROCOTTAGE_BLENDER_RECIPES", "constructor": "(Ljava/util/function/Supplier;)V", "parameters": { "class": "net/bittercat/plerocottage/machine/client/recipebook/RecipeBookCategoryParams", "field": "BLENDER_RECIPES" } },
+
+    { "enum": "net/minecraft/world/inventory/RecipeBookType", "name": "PLEROCOTTAGE_ICE_CREAM_MACHINE", "constructor": "()V", "parameters": [] },
+    { "enum": "net/minecraft/world/inventory/RecipeBookType", "name": "PLEROCOTTAGE_STOCK_POT", "constructor": "()V", "parameters": [] },
+    { "enum": "net/minecraft/world/inventory/RecipeBookType", "name": "PLEROCOTTAGE_BLENDER", "constructor": "()V", "parameters": [] },
+    { "enum": "net/minecraft/world/inventory/RecipeBookType", "name": "PLEROCOTTAGE_SAUCEPAN_AND_WHISK", "constructor": "()V", "parameters": [] },
+    { "enum": "net/minecraft/world/inventory/RecipeBookType", "name": "PLEROCOTTAGE_OVEN", "constructor": "()V", "parameters": [] },
+    { "enum": "net/minecraft/world/inventory/RecipeBookType", "name": "PLEROCOTTAGE_FRYER", "constructor": "()V", "parameters": [] },
+    { "enum": "net/minecraft/world/inventory/RecipeBookType", "name": "PLEROCOTTAGE_TEAPOT", "constructor": "()V", "parameters": [] },
+    { "enum": "net/minecraft/world/inventory/RecipeBookType", "name": "PLEROCOTTAGE_FERMENTER", "constructor": "()V", "parameters": [] }
+  ]
+}

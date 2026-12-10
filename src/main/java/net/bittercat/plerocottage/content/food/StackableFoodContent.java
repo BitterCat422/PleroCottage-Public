@@ -10,12 +10,12 @@ import net.bittercat.plerocottage.init.ItemRegistry;
 import net.bittercat.plerocottage.items.StackableFoodItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class StackableFoodContent {
     private static final List<Entry> ENTRIES = new ArrayList<>();
 
-    public record Entry(String name, RegistryObject<Block> block, RegistryObject<Item> food,
+    public record Entry(String name, DeferredHolder<Block, Block> block, DeferredHolder<Item, Item> food,
                         int maximumState) {
     }
 
@@ -37,11 +37,11 @@ public final class StackableFoodContent {
     }
 
     private static void register(String name, int maximumState, boolean muffin) {
-        RegistryObject<Block> block = BlockRegistry.register(name, () -> muffin
+        DeferredHolder<Block, Block> block = BlockRegistry.register(name, () -> muffin
             ? new StackableFoodDisplayBlock(name)
             : new StackableFoodBlock(name, true));
         FoodDefinition definition = FoodDefinition.get(name);
-        RegistryObject<Item> food = ItemRegistry.register(name, () -> new StackableFoodItem(
+        DeferredHolder<Item, Item> food = ItemRegistry.register(name, () -> new StackableFoodItem(
             definition.itemProperties(), definition.useDuration(), block::get, maximumState));
         ENTRIES.add(new Entry(name, block, food, maximumState));
     }

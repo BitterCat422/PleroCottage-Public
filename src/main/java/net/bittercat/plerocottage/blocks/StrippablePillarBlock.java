@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 public class StrippablePillarBlock extends RotatedPillarBlock {
 
@@ -23,11 +23,11 @@ public class StrippablePillarBlock extends RotatedPillarBlock {
 
     @Override
     @Nullable
-    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction toolAction,
+    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction,
                                            boolean simulate) {
         
-        if (toolAction == ToolActions.AXE_STRIP
-            && context.getItemInHand().canPerformAction(ToolActions.AXE_STRIP)) {
+        if (toolAction == ItemAbilities.AXE_STRIP
+            && context.getItemInHand().canPerformAction(ItemAbilities.AXE_STRIP)) {
             
             return stripped.get().defaultBlockState()
                 .setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS));

@@ -1,20 +1,21 @@
 package net.bittercat.plerocottage.events;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
 /**
  * 玩家这一次攻击的蓄力值。原版在造成伤害、调用 hurtEnemy 之前就把蓄力清零了，
  * 所以要在攻击开始时记下来，后面的伤害事件和物品逻辑读这里。
  */
-@Mod.EventBusSubscriber(modid = "plerocottage")
+@EventBusSubscriber(modid = "plerocottage")
 public final class AttackCharge {
     private record Charge(long gameTime, float scale) {
     }

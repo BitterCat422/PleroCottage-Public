@@ -1,31 +1,29 @@
 package net.bittercat.plerocottage.machine.network.server.packet;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.machine.network.server.ServerPacketHandler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record TrySaucepanAndWhiskCraftPacket(BlockPos blockPos) implements CustomPacketPayload {
+    public static final Type<TrySaucepanAndWhiskCraftPacket> TYPE =
+        new Type<>(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "try_saucepan_and_whisk_craft"));
 
-public class TrySaucepanAndWhiskCraftPacket {
-    public NetworkEvent.Context context;
-    public BlockPos blockPos;
+    public static final StreamCodec<RegistryFriendlyByteBuf, TrySaucepanAndWhiskCraftPacket> STREAM_CODEC = StreamCodec.composite(
+        BlockPos.STREAM_CODEC, TrySaucepanAndWhiskCraftPacket::blockPos,
+        TrySaucepanAndWhiskCraftPacket::new);
 
-    public TrySaucepanAndWhiskCraftPacket(BlockPos blockPos) {
-        this.blockPos = blockPos;
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static TrySaucepanAndWhiskCraftPacket decode(FriendlyByteBuf buf) {
-        return new TrySaucepanAndWhiskCraftPacket(buf.readBlockPos());
-    }
-
-    public void encode(FriendlyByteBuf buf) {
-        buf.writeBlockPos(this.blockPos);
-    }
-
-    public void handle(Supplier<NetworkEvent.Context> supplier) {
-        this.context = supplier.get();
-        this.context.enqueueWork(() -> ServerPacketHandler.handlerTrySaucepanAndWhiskCraft(this));
-        this.context.setPacketHandled(true);
+    public static void handle(TrySaucepanAndWhiskCraftPacket payload, IPayloadContext context) {
+        context.enqueueWork(() -> ServerPacketHandler.handlerTrySaucepanAndWhiskCraft(payload, context));
     }
 }

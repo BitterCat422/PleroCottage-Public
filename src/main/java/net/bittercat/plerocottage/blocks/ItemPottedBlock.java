@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -17,13 +18,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = PleroCottage.MODID)
+@EventBusSubscriber(modid = PleroCottage.MODID)
 public class ItemPottedBlock extends FlowerPotBlock {
     private static final List<Mapping> MAPPINGS = new ArrayList<>();
 
@@ -36,7 +38,7 @@ public class ItemPottedBlock extends FlowerPotBlock {
     }
 
     @Override
-    public int getLightBlock(net.minecraft.world.level.block.state.BlockState state, BlockGetter level,
+    public int getLightBlock(BlockState state, BlockGetter level,
                              BlockPos pos) {
         return 0;
     }

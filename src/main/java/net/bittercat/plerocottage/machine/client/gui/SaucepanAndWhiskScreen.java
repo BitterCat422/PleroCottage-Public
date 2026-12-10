@@ -15,8 +15,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.SaucepanAndWhiskBlockEntity;
 import net.bittercat.plerocottage.machine.menus.SaucepanAndWhiskMenu;
@@ -80,7 +80,7 @@ public class SaucepanAndWhiskScreen extends BaseMachineScreen<SaucepanAndWhiskMe
     public static final int STIRS_2_HEIGHT = 27;
 
     public SaucepanAndWhiskBlockEntity blockEntity;
-    public ImageButton whiskButton;
+    public SpriteButton whiskButton;
     private final SaucepanAndWhiskRecipeBookComponent recipeBookComponent = new SaucepanAndWhiskRecipeBookComponent(
             ResourceLocation.fromNamespaceAndPath(
                     PleroCottageMachine.MOD_ID,
@@ -112,10 +112,7 @@ public class SaucepanAndWhiskScreen extends BaseMachineScreen<SaucepanAndWhiskMe
                 this.topPos + 72,
                 20,
                 18,
-                0,
-                0,
-                19,
-                new ResourceLocation("textures/gui/recipe_button.png"),
+                RecipeBookComponent.RECIPE_BUTTON_SPRITES,
                 button -> {
                     this.recipeBookComponent.toggleVisibility();
                     this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth) + 2;
@@ -144,15 +141,18 @@ public class SaucepanAndWhiskScreen extends BaseMachineScreen<SaucepanAndWhiskMe
                 40
         );
         this.whiskButton = this.addWidget(
-                new ImageButton(
+                new SpriteButton(
                         this.leftPos + 25,
                         this.topPos + 3,
                         BUTTON_WIDTH,
                         BUTTON_HEIGHT,
+                        SAUCEPAN_AND_WHISK_GUI_WIDGET,
                         BUTTON_X_OFFSET,
                         BUTTON_Y_OFFSET,
-                        SAUCEPAN_AND_WHISK_GUI_WIDGET,
-                        pButton -> {
+                        256,
+                        256,
+                        Component.empty(),
+                        () -> {
                             boolean flag = false;
                             for (SaucepanAndWhiskRecipe recipe : blockEntity.getAllRecipe()) {
                                 if (recipe.matches(blockEntity)) {
@@ -192,7 +192,7 @@ public class SaucepanAndWhiskScreen extends BaseMachineScreen<SaucepanAndWhiskMe
                     }
 
                     @Override
-                    public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+                    protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
                         this.isHovered = this.isHovered && this.onWhisk(pMouseX, pMouseY);
                         super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
                     }
@@ -203,7 +203,7 @@ public class SaucepanAndWhiskScreen extends BaseMachineScreen<SaucepanAndWhiskMe
                     }
 
                     @Override
-                    public void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
+                    protected void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
                         RenderSystem.enableDepthTest();
                         RenderSystem.enableBlend();
                         if (whiskStir) {
@@ -260,13 +260,13 @@ public class SaucepanAndWhiskScreen extends BaseMachineScreen<SaucepanAndWhiskMe
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.updateRecipeBookVisibility();
-        this.renderBackground(graphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
+            this.renderBackground(graphics, mouseX, mouseY, partialTick);
             this.renderBg(graphics, partialTick, mouseX, mouseY);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
         } else {
-            this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
             super.render(graphics, mouseX, mouseY, partialTick);
+            this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
             if (this.recipeBookButton.visible) {
                 this.recipeBookComponent.renderGhostRecipe(graphics, this.leftPos, this.topPos, false, partialTick);
             }

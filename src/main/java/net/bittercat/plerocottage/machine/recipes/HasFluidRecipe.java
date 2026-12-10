@@ -1,7 +1,7 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 public interface HasFluidRecipe {
     FluidStack getFluidStack();

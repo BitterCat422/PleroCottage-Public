@@ -1,15 +1,16 @@
 package net.bittercat.plerocottage.init;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.bittercat.plerocottage.PleroCottage;
 
 public final class SoundRegistry {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
-        DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, PleroCottage.MODID);
+        DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, PleroCottage.MODID);
 
     public static final String ICE_CREAM_MACHINE_CLANK_NAME = "ice_cream_machine_clank";
     public static final String ICE_CREAM_MACHINE_DONE_NAME = "ice_cream_machine_done";
@@ -67,38 +68,38 @@ public final class SoundRegistry {
     public static final String SHAKER_OPEN_TRANSLATABLE = "sound.plerocottage.shaker_open";
     public static final String SHAKER_SHAKE_TRANSLATABLE = "sound.plerocottage.shaker_shake";
 
-    public static final RegistryObject<SoundEvent> ICE_CREAM_MACHINE_CLANK = register(ICE_CREAM_MACHINE_CLANK_NAME);
-    public static final RegistryObject<SoundEvent> ICE_CREAM_MACHINE_DONE = register(ICE_CREAM_MACHINE_DONE_NAME);
-    public static final RegistryObject<SoundEvent> FRYER_FRYING = register(FRYER_FRYING_NAME);
-    public static final RegistryObject<SoundEvent> OVEN_OPEN = register(OVEN_OPEN_NAME);
-    public static final RegistryObject<SoundEvent> OVEN_KNOB_TURN = register(OVEN_KNOB_TURN_NAME);
-    public static final RegistryObject<SoundEvent> OVEN_DING = register(OVEN_DING_NAME);
-    public static final RegistryObject<SoundEvent> OVEN_RUNNING = register(OVEN_RUNNING_NAME);
-    public static final RegistryObject<SoundEvent> TEAPOT_CUP_PLACE = register(TEAPOT_CUP_PLACE_NAME);
-    public static final RegistryObject<SoundEvent> TEAPOT_OPEN = register(TEAPOT_OPEN_NAME);
-    public static final RegistryObject<SoundEvent> TEAPOT_CLOSE = register(TEAPOT_CLOSE_NAME);
-    public static final RegistryObject<SoundEvent> TEAPOT_DONE = register(TEAPOT_DONE_NAME);
-    public static final RegistryObject<SoundEvent> TEAPOT_RUNNING = register(TEAPOT_RUNNING_NAME);
-    public static final RegistryObject<SoundEvent> BLENDER_CUP_PLACE = register(BLENDER_CUP_PLACE_NAME);
-    public static final RegistryObject<SoundEvent> BLENDER_OPEN = register(BLENDER_OPEN_NAME);
-    public static final RegistryObject<SoundEvent> BLENDER_RUNNING = register(BLENDER_RUNNING_NAME);
-    public static final RegistryObject<SoundEvent> BLENDER_WATER_DONE = register(BLENDER_WATER_DONE_NAME);
-    public static final RegistryObject<SoundEvent> BLENDER_POWDER_DONE = register(BLENDER_POWDER_DONE_NAME);
-    public static final RegistryObject<SoundEvent> CUTTING_BOARD_CUTTING = register(CUTTING_BOARD_CUTTING_NAME);
-    public static final RegistryObject<SoundEvent> CUTTING_BOARD_ROLL_OUT = register(CUTTING_BOARD_ROLL_OUT_NAME);
-    public static final RegistryObject<SoundEvent> CUTTING_BOARD_CRAFTING = register(CUTTING_BOARD_CRAFTING_NAME);
-    public static final RegistryObject<SoundEvent> STOCK_POT_COVER_MOVING = register(STOCK_POT_COVER_MOVING_NAME);
-    public static final RegistryObject<SoundEvent> STOCK_POT_RUNNING = register(STOCK_POT_RUNNING_NAME);
-    public static final RegistryObject<SoundEvent> SAUCEPAN_AND_WHISK_STIRS_1 = register(SAUCEPAN_AND_WHISK_STIRS_1_NAME);
-    public static final RegistryObject<SoundEvent> SAUCEPAN_AND_WHISK_STIRS_2 = register(SAUCEPAN_AND_WHISK_STIRS_2_NAME);
-    public static final RegistryObject<SoundEvent> SAUCEPAN_AND_WHISK_DONE = register(SAUCEPAN_AND_WHISK_DONE_NAME);
-    public static final RegistryObject<SoundEvent> SHAKER_OPEN = register(SHAKER_OPEN_NAME);
-    public static final RegistryObject<SoundEvent> SHAKER_SHAKE = register(SHAKER_SHAKE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_CREAM_MACHINE_CLANK = register(ICE_CREAM_MACHINE_CLANK_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_CREAM_MACHINE_DONE = register(ICE_CREAM_MACHINE_DONE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> FRYER_FRYING = register(FRYER_FRYING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> OVEN_OPEN = register(OVEN_OPEN_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> OVEN_KNOB_TURN = register(OVEN_KNOB_TURN_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> OVEN_DING = register(OVEN_DING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> OVEN_RUNNING = register(OVEN_RUNNING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TEAPOT_CUP_PLACE = register(TEAPOT_CUP_PLACE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TEAPOT_OPEN = register(TEAPOT_OPEN_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TEAPOT_CLOSE = register(TEAPOT_CLOSE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TEAPOT_DONE = register(TEAPOT_DONE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TEAPOT_RUNNING = register(TEAPOT_RUNNING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLENDER_CUP_PLACE = register(BLENDER_CUP_PLACE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLENDER_OPEN = register(BLENDER_OPEN_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLENDER_RUNNING = register(BLENDER_RUNNING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLENDER_WATER_DONE = register(BLENDER_WATER_DONE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLENDER_POWDER_DONE = register(BLENDER_POWDER_DONE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUTTING_BOARD_CUTTING = register(CUTTING_BOARD_CUTTING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUTTING_BOARD_ROLL_OUT = register(CUTTING_BOARD_ROLL_OUT_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUTTING_BOARD_CRAFTING = register(CUTTING_BOARD_CRAFTING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOCK_POT_COVER_MOVING = register(STOCK_POT_COVER_MOVING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOCK_POT_RUNNING = register(STOCK_POT_RUNNING_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAUCEPAN_AND_WHISK_STIRS_1 = register(SAUCEPAN_AND_WHISK_STIRS_1_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAUCEPAN_AND_WHISK_STIRS_2 = register(SAUCEPAN_AND_WHISK_STIRS_2_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAUCEPAN_AND_WHISK_DONE = register(SAUCEPAN_AND_WHISK_DONE_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHAKER_OPEN = register(SHAKER_OPEN_NAME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHAKER_SHAKE = register(SHAKER_SHAKE_NAME);
 
-    public static RegistryObject<SoundEvent> register(String name) {
+    public static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(
                 name,
-                () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(PleroCottage.MODID, name))
+                () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, name))
         );
     }
 }

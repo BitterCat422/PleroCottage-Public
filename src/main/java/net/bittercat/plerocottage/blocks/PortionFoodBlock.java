@@ -1,17 +1,22 @@
 package net.bittercat.plerocottage.blocks;
 
+import net.bittercat.plerocottage.blockentities.StaticFoodDisplayBlockEntity;
+import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -33,10 +38,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 public class PortionFoodBlock extends BaseEntityBlock {
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
     public static final IntegerProperty BITES = IntegerProperty.create("blockstate", 0, 3);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final net.minecraft.tags.TagKey<Item> KNIVES = ItemTags.create(
-        new ResourceLocation("forge", "tools/knives"));
+    private static final TagKey<Item> KNIVES = ItemTags.create(
+        ResourceLocation.fromNamespaceAndPath("forge", "tools/knives"));
 
     private final Supplier<? extends Item> portionItem;
 
@@ -58,17 +68,17 @@ public class PortionFoodBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new net.bittercat.plerocottage.blockentities.StaticFoodDisplayBlockEntity(pos, state);
+        return new StaticFoodDisplayBlockEntity(pos, state);
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState state, net.minecraft.world.level.BlockGetter level,
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level,
                                           BlockPos pos) {
         return true;
     }
 
     @Override
-    public int getLightBlock(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+    public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return 0;
     }
 
@@ -83,7 +93,7 @@ public class PortionFoodBlock extends BaseEntityBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+    public VoxelShape getShape(BlockState state, BlockGetter level,
                                BlockPos pos, CollisionContext context) {
         int height = portionHeight();
         return switch (state.getValue(BITES)) {
@@ -119,31 +129,30 @@ public class PortionFoodBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand == InteractionHand.MAIN_HAND && player.getMainHandItem().is(KNIVES)
             && !player.isShiftKeyDown()) {
             if (!level.isClientSide) {
                 ItemStack portion = new ItemStack(portionItem.get());
                 if (!player.getInventory().add(portion)) {
-                    return InteractionResult.PASS;
+                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                 }
                 advance(state, level, pos);
                 level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES,
                     SoundSource.NEUTRAL, 1.0F, 1.0F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         if (player.isShiftKeyDown()
             || (!player.getAbilities().instabuild && player.getFoodData().getFoodLevel() >= 20)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
             ItemStack portion = new ItemStack(portionItem.get());
             portion.getItem().finishUsingItem(portion, level, player);
             advance(state, level, pos);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     private static void advance(BlockState state, Level level, BlockPos pos) {

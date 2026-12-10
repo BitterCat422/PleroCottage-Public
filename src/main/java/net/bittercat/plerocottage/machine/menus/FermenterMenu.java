@@ -12,6 +12,7 @@ import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.blockentities.FermenterBlockEntity;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
@@ -22,7 +23,7 @@ import net.bittercat.plerocottage.machine.recipes.BaseFermentationRecipe;
 
 import static net.bittercat.plerocottage.machine.blockentities.FermenterBlockEntity.*;
 
-public class FermenterMenu extends RecipeBookMenu<FermenterBlockEntity> {
+public class FermenterMenu extends RecipeBookMenu<FermenterBlockEntity, BaseFermentationRecipe> {
     public static final int[] MATERIAL_MENU_SLOTS = {0, 1, 2, 3};
     public static final int CONTAINER_MENU_SLOT = 4;
     public static final int OUTPUT_MENU_SLOT = 5;
@@ -173,8 +174,8 @@ public class FermenterMenu extends RecipeBookMenu<FermenterBlockEntity> {
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super FermenterBlockEntity> recipe) {
-        return recipe instanceof BaseFermentationRecipe fermentationRecipe
+    public boolean recipeMatches(RecipeHolder<BaseFermentationRecipe> holder) {
+        return holder.value() instanceof BaseFermentationRecipe fermentationRecipe
                 && this.isIdle()
                 && fermentationRecipe.matches(this.blockEntity, this.blockEntity.getLevel());
     }
@@ -210,20 +211,20 @@ public class FermenterMenu extends RecipeBookMenu<FermenterBlockEntity> {
     }
 
     @Override
-    public void handlePlacement(boolean useMaxItems, Recipe<?> recipe, ServerPlayer player) {
+    public void handlePlacement(boolean useMaxItems, RecipeHolder<?> recipeHolder, ServerPlayer player) {
         if (this.blockEntity.isRunning || this.getCookingTime() != 0
                 || !this.blockEntity.getItem(OUTPUT).isEmpty()
-                || !player.getRecipeBook().contains(recipe)) {
+                || !player.getRecipeBook().contains(recipeHolder)) {
             return;
         }
-        if (!(recipe instanceof BaseFermentationRecipe fermentationRecipe)) {
+        if (!(recipeHolder.value() instanceof BaseFermentationRecipe fermentationRecipe)) {
             return;
         }
         if (fermentationRecipe.lightState != this.blockEntity.getLightState()) {
-            player.connection.send(new ClientboundPlaceGhostRecipePacket(this.containerId, recipe));
+            player.connection.send(new ClientboundPlaceGhostRecipePacket(this.containerId, recipeHolder));
             return;
         }
-        BoundedRecipeBookPlacement.place(this, player, recipe, useMaxItems, 4,
+        BoundedRecipeBookPlacement.place(this, player, recipeHolder, useMaxItems, 4,
                 fermentationRecipe.output.getCount());
         this.broadcastChanges();
     }

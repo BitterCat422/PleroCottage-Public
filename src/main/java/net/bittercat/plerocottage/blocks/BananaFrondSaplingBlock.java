@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.blockentities.BananaBlockEntity;
@@ -12,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +42,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BananaFrondSaplingBlock extends BaseEntityBlock {
 
+    public static final MapCodec<BananaFrondSaplingBlock> CODEC = simpleCodec(BananaFrondSaplingBlock::new);
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
 
     private static final float GROW_CHANCE = 0.35F;
@@ -48,6 +57,10 @@ public class BananaFrondSaplingBlock extends BaseEntityBlock {
 
     private static final VoxelShape SHAPE = Shapes.or(Block.box(3, 0, 3, 13, 10, 13),
         Block.box(-16, 9, -16, 32, 9.001, 32));
+
+    public BananaFrondSaplingBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
 
     public BananaFrondSaplingBlock() {
         super(BlockBehaviour.Properties.of()
@@ -114,11 +127,10 @@ public class BananaFrondSaplingBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
         if (!held.is(Items.BONE_MEAL)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
             grow(level, pos, level.random);
@@ -127,7 +139,7 @@ public class BananaFrondSaplingBlock extends BaseEntityBlock {
                 held.shrink(1);
             }
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     private static void grow(LevelAccessor level, BlockPos pos, RandomSource random) {

@@ -2,13 +2,14 @@ package net.bittercat.plerocottage.machine.compat.plerocottage;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.material.Fluid;
 import net.bittercat.plerocottage.machine.compat.farmersdelight.CookingPotRecipeCompat;
 import net.bittercat.plerocottage.machine.compat.farmersdelight.CuttingBoardRecipeCompat;
 import net.bittercat.plerocottage.machine.recipes.BaseFermentationRecipe;
 import net.bittercat.plerocottage.init.RecipeRegistry;
-import net.minecraftforge.fml.util.thread.SidedThreadGroups;
+import net.neoforged.fml.util.thread.SidedThreadGroups;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -88,7 +89,8 @@ public class SlotInputLimitManager {
     }
 
     public static void initIceCreamMachineSlotLimit(RecipeManager recipeManager) {
-        recipeManager.getAllRecipesFor(RecipeRegistry.ICE_CREAM_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.ICE_CREAM_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Fluid fluid = recipe.fluidStack.getFluid();
             if (!ICE_CREAM_MACHINE_FLUID_LIMIT.contains(fluid)) {
                 ICE_CREAM_MACHINE_FLUID_LIMIT.add(fluid);
@@ -101,7 +103,8 @@ public class SlotInputLimitManager {
     }
 
     public static void initFryerSlotLimit(RecipeManager recipeManager) {
-        recipeManager.getAllRecipesFor(RecipeRegistry.FAST_FRY_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.FAST_FRY_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Ingredient input = recipe.input;
             if (!ingredientOverlaps(FRYER_INPUT_LIMIT, input)) {
                 FRYER_INPUT_LIMIT.add(input);
@@ -113,7 +116,8 @@ public class SlotInputLimitManager {
                 FRYER_INPUT_LIMIT.add(input);
             }
         });
-        recipeManager.getAllRecipesFor(RecipeRegistry.SLOW_FRY_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.SLOW_FRY_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Ingredient input = recipe.input;
             if (!ingredientOverlaps(FRYER_INPUT_LIMIT, input)) {
                 FRYER_INPUT_LIMIT.add(input);
@@ -122,7 +126,8 @@ public class SlotInputLimitManager {
     }
 
     public static void initOvenSlotLimit(RecipeManager recipeManager) {
-        recipeManager.getAllRecipesFor(RecipeRegistry.OVEN_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.OVEN_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             recipe.input.forEach(ingredient -> {
                 if (!ingredientOverlaps(OVEN_INPUT_LIMIT, ingredient)) {
                     OVEN_INPUT_LIMIT.add(ingredient);
@@ -142,7 +147,8 @@ public class SlotInputLimitManager {
     }
 
     public static void initTeapotSlotLimit(RecipeManager recipeManager) {
-        recipeManager.getAllRecipesFor(RecipeRegistry.TEAPOT_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.TEAPOT_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Ingredient container = recipe.container;
             if (!ingredientOverlaps(TEAPOT_CUP_LIMIT, container)) {
                 TEAPOT_CUP_LIMIT.add(container);
@@ -159,12 +165,12 @@ public class SlotInputLimitManager {
     }
 
     public static void initFermenterSlotLimit(RecipeManager recipeManager) {
-        List<BaseFermentationRecipe> recipes = new ArrayList<>();
+        List<RecipeHolder<? extends BaseFermentationRecipe>> recipes = new ArrayList<>();
         recipes.addAll(recipeManager.getAllRecipesFor(RecipeRegistry.BRIGHT_FERMENTATION_RECIPE_TYPE.get()));
         recipes.addAll(recipeManager.getAllRecipesFor(RecipeRegistry.NORMAL_FERMENTATION_RECIPE_TYPE.get()));
         recipes.addAll(recipeManager.getAllRecipesFor(RecipeRegistry.DIM_FERMENTATION_RECIPE_TYPE.get()));
-        recipes.forEach(recipe -> {
-            Ingredient container = recipe.container;
+        recipes.forEach(holder -> {
+            Ingredient container = holder.value().container;
             if (!ingredientOverlaps(FERMENTER_INPUT_LIMIT, container)) {
                 FERMENTER_INPUT_LIMIT.add(container);
             }
@@ -172,7 +178,8 @@ public class SlotInputLimitManager {
     }
 
     public static void initBlenderSlotLimit(RecipeManager recipeManager) {
-        recipeManager.getAllRecipesFor(RecipeRegistry.BLENDER_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.BLENDER_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Ingredient container = recipe.container;
             if (!ingredientOverlaps(BLENDER_INPUT_LIMIT, container)) {
                 BLENDER_INPUT_LIMIT.add(container);
@@ -182,13 +189,15 @@ public class SlotInputLimitManager {
 
     public static void initCuttingBoardToolLimit(RecipeManager recipeManager) {
         List<Ingredient> tools = cuttingBoardToolLimit();
-        recipeManager.getAllRecipesFor(RecipeRegistry.CUTTING_BOARD_MULTIPLE_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.CUTTING_BOARD_MULTIPLE_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Ingredient tool = recipe.tool;
             if (!ingredientOverlaps(tools, tool)) {
                 tools.add(tool);
             }
         });
-        recipeManager.getAllRecipesFor(RecipeRegistry.CUTTING_BOARD_SINGLE_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.CUTTING_BOARD_SINGLE_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Ingredient tool = recipe.tool;
             if (!ingredientOverlaps(tools, tool)) {
                 tools.add(tool);
@@ -204,7 +213,8 @@ public class SlotInputLimitManager {
 
     public static void initStockPotSlotLimit(RecipeManager recipeManager) {
         List<Ingredient> inputs = stockPotInputLimit();
-        recipeManager.getAllRecipesFor(RecipeRegistry.STOCK_POT_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.STOCK_POT_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Ingredient container = recipe.container;
             if (!ingredientOverlaps(inputs, container)) {
                 inputs.add(container);
@@ -219,7 +229,8 @@ public class SlotInputLimitManager {
     }
 
     public static void initSaucepanAndWhiskSlotLimit(RecipeManager recipeManager) {
-        recipeManager.getAllRecipesFor(RecipeRegistry.SAUCEPAN_AND_WHISK_RECIPE_TYPE.get()).forEach(recipe -> {
+        recipeManager.getAllRecipesFor(RecipeRegistry.SAUCEPAN_AND_WHISK_RECIPE_TYPE.get()).forEach(holder -> {
+            var recipe = holder.value();
             Ingredient container = recipe.container;
             if (!ingredientOverlaps(SAUCEPAN_AND_WHISK_INPUT_LIMIT, container)) {
                 SAUCEPAN_AND_WHISK_INPUT_LIMIT.add(container);

@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.SmokingRecipe;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
@@ -22,7 +23,7 @@ import net.bittercat.plerocottage.machine.recipes.OvenRecipe;
 
 import static net.bittercat.plerocottage.machine.blockentities.OvenBlockEntity.*;
 
-public class OvenMenu extends RecipeBookMenu<OvenBlockEntity> {
+public class OvenMenu extends RecipeBookMenu<OvenBlockEntity, OvenRecipe> {
     public static final int CONTAINER_MENU_SLOT = INPUT_SLOTS.length;
     public static final int OUTPUT_MENU_SLOT = CONTAINER_MENU_SLOT + 1;
     public final Inventory playerInventory;
@@ -170,7 +171,8 @@ public class OvenMenu extends RecipeBookMenu<OvenBlockEntity> {
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super OvenBlockEntity> recipe) {
+    public boolean recipeMatches(RecipeHolder<OvenRecipe> holder) {
+        Recipe<?> recipe = holder.value();
         if (recipe instanceof OvenRecipe ovenRecipe) {
             return this.blockEntity.getItem(OUTPUT).isEmpty()
                     && (!ovenRecipe.hasContainer()
@@ -216,28 +218,28 @@ public class OvenMenu extends RecipeBookMenu<OvenBlockEntity> {
     }
 
     @Override
-    public void handlePlacement(boolean useMaxItems, Recipe<?> recipe, ServerPlayer player) {
+    public void handlePlacement(boolean useMaxItems, RecipeHolder<?> recipeHolder, ServerPlayer player) {
         if (this.blockEntity.isRunning || this.getCookingTime() != 0
                 || !this.blockEntity.getItem(OUTPUT).isEmpty()
-                || !player.getRecipeBook().contains(recipe)) {
+                || !player.getRecipeBook().contains(recipeHolder)) {
             return;
         }
-        if (recipe instanceof OvenRecipe ovenRecipe) {
+        if (recipeHolder.value() instanceof OvenRecipe ovenRecipe) {
             this.blockEntity.setTemperature(ovenRecipe.temperature);
             this.blockEntity.setMaxCookingTime(ovenRecipe.maxCookingTime);
-        } else if (recipe instanceof SmokingRecipe) {
+        } else if (recipeHolder.value() instanceof SmokingRecipe) {
             this.blockEntity.setTemperature(200);
             this.blockEntity.setMaxCookingTime(5);
         } else {
             return;
         }
-        int containerSlot = recipe instanceof OvenRecipe ovenRecipe && ovenRecipe.hasContainer()
+        int containerSlot = recipeHolder.value() instanceof OvenRecipe ovenRecipe && ovenRecipe.hasContainer()
                 ? CONTAINER_MENU_SLOT
                 : -1;
-        int containersPerBatch = recipe instanceof OvenRecipe ovenRecipe
+        int containersPerBatch = recipeHolder.value() instanceof OvenRecipe ovenRecipe
                 ? ovenRecipe.output.getCount()
                 : 1;
-        BoundedRecipeBookPlacement.place(this, player, recipe, useMaxItems, containerSlot, containersPerBatch);
+        BoundedRecipeBookPlacement.place(this, player, recipeHolder, useMaxItems, containerSlot, containersPerBatch);
         this.broadcastChanges();
     }
 

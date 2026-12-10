@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.blockentities.BananaBlockEntity;
@@ -8,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -24,6 +26,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BananaTreeBunchBlock extends BaseEntityBlock {
 
+    public static final MapCodec<BananaTreeBunchBlock> CODEC = simpleCodec(BananaTreeBunchBlock::new);
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     public static final IntegerProperty BLOCKSTATE = IntegerProperty.create("blockstate", 0, 2);
 
     public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
@@ -35,6 +44,10 @@ public class BananaTreeBunchBlock extends BaseEntityBlock {
         Block.box(1.5, 3, 5.5, 14.5, 16, 14),
         Block.box(0.5, 3, 5, 15.5, 16, 15)
     };
+
+    public BananaTreeBunchBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
 
     public BananaTreeBunchBlock() {
         super(BlockBehaviour.Properties.of()
@@ -80,7 +93,7 @@ public class BananaTreeBunchBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(Bananas.BUNCH_ITEM.get());
     }
 

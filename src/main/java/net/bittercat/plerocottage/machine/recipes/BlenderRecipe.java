@@ -1,10 +1,13 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -13,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.bittercat.plerocottage.machine.blockentities.BlenderBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.init.RecipeRegistry;
-import org.jetbrains.annotations.Nullable;
 
 import static net.bittercat.plerocottage.machine.blockentities.BlenderBlockEntity.*;
 
@@ -24,11 +26,11 @@ public class BlenderRecipe extends BaseRecipe<BlenderBlockEntity> implements Has
     public final ItemStack outgrowth;
     public final float outgrowthChance;
 
-    public BlenderRecipe(ResourceLocation id, Ingredient container, NonNullList<Ingredient> mainInput, NonNullList<Ingredient> secondaryInput, ItemStack output, ItemStack outgrowth, float outgrowthChance) {
-        super(id, output);
+    public BlenderRecipe(Ingredient container, NonNullList<Ingredient> mainInput, NonNullList<Ingredient> secondaryInput, ItemStack output, ItemStack outgrowth, float outgrowthChance) {
+        super(output);
         this.container = container;
-        this.mainInput = mainInput;
-        this.secondaryInput = secondaryInput;
+        this.mainInput = padIngredients(mainInput, MAIN_INPUT_SLOTS.length);
+        this.secondaryInput = padIngredients(secondaryInput, SECONDARY_INPUT_SLOTS.length);
         this.outgrowth = outgrowth;
         this.outgrowthChance = outgrowthChance;
     }
@@ -43,7 +45,7 @@ public class BlenderRecipe extends BaseRecipe<BlenderBlockEntity> implements Has
     }
 
     @Override
-    public ItemStack assemble(BlenderBlockEntity pContainer, RegistryAccess pRegistryAccess) {
+    public ItemStack assemble(BlenderBlockEntity pContainer, HolderLookup.Provider pRegistryAccess) {
         ItemStack output = this.output.copy();
         ItemStack outgrowth = this.outgrowth.copy();
         int count = Math.max(output.getCount(), outgrowth.getCount());
@@ -124,40 +126,33 @@ public class BlenderRecipe extends BaseRecipe<BlenderBlockEntity> implements Has
     }
 
     public static class Serializer extends BaseRecipeSerializer<BlenderRecipe> {
+        private static final MapCodec<BlenderRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            OPTIONAL_INGREDIENT_CODEC.optionalFieldOf("container", Ingredient.EMPTY).forGetter(recipe -> recipe.container),
+            INGREDIENT_LIST_CODEC.fieldOf("mainInput").forGetter(recipe -> recipe.mainInput),
+            INGREDIENT_LIST_CODEC.optionalFieldOf("secondaryInput",
+                NonNullList.withSize(SECONDARY_INPUT_SLOTS.length, Ingredient.EMPTY)).forGetter(recipe -> recipe.secondaryInput),
+            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
+            ItemStack.CODEC.optionalFieldOf("outgrowth", ItemStack.EMPTY).forGetter(recipe -> recipe.outgrowth),
+            Codec.FLOAT.optionalFieldOf("outgrowthChance", 0.0F).forGetter(recipe -> recipe.outgrowthChance)
+        ).apply(instance, BlenderRecipe::new));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, BlenderRecipe> STREAM_CODEC = StreamCodec.composite(
+            Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.container,
+            INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.mainInput,
+            INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.secondaryInput,
+            ItemStack.STREAM_CODEC, recipe -> recipe.output,
+            ItemStack.OPTIONAL_STREAM_CODEC, recipe -> recipe.outgrowth,
+            ByteBufCodecs.FLOAT, recipe -> recipe.outgrowthChance,
+            BlenderRecipe::new);
+
         @Override
-        public BlenderRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
-            return new BlenderRecipe(
-                    pRecipeId,
-                    this.getContainer(pSerializedRecipe),
-                    this.getMainInput(pSerializedRecipe, MAIN_INPUT_SLOTS.length),
-                    this.getSecondaryInput(pSerializedRecipe, SECONDARY_INPUT_SLOTS.length),
-                    this.getOutput(pSerializedRecipe),
-                    this.getOutgrowth(pSerializedRecipe),
-                    this.getOutgrowthChance(pSerializedRecipe)
-            );
+        public MapCodec<BlenderRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public @Nullable BlenderRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
-            return new BlenderRecipe(
-                    pRecipeId,
-                    this.getContainer(pBuffer),
-                    this.getMainInput(pBuffer, MAIN_INPUT_SLOTS.length),
-                    this.getSecondaryInput(pBuffer, SECONDARY_INPUT_SLOTS.length),
-                    this.getOutput(pBuffer),
-                    this.getOutgrowth(pBuffer),
-                    this.getOutgrowthChance(pBuffer)
-            );
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf pBuffer, BlenderRecipe pRecipe) {
-            this.toContainer(pBuffer, pRecipe.container);
-            this.toMainInput(pBuffer, pRecipe.mainInput);
-            this.toSecondaryInput(pBuffer, pRecipe.secondaryInput);
-            this.toOutput(pBuffer, pRecipe.output);
-            this.toOutgrowth(pBuffer, pRecipe.outgrowth);
-            this.toOutgrowthChance(pBuffer, pRecipe.outgrowthChance);
+        public StreamCodec<RegistryFriendlyByteBuf, BlenderRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

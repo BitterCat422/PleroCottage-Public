@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.menus.TeapotMenu;
 import net.bittercat.plerocottage.machine.blockentities.TeapotBlockEntity;
@@ -36,12 +37,13 @@ public class TeapotRecipeBookComponent extends VerticalFilterRecipeBookComponent
     }
 
     @Override
-    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
+    public void setupGhostRecipe(RecipeHolder<?> recipeHolder, List<Slot> slots) {
+        Recipe<?> recipe = recipeHolder.value();
         if (!(this.menu instanceof TeapotMenu) || !(recipe instanceof TeapotRecipe teapotRecipe)) {
             return;
         }
         this.ghostRecipe.clear();
-        this.ghostRecipe.setRecipe(recipe);
+        this.ghostRecipe.setRecipe(recipeHolder);
         if (slots.get(TeapotBlockEntity.CONTAINER).getItem().isEmpty()) {
             this.ghostRecipe.addIngredient(
                     teapotRecipe.getContainer(),

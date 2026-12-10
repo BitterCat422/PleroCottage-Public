@@ -1,20 +1,17 @@
 package net.bittercat.plerocottage.items;
 
-import java.util.Map;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.bittercat.plerocottage.content.food.FoodDefinition;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
@@ -53,10 +50,12 @@ public final class PopcornBucketItem extends ConsumableItem {
         }
 
         removeRepairEnchantments(stack);
-        if (!(consumer instanceof Player player && player.getAbilities().instabuild)
-            && stack.hurt(1, RandomSource.create(), null)) {
-            stack.shrink(1);
-            stack.setDamageValue(0);
+        if (!(consumer instanceof Player player && player.getAbilities().instabuild)) {
+            stack.setDamageValue(stack.getDamageValue() + 1);
+            if (stack.getDamageValue() >= stack.getMaxDamage()) {
+                stack.shrink(1);
+                stack.setDamageValue(0);
+            }
         }
         return stack;
     }
@@ -65,9 +64,8 @@ public final class PopcornBucketItem extends ConsumableItem {
         if (!stack.isEnchanted()) {
             return;
         }
-        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(stack);
-        enchantments.remove(Enchantments.UNBREAKING);
-        enchantments.remove(Enchantments.MENDING);
-        EnchantmentHelper.setEnchantments(enchantments, stack);
+        EnchantmentHelper.updateEnchantments(stack,
+            enchantments -> enchantments.removeIf(
+                enchantment -> enchantment.is(Enchantments.UNBREAKING) || enchantment.is(Enchantments.MENDING)));
     }
 }

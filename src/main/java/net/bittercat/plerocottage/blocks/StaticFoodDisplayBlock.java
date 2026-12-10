@@ -1,6 +1,7 @@
 package net.bittercat.plerocottage.blocks;
 
 import net.bittercat.plerocottage.blockentities.StaticFoodDisplayBlockEntity;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -85,6 +86,11 @@ public class StaticFoodDisplayBlock extends BaseEntityBlock {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -92,7 +98,7 @@ public class StaticFoodDisplayBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level,
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level,
                                        BlockPos pos, Player player) {
         return pickItem == null ? super.getCloneItemStack(state, target, level, pos, player)
             : new ItemStack(pickItem.get());

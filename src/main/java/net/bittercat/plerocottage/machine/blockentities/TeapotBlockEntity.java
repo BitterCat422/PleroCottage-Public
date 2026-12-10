@@ -5,6 +5,7 @@ import net.minecraft.nbt.ListTag;
 import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -13,14 +14,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.bittercat.plerocottage.machine.blocks.TeapotBlock;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.menus.TeapotMenu;
@@ -223,11 +225,12 @@ public class TeapotBlockEntity extends BaseMachineBlockEntity {
     }
 
     public Optional<TeapotRecipe> getRecipe() {
-        return this.recipeCheck.getRecipeFor(this, this.level);
+        return this.recipeCheck.getRecipeFor(this, this.level).map(RecipeHolder::value);
     }
 
     public List<TeapotRecipe> getAllRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.TEAPOT_RECIPE_TYPE.get());
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.TEAPOT_RECIPE_TYPE.get())
+            .stream().map(RecipeHolder::value).toList();
     }
 
     public void playTeapotOpenSound() {
@@ -304,27 +307,36 @@ public class TeapotBlockEntity extends BaseMachineBlockEntity {
     }
 
     @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
+    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.loadAdditional(pTag, registries);
         this.isRunning = pTag.getBoolean("isRunning");
         this.setCookingTime(pTag.getInt("cookingTime"));
-        this.setOutput(ItemStack.of(pTag.getCompound("output")));
+        CompoundTag outputTag = pTag.getCompound("output");
+        this.setOutput(outputTag.isEmpty() ? ItemStack.EMPTY
+            : ItemStack.parse(registries, outputTag).orElse(ItemStack.EMPTY));
         this.consumedInputs.clear();
         ListTag consumed = pTag.getList("consumedInputs", Tag.TAG_COMPOUND);
         for (int i = 0; i < consumed.size(); i++) {
-            this.consumedInputs.add(ItemStack.of(consumed.getCompound(i)));
+            CompoundTag entry = consumed.getCompound(i);
+            if (!entry.isEmpty()) {
+                this.consumedInputs.add(ItemStack.parse(registries, entry).orElse(ItemStack.EMPTY));
+            }
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag) {
-        super.saveAdditional(pTag);
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.saveAdditional(pTag, registries);
         pTag.putBoolean("isRunning", this.isRunning);
         pTag.putInt("cookingTime", this.cookingTime);
-        pTag.put("output", this.output.save(new CompoundTag()));
+        if (!this.output.isEmpty()) {
+            pTag.put("output", this.output.save(registries, new CompoundTag()));
+        }
         ListTag consumed = new ListTag();
         for (ItemStack stack : this.consumedInputs) {
-            consumed.add(stack.save(new CompoundTag()));
+            if (!stack.isEmpty()) {
+                consumed.add(stack.save(registries, new CompoundTag()));
+            }
         }
         pTag.put("consumedInputs", consumed);
     }

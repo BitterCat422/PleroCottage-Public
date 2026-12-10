@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.items;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.function.Supplier;
 
 import net.minecraft.world.InteractionResult;
@@ -14,7 +15,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.bittercat.plerocottage.events.AdvancementEvents;
 
 public class DisplayFoodItem extends ItemNameBlockItem {
@@ -32,7 +33,7 @@ public class DisplayFoodItem extends ItemNameBlockItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return useDuration;
     }
 
@@ -78,9 +79,9 @@ public class DisplayFoodItem extends ItemNameBlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Level level, java.util.List<Component> tooltip,
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<Component> tooltip,
                                 TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
         ConsumableFoodSupport.appendFoodEffects(stack, tooltip);
         if (blockPath().equals("lemonade")) {
             tooltip.add(Component.translatable("tips.plerocottage.lemonade_tips"));
@@ -88,7 +89,7 @@ public class DisplayFoodItem extends ItemNameBlockItem {
     }
 
     private String blockPath() {
-        return ForgeRegistries.BLOCKS.getKey(getBlock()).getPath();
+        return BuiltInRegistries.BLOCK.getKey(getBlock()).getPath();
     }
 
 }

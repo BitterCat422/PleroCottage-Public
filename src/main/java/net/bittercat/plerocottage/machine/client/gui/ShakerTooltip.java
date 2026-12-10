@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 public final class ShakerTooltip {
     private static final int COLUMNS = 4;
@@ -72,6 +72,6 @@ public final class ShakerTooltip {
     }
 
     private static ResourceLocation icon(String name) {
-        return new ResourceLocation(PleroCottageMachine.MOD_ID, "textures/gui/" + name + ".png");
+        return ResourceLocation.fromNamespaceAndPath(PleroCottageMachine.MOD_ID, "textures/gui/" + name + ".png");
     }
 }

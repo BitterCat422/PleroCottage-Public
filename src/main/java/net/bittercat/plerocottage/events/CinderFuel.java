@@ -1,12 +1,13 @@
 package net.bittercat.plerocottage.events;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.content.core.CoreContent;
-import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = PleroCottage.MODID)
+@EventBusSubscriber(modid = PleroCottage.MODID)
 public final class CinderFuel {
 
     private CinderFuel() {

@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.blockentities.BananaBlockEntity;
@@ -10,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -27,6 +29,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BananaCrownBlock extends BaseEntityBlock {
 
+    public static final MapCodec<BananaCrownBlock> CODEC = simpleCodec(BananaCrownBlock::new);
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     public static final IntegerProperty BLOCKSTATE = IntegerProperty.create("blockstate", 0, 2);
 
     public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
@@ -39,6 +48,10 @@ public class BananaCrownBlock extends BaseEntityBlock {
         Block.box(-24, 9, -24, 40, 9.001, 40));
     private static final VoxelShape OPENED = Shapes.or(Block.box(3, 0, 3, 13, 10, 13),
         Block.box(-32, 9, -32, 48, 9.001, 48));
+
+    public BananaCrownBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
 
     public BananaCrownBlock() {
         super(BlockBehaviour.Properties.of()
@@ -84,7 +97,7 @@ public class BananaCrownBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(Bananas.SAPLING_ITEM.get());
     }
 

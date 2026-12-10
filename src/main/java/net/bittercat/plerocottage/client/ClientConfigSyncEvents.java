@@ -1,13 +1,14 @@
 package net.bittercat.plerocottage.client;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.config.SyncedConfig;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = PleroCottage.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = PleroCottage.MODID, value = Dist.CLIENT)
 public final class ClientConfigSyncEvents {
     private ClientConfigSyncEvents() {
     }

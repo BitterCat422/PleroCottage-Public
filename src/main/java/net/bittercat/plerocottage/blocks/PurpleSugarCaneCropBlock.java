@@ -2,6 +2,7 @@ package net.bittercat.plerocottage.blocks;
 
 import java.util.function.Supplier;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -29,9 +30,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.PlantType;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.EventHooks;
 
 public class PurpleSugarCaneCropBlock extends BushBlock implements BonemealableBlock {
     public static final BooleanProperty TOP = BooleanProperty.create("top");
@@ -52,8 +52,8 @@ public class PurpleSugarCaneCropBlock extends BushBlock implements BonemealableB
     }
 
     @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.CROP;
+    protected MapCodec<? extends BushBlock> codec() {
+        return MapCodec.unit(this);
     }
 
     @Override
@@ -92,7 +92,7 @@ public class PurpleSugarCaneCropBlock extends BushBlock implements BonemealableB
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (entity instanceof Ravager && ForgeEventFactory.getMobGriefingEvent(level, entity)) {
+        if (entity instanceof Ravager && EventHooks.canEntityGrief(level, entity)) {
             level.destroyBlock(pos, true, entity);
         }
         super.entityInside(state, level, pos, entity);
@@ -110,12 +110,12 @@ public class PurpleSugarCaneCropBlock extends BushBlock implements BonemealableB
             return;
         }
         boolean shouldGrow = random.nextFloat() < 0.33F;
-        if (!ForgeHooks.onCropsGrowPre(level, pos, state, shouldGrow)) {
+        if (!CommonHooks.canCropGrow(level, pos, state, shouldGrow)) {
             return;
         }
         if (shouldGrow) {
             grow(level, state, pos, random);
-            ForgeHooks.onCropsGrowPost(level, pos, state);
+            CommonHooks.fireCropGrowPost(level, pos, state);
         }
     }
 
@@ -135,7 +135,7 @@ public class PurpleSugarCaneCropBlock extends BushBlock implements BonemealableB
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         BlockState above = level.getBlockState(pos.above());
         return above.canBeReplaced() || above.is(this);
     }
@@ -160,7 +160,7 @@ public class PurpleSugarCaneCropBlock extends BushBlock implements BonemealableB
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(seed.get());
     }
 }

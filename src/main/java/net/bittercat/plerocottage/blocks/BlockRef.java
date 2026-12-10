@@ -3,13 +3,13 @@ package net.bittercat.plerocottage.blocks;
 import java.util.function.Supplier;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class BlockRef implements Supplier<Block> {
 
-    private RegistryObject<? extends Block> block;
+    private DeferredHolder<Block, ? extends Block> block;
 
-    public void fill(RegistryObject<? extends Block> block) {
+    public void fill(DeferredHolder<Block, ? extends Block> block) {
         this.block = block;
     }
 

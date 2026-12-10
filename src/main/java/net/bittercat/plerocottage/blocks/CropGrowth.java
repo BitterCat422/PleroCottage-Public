@@ -1,10 +1,10 @@
 package net.bittercat.plerocottage.blocks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.IPlantable;
 
 public final class CropGrowth {
 
@@ -20,7 +20,8 @@ public final class CropGrowth {
                 float bonus = 0.0F;
                 BlockPos soilPos = below.offset(x, 0, z);
                 BlockState soil = level.getBlockState(soilPos);
-                if (soil.canSustainPlant(level, soilPos, net.minecraft.core.Direction.UP, (IPlantable) block)) {
+                BlockState plant = level.getBlockState(pos);
+                if (soil.canSustainPlant(level, soilPos, Direction.UP, plant).isTrue()) {
                     bonus = 1.0F;
                     if (soil.isFertile(level, pos.offset(x, 0, z))) {
                         bonus = 3.0F;

@@ -30,7 +30,7 @@ public final class SeedDescriptionPlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return new ResourceLocation("plerocottage", "seed_descriptions");
+        return ResourceLocation.fromNamespaceAndPath("plerocottage", "seed_descriptions");
     }
 
     @Override

@@ -1,31 +1,29 @@
 package net.bittercat.plerocottage.machine.network.server.packet;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.machine.network.server.ServerPacketHandler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
+public record FermentationStopPacket(BlockPos blockPos) implements CustomPacketPayload {
+    public static final Type<FermentationStopPacket> TYPE =
+        new Type<>(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "fermentation_stop"));
 
-public class FermentationStopPacket {
-    public NetworkEvent.Context context;
-    public BlockPos blockPos;
+    public static final StreamCodec<RegistryFriendlyByteBuf, FermentationStopPacket> STREAM_CODEC = StreamCodec.composite(
+        BlockPos.STREAM_CODEC, FermentationStopPacket::blockPos,
+        FermentationStopPacket::new);
 
-    public FermentationStopPacket(BlockPos blockPos) {
-        this.blockPos = blockPos;
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static FermentationStopPacket decode(FriendlyByteBuf buf) {
-        return new FermentationStopPacket(buf.readBlockPos());
-    }
-
-    public void encode(FriendlyByteBuf buf) {
-        buf.writeBlockPos(this.blockPos);
-    }
-
-    public void handle(Supplier<NetworkEvent.Context> supplier) {
-        this.context = supplier.get();
-        this.context.enqueueWork(() -> ServerPacketHandler.handlerFermentationStop(this));
-        this.context.setPacketHandled(true);
+    public static void handle(FermentationStopPacket payload, IPayloadContext context) {
+        context.enqueueWork(() -> ServerPacketHandler.handlerFermentationStop(payload, context));
     }
 }

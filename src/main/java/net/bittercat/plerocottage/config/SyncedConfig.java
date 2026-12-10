@@ -1,7 +1,7 @@
 package net.bittercat.plerocottage.config;
 
 import java.util.List;
-import net.minecraftforge.fml.util.thread.SidedThreadGroups;
+import net.neoforged.fml.util.thread.SidedThreadGroups;
 
 public final class SyncedConfig {
     public record Snapshot(double rareVariantChance, double leavesCanFruitChance,

@@ -1,13 +1,18 @@
 package net.bittercat.plerocottage.blocks;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Direction;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -17,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class FoodCollisionShapes {
     private static final Map<String, VoxelShape> SHAPES = load();
-    private static final Map<String, java.util.List<double[]>> BOXES = loadBoxes();
+    private static final Map<String, List<double[]>> BOXES = loadBoxes();
 
     private FoodCollisionShapes() {}
 
@@ -26,7 +31,7 @@ public final class FoodCollisionShapes {
     }
 
     // 形状查询每刻、每帧都会发生，旋转后的形状算一次就够
-    private static final Map<String, VoxelShape> ROTATED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, VoxelShape> ROTATED = new ConcurrentHashMap<>();
 
     public static VoxelShape get(String blockName, Direction facing) {
         if (facing == Direction.NORTH || !BOXES.containsKey(blockName)) {
@@ -75,10 +80,10 @@ public final class FoodCollisionShapes {
             }
             JsonObject root = JsonParser.parseReader(
                 new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (Map.Entry<String, com.google.gson.JsonElement> entry : root.entrySet()) {
+            for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
                 VoxelShape shape = Shapes.empty();
                 JsonArray boxes = entry.getValue().getAsJsonArray();
-                for (com.google.gson.JsonElement element : boxes) {
+                for (JsonElement element : boxes) {
                     JsonObject box = element.getAsJsonObject();
                     if (box.has("subtract") && box.get("subtract").getAsBoolean()) {
                         continue;
@@ -90,7 +95,7 @@ public final class FoodCollisionShapes {
                 }
                 result.put(entry.getKey(), shape);
             }
-        } catch (RuntimeException | java.io.IOException ignored) {
+        } catch (RuntimeException | IOException ignored) {
             // 资源缺失时由调用方使用完整方块作为保底形状。
         }
         return result;
@@ -102,16 +107,16 @@ public final class FoodCollisionShapes {
             Math.max(minX, maxX), Math.max(minY, maxY), Math.max(minZ, maxZ));
     }
 
-    private static Map<String, java.util.List<double[]>> loadBoxes() {
-        Map<String, java.util.List<double[]>> result = new HashMap<>();
+    private static Map<String, List<double[]>> loadBoxes() {
+        Map<String, List<double[]>> result = new HashMap<>();
         try (InputStream stream = FoodCollisionShapes.class.getResourceAsStream(
                 "/assets/plerocottage/food_collision_shapes.json")) {
             if (stream == null) return result;
             JsonObject root = JsonParser.parseReader(
                 new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (Map.Entry<String, com.google.gson.JsonElement> entry : root.entrySet()) {
-                java.util.List<double[]> boxes = new java.util.ArrayList<>();
-                for (com.google.gson.JsonElement element : entry.getValue().getAsJsonArray()) {
+            for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
+                List<double[]> boxes = new ArrayList<>();
+                for (JsonElement element : entry.getValue().getAsJsonArray()) {
                     JsonObject box = element.getAsJsonObject();
                     if (box.has("subtract") && box.get("subtract").getAsBoolean()) continue;
                     boxes.add(new double[] {
@@ -120,9 +125,9 @@ public final class FoodCollisionShapes {
                         box.get("maxY").getAsDouble(), box.get("maxZ").getAsDouble()
                     });
                 }
-                result.put(entry.getKey(), java.util.List.copyOf(boxes));
+                result.put(entry.getKey(), List.copyOf(boxes));
             }
-        } catch (RuntimeException | java.io.IOException ignored) {
+        } catch (RuntimeException | IOException ignored) {
         }
         return result;
     }

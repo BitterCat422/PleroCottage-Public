@@ -89,8 +89,8 @@ public final class HayNestBlock extends BaseEntityBlock {
     public void appendHoverText(ItemStack stack, TooltipContext level, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, level, lines, flag);
         lines.add(Component.translatable("tips.plerocottage.can_put_in_items"));
-        lines.add(Component.literal(" §9#forge:eggs*3"));
-        lines.add(Component.literal(" §9#forge:feathers*3"));
+        lines.add(Component.literal(" §9#c:eggs*3"));
+        lines.add(Component.literal(" §9#c:feathers*3"));
     }
 
     @Override
@@ -98,8 +98,8 @@ public final class HayNestBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof HayNestBlockEntity nest)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         ItemStack held = player.getItemInHand(hand);
         if (!held.isEmpty()) {
-            boolean feather = held.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "feathers")));
-            boolean egg = held.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "eggs")));
+            boolean feather = held.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "feathers")));
+            boolean egg = held.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "eggs")));
             boolean specialEgg = held.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("plerocottage", "can_place_on_nest")));
             if (!specialEgg) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             int first = feather ? 3 : 0;

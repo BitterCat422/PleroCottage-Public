@@ -8,7 +8,7 @@
       "item": "minecraft:porkchop"
     },
     {
-      "tag": "forge:flour"
+      "tag": "c:flour"
     },
     {
       "item": "plerocottage:salt_shaker"
@@ -20,6 +20,6 @@
     "id": "plerocottage:spam"
   },
   "tool": {
-    "tag": "forge:tools/rolling_pins"
+    "tag": "c:tools/rolling_pins"
   }
 }

@@ -8,6 +8,6 @@
     "id": "plerocottage:cheddar_cheese_wedge"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

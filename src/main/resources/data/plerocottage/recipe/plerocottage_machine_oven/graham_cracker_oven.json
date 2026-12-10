@@ -3,7 +3,7 @@
   "cookingTime": 300,
   "input": [
     {
-      "tag": "forge:dough/wheat"
+      "tag": "c:dough/wheat"
     },
     {
       "item": "plerocottage:flour"

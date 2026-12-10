@@ -42,9 +42,9 @@ public final class Vines {
     public static final int WILD_HARVEST_MIN = 1;
     public static final int WILD_HARVEST_MAX = 2;
 
-    private static final TagKey<Item> FORGE_SEEDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "seeds"));
-    private static final ResourceLocation FRUITS = ResourceLocation.fromNamespaceAndPath("forge", "fruits");
-    private static final ResourceLocation VEGETABLES = ResourceLocation.fromNamespaceAndPath("forge", "vegetables");
+    private static final TagKey<Item> FORGE_SEEDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"));
+    private static final ResourceLocation FRUITS = ResourceLocation.fromNamespaceAndPath("c", "foods/fruit");
+    private static final ResourceLocation VEGETABLES = ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable");
 
     private static final VoxelShape[] CUCUMBER_SHAPES = {
         Block.box(2.5, 11, 2.5, 13.5, 16, 13.5),
@@ -226,11 +226,11 @@ public final class Vines {
     }
 
     private static ResourceLocation fruits(String name) {
-        return ResourceLocation.fromNamespaceAndPath("forge", "fruits/" + name);
+        return ResourceLocation.fromNamespaceAndPath("c", "fruits/" + name);
     }
 
     private static ResourceLocation vegetables(String name) {
-        return ResourceLocation.fromNamespaceAndPath("forge", "vegetables/" + name);
+        return ResourceLocation.fromNamespaceAndPath("c", "vegetables/" + name);
     }
 
     private static Crops.Stage geometry(String geometry, String texture, String textureKey) {

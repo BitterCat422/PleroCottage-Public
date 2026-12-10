@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "forge:dyes"
+      "tag": "c:dyes"
     },
     {
-      "tag": "forge:dyes"
+      "tag": "c:dyes"
     },
     {
-      "tag": "forge:dyes"
+      "tag": "c:dyes"
     },
     {
       "item": "plerocottage:white_chocolate_chips"

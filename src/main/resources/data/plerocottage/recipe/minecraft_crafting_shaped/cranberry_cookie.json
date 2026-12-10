@@ -9,7 +9,7 @@
       "item": "minecraft:wheat"
     },
     "b": {
-      "tag": "forge:fruits/cranberries"
+      "tag": "c:fruits/cranberries"
     }
   },
   "result": {

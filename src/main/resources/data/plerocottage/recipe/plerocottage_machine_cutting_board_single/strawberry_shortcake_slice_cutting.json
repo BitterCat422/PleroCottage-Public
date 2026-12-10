@@ -8,6 +8,6 @@
     "id": "plerocottage:strawberry_shortcake_slice"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

@@ -1,13 +1,13 @@
 {
   "type": "plerocottage:cutting_board_single",
   "input": {
-    "tag": "forge:fruits/muskmelon"
+    "tag": "c:fruits/muskmelon"
   },
   "output": {
     "count": 9,
     "id": "plerocottage:muskmelon_slice"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

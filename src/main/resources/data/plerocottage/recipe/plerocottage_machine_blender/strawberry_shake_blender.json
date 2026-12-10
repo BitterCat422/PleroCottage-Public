@@ -5,13 +5,13 @@
   },
   "mainInput": [
     {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     {
       "item": "plerocottage:boxed_milk"

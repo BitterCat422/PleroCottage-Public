@@ -3,7 +3,7 @@
   "cookingTime": 300,
   "input": [
     {
-      "tag": "forge:fruits/apricots"
+      "tag": "c:fruits/apricots"
     },
     {
       "item": "minecraft:sugar"

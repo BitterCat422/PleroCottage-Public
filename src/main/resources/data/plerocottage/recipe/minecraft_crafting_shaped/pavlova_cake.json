@@ -14,10 +14,10 @@
       "item": "plerocottage:half_of_passion_fruit"
     },
     "c": {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     "d": {
-      "tag": "forge:fruits/raspberry"
+      "tag": "c:fruits/raspberry"
     },
     "e": {
       "item": "plerocottage:meringue"

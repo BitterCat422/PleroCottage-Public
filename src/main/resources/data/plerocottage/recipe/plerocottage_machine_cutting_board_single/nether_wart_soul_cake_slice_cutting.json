@@ -8,6 +8,6 @@
     "id": "plerocottage:nether_wart_soul_cake_slice"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

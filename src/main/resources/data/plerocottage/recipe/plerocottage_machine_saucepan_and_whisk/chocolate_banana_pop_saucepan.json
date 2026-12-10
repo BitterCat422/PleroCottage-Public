@@ -6,7 +6,7 @@
   "heatState": "need",
   "mainInput": [
     {
-      "tag": "forge:fruits/banana"
+      "tag": "c:fruits/banana"
     },
     {
       "item": "plerocottage:chocolate_chips"

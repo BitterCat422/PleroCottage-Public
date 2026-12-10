@@ -3,10 +3,10 @@
   "cookingTime": 600,
   "input": [
     {
-      "tag": "forge:crops/cucumber"
+      "tag": "c:crops/cucumber"
     },
     {
-      "tag": "forge:crops/cucumber"
+      "tag": "c:crops/cucumber"
     },
     {
       "item": "plerocottage:bottled_water"

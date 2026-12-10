@@ -6,10 +6,10 @@
   },
   "input": [
     {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     {
       "item": "plerocottage:boxed_milk"

@@ -17,6 +17,6 @@
     }
   ],
   "tool": {
-    "tag": "forge:tools/rolling_pins"
+    "tag": "c:tools/rolling_pins"
   }
 }

@@ -5,7 +5,7 @@
   },
   "mainInput": [
     {
-      "tag": "forge:fruits/grapes"
+      "tag": "c:fruits/grapes"
     },
     {
       "item": "minecraft:sugar"

@@ -8,6 +8,6 @@
     "id": "plerocottage:potato_slices"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

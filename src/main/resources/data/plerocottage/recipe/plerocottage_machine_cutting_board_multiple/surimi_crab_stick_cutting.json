@@ -5,10 +5,10 @@
       "item": "plerocottage:raw_cod_slice"
     },
     {
-      "tag": "forge:flour"
+      "tag": "c:flour"
     },
     {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     {
       "item": "minecraft:red_dye"
@@ -20,6 +20,6 @@
     "id": "plerocottage:surimi_crab_stick"
   },
   "tool": {
-    "tag": "forge:tools/rolling_pins"
+    "tag": "c:tools/rolling_pins"
   }
 }

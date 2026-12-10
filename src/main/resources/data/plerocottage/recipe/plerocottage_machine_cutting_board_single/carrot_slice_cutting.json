@@ -8,6 +8,6 @@
     "id": "plerocottage:carrot_slices"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

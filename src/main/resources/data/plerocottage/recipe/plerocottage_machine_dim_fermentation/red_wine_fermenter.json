@@ -6,10 +6,10 @@
   "cookingTime": 1200,
   "input": [
     {
-      "tag": "forge:fruits/grapes"
+      "tag": "c:fruits/grapes"
     },
     {
-      "tag": "forge:fruits/grapes"
+      "tag": "c:fruits/grapes"
     },
     {
       "item": "plerocottage:bottled_water"

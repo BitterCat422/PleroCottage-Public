@@ -8,6 +8,6 @@
     "id": "plerocottage:caramel_chocolate_cake_slice"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

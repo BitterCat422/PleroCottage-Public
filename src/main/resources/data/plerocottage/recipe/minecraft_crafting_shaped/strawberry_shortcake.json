@@ -8,7 +8,7 @@
   ],
   "key": {
     "a": {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     "b": {
       "item": "plerocottage:chocolate"
@@ -20,7 +20,7 @@
       "item": "minecraft:wheat"
     },
     "e": {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     "f": {
       "item": "minecraft:sugar"

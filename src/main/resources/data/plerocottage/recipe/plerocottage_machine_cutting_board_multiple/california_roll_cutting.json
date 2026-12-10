@@ -26,6 +26,6 @@
     "id": "plerocottage:california_roll"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

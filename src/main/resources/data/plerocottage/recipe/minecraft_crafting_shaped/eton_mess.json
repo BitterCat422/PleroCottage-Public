@@ -8,13 +8,13 @@
   ],
   "key": {
     "a": {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     "b": {
       "item": "minecraft:sweet_berries"
     },
     "c": {
-      "tag": "forge:fruits/raspberry"
+      "tag": "c:fruits/raspberry"
     },
     "d": {
       "item": "plerocottage:boxed_whipping_cream"

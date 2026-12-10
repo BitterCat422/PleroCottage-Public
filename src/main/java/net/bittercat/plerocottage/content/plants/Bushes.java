@@ -44,8 +44,8 @@ public final class Bushes {
 
     private static final float SEED_COMPOST_CHANCE = 0.3F;
 
-    private static final ResourceLocation FRUITS = ResourceLocation.fromNamespaceAndPath("forge", "fruits");
-    private static final ResourceLocation VEGETABLES = ResourceLocation.fromNamespaceAndPath("forge", "vegetables");
+    private static final ResourceLocation FRUITS = ResourceLocation.fromNamespaceAndPath("c", "foods/fruit");
+    private static final ResourceLocation VEGETABLES = ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable");
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
 
@@ -268,7 +268,7 @@ public final class Bushes {
     public static final Entry TEA_TREE = register("tea_tree",
         bush -> plantingSeed("tea_leaves", bush),
         seed -> new BerryBushBlock.Settings(TEA_TREE_SHAPES, seed, seed, null, 3, 4, 2, 3, 5, 0.2F),
-        0.3F, new Model(null, "tea_tree"), null, List.of(ResourceLocation.fromNamespaceAndPath("forge", "tea_leaves")),
+        0.3F, new Model(null, "tea_tree"), null, List.of(ResourceLocation.fromNamespaceAndPath("c", "tea_leaves")),
         TeaTreeBlock::new, false,
         cross("tea_tree_sapling"), cross("tea_tree_sapling"), geometry("tea_tree"), geometry("tea_tree"),
         geometry("tea_tree", "tea_tree_grow"));
@@ -368,11 +368,11 @@ public final class Bushes {
     }
 
     private static ResourceLocation fruits(String name) {
-        return ResourceLocation.fromNamespaceAndPath("forge", "fruits/" + name);
+        return ResourceLocation.fromNamespaceAndPath("c", "fruits/" + name);
     }
 
     private static ResourceLocation vegetables(String name) {
-        return ResourceLocation.fromNamespaceAndPath("forge", "vegetables/" + name);
+        return ResourceLocation.fromNamespaceAndPath("c", "vegetables/" + name);
     }
 
     public record Stage(ResourceLocation texture, @Nullable String geometry) {

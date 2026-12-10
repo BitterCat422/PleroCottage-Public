@@ -8,6 +8,6 @@
     "id": "plerocottage:beetroot_slice"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

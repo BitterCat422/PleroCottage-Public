@@ -2,7 +2,7 @@
     "type":"create:mixing",
     "conditions": [
         {
-            "type": "forge:mod_loaded",
+            "type": "c:mod_loaded",
             "modid": "create"
         }
     ],
@@ -17,10 +17,10 @@
       "item": "plerocottage:boxed_whipping_cream"
     },
     {
-      "tag": "forge:eggs"
+      "tag": "c:eggs"
     },
     {
-      "tag": "forge:eggs"
+      "tag": "c:eggs"
     },
     {
       "fluid": "minecraft:milk",

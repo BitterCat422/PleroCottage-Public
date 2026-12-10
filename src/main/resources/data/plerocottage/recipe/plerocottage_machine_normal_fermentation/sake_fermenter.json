@@ -6,10 +6,10 @@
   "cookingTime": 2400,
   "input": [
     {
-      "tag": "forge:grain/rice"
+      "tag": "c:grain/rice"
     },
     {
-      "tag": "forge:grain/rice"
+      "tag": "c:grain/rice"
     },
     {
       "item": "plerocottage:bottled_water"

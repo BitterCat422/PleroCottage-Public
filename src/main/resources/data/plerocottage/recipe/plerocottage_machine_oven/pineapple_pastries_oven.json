@@ -3,7 +3,7 @@
   "cookingTime": 300,
   "input": [
     {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     {
       "item": "plerocottage:flour"

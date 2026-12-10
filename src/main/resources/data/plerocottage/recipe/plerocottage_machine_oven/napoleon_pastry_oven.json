@@ -3,7 +3,7 @@
   "cookingTime": 200,
   "input": [
     {
-      "tag": "forge:dough/wheat"
+      "tag": "c:dough/wheat"
     },
     {
       "item": "plerocottage:butter"
@@ -12,13 +12,13 @@
       "item": "plerocottage:custard"
     },
     {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     {
-      "tag": "forge:fruits/raspberry"
+      "tag": "c:fruits/raspberry"
     }
   ],
   "output": {

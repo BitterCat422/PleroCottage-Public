@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#forge:is_desert",
+  "biomes": "#c:is_desert",
   "features": "plerocottage:wild_muskmelon",
   "step": "vegetal_decoration"
 }

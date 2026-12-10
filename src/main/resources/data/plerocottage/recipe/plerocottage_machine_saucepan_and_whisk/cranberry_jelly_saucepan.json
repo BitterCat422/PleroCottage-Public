@@ -6,10 +6,10 @@
   "heatState": "need",
   "mainInput": [
     {
-      "tag": "forge:fruits/cranberries"
+      "tag": "c:fruits/cranberries"
     },
     {
-      "tag": "forge:fruits/cranberries"
+      "tag": "c:fruits/cranberries"
     },
     {
       "item": "minecraft:sugar"
@@ -20,7 +20,7 @@
   ],
   "secondaryInput": [
     {
-      "tag": "forge:fruits/cherry"
+      "tag": "c:fruits/cherry"
     }
   ],
   "output": {

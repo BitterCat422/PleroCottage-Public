@@ -12,10 +12,10 @@
       "item": "minecraft:brown_mushroom"
     },
     {
-      "tag": "forge:cooked_bacon"
+      "tag": "c:cooked_bacon"
     },
     {
-      "tag": "forge:cooked_bacon"
+      "tag": "c:cooked_bacon"
     }
   ],
   "output": {

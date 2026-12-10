@@ -1,7 +1,7 @@
 {
   "type": "plerocottage:cutting_board_single",
   "input": {
-    "tag": "forge:fruits/pomelo"
+    "tag": "c:fruits/pomelo"
   },
   "output": {
     "count": 4,
@@ -31,6 +31,6 @@
     }
   ],
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

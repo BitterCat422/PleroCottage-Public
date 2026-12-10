@@ -3,7 +3,7 @@
   "cookingTime": 300,
   "input": [
     {
-      "tag": "forge:mushrooms"
+      "tag": "c:mushrooms"
     }
   ],
   "output": {

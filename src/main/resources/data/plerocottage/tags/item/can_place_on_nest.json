@@ -2,11 +2,11 @@
   "replace": false,
   "values": [
     {
-      "id": "#forge:eggs",
+      "id": "#c:eggs",
       "required": false
     },
     {
-      "id": "#forge:feathers",
+      "id": "#c:feathers",
       "required": false
     }
   ]

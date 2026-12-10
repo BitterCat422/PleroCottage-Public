@@ -8,6 +8,6 @@
     "id": "plerocottage:durian_mile_crepe_cake_slice"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

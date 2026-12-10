@@ -45,13 +45,13 @@ public final class Crops {
 
     private static final int STAGES = CropBlock.MAX_AGE + 1;
 
-    private static final TagKey<Item> FORGE_SEEDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "seeds"));
+    private static final TagKey<Item> FORGE_SEEDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"));
     private static final TagKey<Item> FORGE_CROPS_ALFALFA =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "crops/alfalfa"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/alfalfa"));
     private static final TagKey<Item> FORGE_CROPS_PEANUT =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "crops/peanuts"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/peanuts"));
     private static final TagKey<Item> FORGE_CROPS_MINT =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "crops/mint"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/mint"));
 
     private static final List<Crop> ENTRIES = new ArrayList<>();
 

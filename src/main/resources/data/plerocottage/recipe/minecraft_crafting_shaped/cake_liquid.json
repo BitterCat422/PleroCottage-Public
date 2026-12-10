@@ -11,16 +11,16 @@
       "item": "minecraft:sugar"
     },
     "b": {
-      "tag": "forge:flour"
+      "tag": "c:flour"
     },
     "c": {
       "item": "plerocottage:boxed_whipping_cream"
     },
     "d": {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     "e": {
-      "tag": "forge:milk_bucket"
+      "tag": "c:milk_bucket"
     },
     "f": {
       "item": "minecraft:bucket"

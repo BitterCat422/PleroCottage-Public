@@ -19,7 +19,7 @@
     "plerocottage:taffy_apple",
     "plerocottage:marshmallows",
     {
-      "id": "#forge:bar_of_chocolate",
+      "id": "#c:bar_of_chocolate",
       "required": false
     },
     "plerocottage:gummy_worm"

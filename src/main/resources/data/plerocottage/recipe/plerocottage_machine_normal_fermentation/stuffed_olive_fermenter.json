@@ -3,7 +3,7 @@
   "cookingTime": 600,
   "input": [
     {
-      "tag": "forge:fruits/green_olive"
+      "tag": "c:fruits/green_olive"
     },
     {
       "item": "plerocottage:pimento_slices"

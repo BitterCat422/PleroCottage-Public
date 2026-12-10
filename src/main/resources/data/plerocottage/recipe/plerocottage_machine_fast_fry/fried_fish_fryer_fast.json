@@ -1,7 +1,7 @@
 {
   "type": "plerocottage:fast_fry",
   "input": {
-    "tag": "forge:cooked_fishes"
+    "tag": "c:cooked_fishes"
   },
   "output": {
     "id": "plerocottage:fried_fish"

@@ -68,7 +68,7 @@ public final class PoultryEntity extends Animal implements GeoEntity {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 1.2D));
         goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "seeds"))), false));
+        goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"))), false));
         goalSelector.addGoal(4, new FollowParentGoal(this, 0.8D));
         goalSelector.addGoal(5, new FindNearestNestGoal(this, 1.2D));
         goalSelector.addGoal(6, new RandomStrollGoal(this, 0.8D));
@@ -134,7 +134,7 @@ public final class PoultryEntity extends Animal implements GeoEntity {
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "seeds")));
+        return stack.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds")));
     }
 
     @Override

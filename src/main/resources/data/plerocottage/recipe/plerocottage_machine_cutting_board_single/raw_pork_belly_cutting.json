@@ -8,6 +8,6 @@
     "id": "plerocottage:raw_pork_bellies"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

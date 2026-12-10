@@ -17,6 +17,6 @@
     "id": "plerocottage:tekka_maki"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

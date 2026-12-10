@@ -20,7 +20,7 @@
       "conditions": {
         "items": [
           {
-            "tag": "forge:vegetables",
+            "tag": "c:foods/vegetable",
             "count": {
               "min": 1,
               "max": 64

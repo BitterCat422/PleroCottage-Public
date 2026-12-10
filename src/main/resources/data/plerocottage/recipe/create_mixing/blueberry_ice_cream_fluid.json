@@ -2,22 +2,22 @@
     "type":"create:mixing",
     "conditions": [
         {
-            "type": "forge:mod_loaded",
+            "type": "c:mod_loaded",
             "modid": "create"
         }
     ],
     "ingredients": [
     {
-  	  "tag": "forge:fruits/blueberries"
+  	  "tag": "c:fruits/blueberries"
     },
     {
-  	  "tag": "forge:fruits/blueberries"
+  	  "tag": "c:fruits/blueberries"
     },
     {
-  	  "tag": "forge:fruits/blueberries"
+  	  "tag": "c:fruits/blueberries"
     },
     {
-  	  "tag": "forge:fruits/blueberries"
+  	  "tag": "c:fruits/blueberries"
     },
     {
       "fluid": "plerocottage:vanilla_ice_cream_fluid",

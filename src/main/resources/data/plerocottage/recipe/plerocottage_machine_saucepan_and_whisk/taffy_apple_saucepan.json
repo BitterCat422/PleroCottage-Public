@@ -17,7 +17,7 @@
   ],
   "secondaryInput": [
     {
-      "tag": "forge:edible_nuts"
+      "tag": "c:edible_nuts"
     },
     {
       "item": "plerocottage:rainbow_chocolate_candies"

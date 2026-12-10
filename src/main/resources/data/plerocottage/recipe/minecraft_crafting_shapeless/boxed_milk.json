@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "forge:milk_bucket"
+      "tag": "c:milk_bucket"
     },
     {
       "item": "minecraft:paper"

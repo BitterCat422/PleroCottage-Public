@@ -88,7 +88,7 @@ public class PleroCottageCompat {
     }
 
     public static ResourceLocation getForgeResourceLocation(String name) {
-        return ResourceLocation.fromNamespaceAndPath("forge", name);
+        return ResourceLocation.fromNamespaceAndPath("c", name);
     }
 
     public static Item getPleroCottageItem(String name) {

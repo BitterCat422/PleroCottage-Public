@@ -43,7 +43,7 @@ public final class Melons {
         () -> new BlockItem(HAMIMELON.get(), new Item.Properties()));
 
     public static final TagKey<Item> FRUIT_TAG =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "fruits/muskmelon"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "fruits/muskmelon"));
     public static final TagKey<Item> SEED_TAG = ItemTagProvider.NORMAL_FARMLAND_SEEDS;
 
     public static final WildCrop WILD_HAMIMELON = WildCrop.fruit("wild_muskmelon", HAMIMELON, WildGround.SAND,

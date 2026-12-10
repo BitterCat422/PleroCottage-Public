@@ -8,6 +8,6 @@
     "id": "plerocottage:grated_coconut"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

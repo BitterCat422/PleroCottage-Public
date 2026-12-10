@@ -8,7 +8,7 @@
   ],
   "key": {
     "a": {
-      "tag": "forge:fruits/peach"
+      "tag": "c:fruits/peach"
     },
     "b": {
       "item": "plerocottage:ice_cubes"
@@ -17,7 +17,7 @@
       "item": "plerocottage:scoop_of_ice_cream"
     },
     "d": {
-      "tag": "forge:fruits/cherry"
+      "tag": "c:fruits/cherry"
     },
     "e": {
       "item": "minecraft:stick"

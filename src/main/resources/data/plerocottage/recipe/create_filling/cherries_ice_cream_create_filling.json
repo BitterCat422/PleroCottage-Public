@@ -2,7 +2,7 @@
   "type": "create:filling",
   "conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "c:mod_loaded",
       "modid": "create"
     }
   ],

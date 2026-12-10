@@ -9,7 +9,7 @@
       "item": "minecraft:sugar"
     },
     {
-      "tag": "forge:dyes"
+      "tag": "c:dyes"
     }
   ],
   "output": {

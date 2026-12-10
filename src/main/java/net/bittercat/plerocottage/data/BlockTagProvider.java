@@ -50,7 +50,7 @@ public final class BlockTagProvider extends BlockTagsProvider {
         BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "nether_plantable_blocks"));
 
     private static final TagKey<Block> FARMLAND =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "farmland"));
+        BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", "farmland"));
 
     public static final TagKey<Block> BLACK_FARMLAND =
         BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "black_farmland"));

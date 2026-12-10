@@ -8,7 +8,7 @@
   ],
   "key": {
     "a": {
-      "tag": "forge:fruits/hawthorns"
+      "tag": "c:fruits/hawthorns"
     },
     "b": {
       "item": "plerocottage:ice_cubes"

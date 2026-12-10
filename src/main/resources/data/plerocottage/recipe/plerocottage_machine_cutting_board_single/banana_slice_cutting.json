@@ -1,13 +1,13 @@
 {
   "type": "plerocottage:cutting_board_single",
   "input": {
-    "tag": "forge:fruits/banana"
+    "tag": "c:fruits/banana"
   },
   "output": {
     "count": 2,
     "id": "plerocottage:banana_slices"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

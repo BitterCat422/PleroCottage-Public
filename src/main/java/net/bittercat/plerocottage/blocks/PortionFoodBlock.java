@@ -46,7 +46,7 @@ public class PortionFoodBlock extends BaseEntityBlock {
     public static final IntegerProperty BITES = IntegerProperty.create("blockstate", 0, 3);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final TagKey<Item> KNIVES = ItemTags.create(
-        ResourceLocation.fromNamespaceAndPath("forge", "tools/knives"));
+        ResourceLocation.fromNamespaceAndPath("c", "tools/knives"));
 
     private final Supplier<? extends Item> portionItem;
 

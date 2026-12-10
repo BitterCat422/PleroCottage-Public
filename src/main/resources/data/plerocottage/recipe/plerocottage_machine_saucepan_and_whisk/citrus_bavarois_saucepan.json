@@ -15,7 +15,7 @@
       "item": "plerocottage:lemon_slice"
     },
     {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     {
       "item": "minecraft:sugar"
@@ -26,7 +26,7 @@
   ],
   "secondaryInput": [
     {
-      "tag": "forge:fruits/cherry"
+      "tag": "c:fruits/cherry"
     },
     {
       "item": "plerocottage:orange_segment"

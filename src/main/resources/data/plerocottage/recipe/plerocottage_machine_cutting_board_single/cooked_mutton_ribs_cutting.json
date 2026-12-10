@@ -8,6 +8,6 @@
     "id": "plerocottage:cooked_mutton_ribs"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

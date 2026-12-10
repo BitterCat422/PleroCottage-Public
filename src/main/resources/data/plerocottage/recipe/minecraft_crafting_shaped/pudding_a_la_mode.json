@@ -8,7 +8,7 @@
   ],
   "key": {
     "a": {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     "b": {
       "item": "plerocottage:kiwifruit_slice"
@@ -20,7 +20,7 @@
       "item": "plerocottage:scoop_of_ice_cream"
     },
     "e": {
-      "tag": "forge:fruits/cherry"
+      "tag": "c:fruits/cherry"
     },
     "f": {
       "item": "plerocottage:apple_slice"

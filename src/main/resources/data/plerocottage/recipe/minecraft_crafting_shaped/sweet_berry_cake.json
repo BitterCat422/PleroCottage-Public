@@ -14,7 +14,7 @@
       "item": "minecraft:sweet_berries"
     },
     "c": {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     "d": {
       "item": "plerocottage:scoop_of_strawberry_ice_cream"

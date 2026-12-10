@@ -1,7 +1,7 @@
 {
   "type": "plerocottage:fast_fry",
   "input": {
-    "tag": "forge:cooked_whole_chicken"
+    "tag": "c:cooked_whole_chicken"
   },
   "output": {
     "id": "plerocottage:fried_chicken"

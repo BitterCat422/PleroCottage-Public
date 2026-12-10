@@ -9,10 +9,10 @@
   },
   "input": [
     {
-      "tag": "forge:fruits/blueberries"
+      "tag": "c:fruits/blueberries"
     },
     {
-      "tag": "forge:fruits/cherry"
+      "tag": "c:fruits/cherry"
     }
   ],
   "output": {

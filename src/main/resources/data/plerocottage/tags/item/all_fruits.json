@@ -1,6 +1,6 @@
 {
   "replace": false,
   "values": [
-    "#forge:fruits"
+    "#c:foods/fruit"
   ]
 }

@@ -6,13 +6,13 @@
       "item": "plerocottage:boxed_milk"
     },
     {
-      "tag": "forge:flour"
+      "tag": "c:flour"
     },
     {
       "item": "minecraft:sugar"
     },
     {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     {
       "item": "plerocottage:butter"

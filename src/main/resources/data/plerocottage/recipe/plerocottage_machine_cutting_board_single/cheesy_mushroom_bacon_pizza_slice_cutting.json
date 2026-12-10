@@ -8,6 +8,6 @@
     "id": "plerocottage:cheesy_mushroom_bacon_pizza_slice"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

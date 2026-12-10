@@ -3,7 +3,7 @@
   "cookingTime": 300,
   "input": [
     {
-      "tag": "forge:dough/wheat"
+      "tag": "c:dough/wheat"
     },
     {
       "item": "plerocottage:bottled_olive_oil"
@@ -15,7 +15,7 @@
       "item": "plerocottage:black_olive_fruits"
     },
     {
-      "tag": "forge:fruits/cherry_tomato"
+      "tag": "c:fruits/cherry_tomato"
     }
   ],
   "output": {

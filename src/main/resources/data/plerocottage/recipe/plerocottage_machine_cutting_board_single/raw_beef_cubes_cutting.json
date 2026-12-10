@@ -8,6 +8,6 @@
     "id": "plerocottage:raw_beef_cubes"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

@@ -3,13 +3,13 @@
   "heatState": "need",
   "mainInput": [
     {
-      "tag": "forge:fruits/hawthorns"
+      "tag": "c:fruits/hawthorns"
     },
     {
-      "tag": "forge:fruits/hawthorns"
+      "tag": "c:fruits/hawthorns"
     },
     {
-      "tag": "forge:fruits/hawthorns"
+      "tag": "c:fruits/hawthorns"
     }
   ],
   "output": {

@@ -2,7 +2,7 @@
   "replace": false,
   "values": [
     {
-      "id": "#forge:donut/fried",
+      "id": "#c:donut/fried",
       "required": false
     },
     "plerocottage:fried_chicken",

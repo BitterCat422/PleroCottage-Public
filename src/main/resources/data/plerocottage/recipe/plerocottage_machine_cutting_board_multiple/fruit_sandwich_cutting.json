@@ -11,7 +11,7 @@
       "item": "plerocottage:kiwifruit_slice"
     },
     {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     {
       "item": "plerocottage:orange_segment"
@@ -26,6 +26,6 @@
     "id": "plerocottage:fruit_sandwich"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

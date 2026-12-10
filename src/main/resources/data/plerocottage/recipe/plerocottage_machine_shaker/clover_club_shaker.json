@@ -11,10 +11,10 @@
       "item": "plerocottage:grenadine"
     },
     {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     {
-      "tag": "forge:fruits/raspberry"
+      "tag": "c:fruits/raspberry"
     },
     {
       "item": "plerocottage:lemon_slice"
@@ -23,10 +23,10 @@
       "item": "plerocottage:ice_cubes"
     },
     {
-      "tag": "forge:fruits/raspberry"
+      "tag": "c:fruits/raspberry"
     },
     {
-      "tag": "forge:fruits/raspberry"
+      "tag": "c:fruits/raspberry"
     }
   ],
   "output": {

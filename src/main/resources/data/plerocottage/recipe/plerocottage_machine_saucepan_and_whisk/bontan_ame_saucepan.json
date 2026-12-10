@@ -3,7 +3,7 @@
   "heatState": "need",
   "mainInput": [
     {
-      "tag": "forge:fruits/pomelo"
+      "tag": "c:fruits/pomelo"
     },
     {
       "item": "minecraft:sugar"

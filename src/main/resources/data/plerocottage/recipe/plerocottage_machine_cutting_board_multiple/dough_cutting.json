@@ -2,10 +2,10 @@
   "type": "plerocottage:cutting_board_multiple",
   "input": [
     {
-      "tag": "forge:flour"
+      "tag": "c:flour"
     },
     {
-      "tag": "forge:flour"
+      "tag": "c:flour"
     },
     {
       "item": "plerocottage:bottled_water"

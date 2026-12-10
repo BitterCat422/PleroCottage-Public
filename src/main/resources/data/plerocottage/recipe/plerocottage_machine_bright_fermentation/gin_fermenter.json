@@ -10,14 +10,14 @@
         "item": "minecraft:wheat"
       },
       {
-        "tag": "forge:crops/corn"
+        "tag": "c:crops/corn"
       }
     ],
     {
       "item": "plerocottage:bottled_water"
     },
     {
-      "tag": "forge:fruits/juniper_berries"
+      "tag": "c:fruits/juniper_berries"
     },
     {
       "item": "plerocottage:licorice"

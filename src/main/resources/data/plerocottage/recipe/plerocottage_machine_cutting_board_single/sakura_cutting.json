@@ -8,6 +8,6 @@
     "id": "plerocottage:sakura"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

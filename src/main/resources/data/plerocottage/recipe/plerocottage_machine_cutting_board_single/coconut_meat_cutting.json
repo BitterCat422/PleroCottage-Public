@@ -8,6 +8,6 @@
     "id": "plerocottage:coconut_meat"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

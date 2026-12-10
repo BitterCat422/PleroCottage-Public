@@ -34,15 +34,15 @@ public final class DoubleCrops {
     private static final int DOUBLE_AGE = 3;
 
     private static final TagKey<Item> FORGE_SEEDS =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "seeds"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"));
     private static final TagKey<Item> FORGE_VEGETABLES =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "vegetables"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable"));
     private static final TagKey<Item> FORGE_CROPS_COFFEE =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "crops/coffee"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/coffee"));
     private static final TagKey<Item> FORGE_VEGETABLES_PEPPER =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "vegetables/pepper"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "vegetables/pepper"));
     private static final TagKey<Item> FORGE_VEGETABLES_TOMATO =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "vegetables/tomato"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "vegetables/tomato"));
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
 

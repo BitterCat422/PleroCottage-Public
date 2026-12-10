@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class Corns {
     private static final TagKey<Item> FORGE_VEGETABLES =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "vegetables"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable"));
     private static final BlockRef CORN_BLOCK = new BlockRef();
 
     private static final VoxelShape FULL = Block.box(0, 0, 0, 16, 16, 16);

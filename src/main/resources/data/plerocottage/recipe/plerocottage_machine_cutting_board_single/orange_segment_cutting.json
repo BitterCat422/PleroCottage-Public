@@ -1,7 +1,7 @@
 {
   "type": "plerocottage:cutting_board_single",
   "input": {
-    "tag": "forge:fruits/orange"
+    "tag": "c:fruits/orange"
   },
   "output": {
     "count": 3,
@@ -17,6 +17,6 @@
     }
   ],
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

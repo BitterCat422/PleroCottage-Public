@@ -11,13 +11,13 @@
       "item": "plerocottage:orange_segment"
     },
     "b": {
-      "tag": "forge:fruits/cherry"
+      "tag": "c:fruits/cherry"
     },
     "c": {
       "item": "plerocottage:vanilla_ice_cream"
     },
     "d": {
-      "tag": "forge:fruits/strawberry"
+      "tag": "c:fruits/strawberry"
     },
     "e": {
       "item": "plerocottage:boxed_whipping_cream"

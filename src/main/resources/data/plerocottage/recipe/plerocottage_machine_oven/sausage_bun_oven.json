@@ -3,10 +3,10 @@
   "cookingTime": 200,
   "input": [
     {
-      "tag": "forge:dough/wheat"
+      "tag": "c:dough/wheat"
     },
     {
-      "tag": "forge:edible_eggs"
+      "tag": "c:edible_eggs"
     },
     {
       "item": "plerocottage:sausage"

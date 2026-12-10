@@ -8,6 +8,6 @@
     "id": "plerocottage:pomegranate_seeds"
   },
   "tool": {
-    "tag": "forge:tools/knives"
+    "tag": "c:tools/knives"
   }
 }

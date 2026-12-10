@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "plerocottage:bowl"
+    },
+    {
+      "tag": "forge:fruits/strawberry"
+    },
+    {
+      "tag": "forge:fruits/strawberry"
+    },
+    {
+      "tag": "forge:fruits/blueberries"
+    },
+    {
+      "item": "plerocottage:mango_slice"
+    },
+    {
+      "item": "plerocottage:kiwifruit_slice"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "plerocottage:primary_colors_salad"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "plerocottage:cocoa_powder"
+    },
+    {
+      "item": "plerocottage:cocoa_powder"
+    },
+    {
+      "item": "plerocottage:cocoa_butter"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "plerocottage:dark_chocolate"
+  }
+}

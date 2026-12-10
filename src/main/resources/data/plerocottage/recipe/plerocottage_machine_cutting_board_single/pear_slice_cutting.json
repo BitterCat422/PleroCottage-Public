@@ -1,0 +1,22 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "tag": "forge:fruits/pear"
+  },
+  "output": {
+    "count": 3,
+    "id": "plerocottage:pear_slice"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:pear_seeds",
+        "count": 1
+      },
+      "chance": 1.0
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  }
+}

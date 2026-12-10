@@ -1,0 +1,29 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "plerocottage:cinnise_tree_wood"
+  },
+  "output": {
+    "count": 1,
+    "id": "plerocottage:cinnamon"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:stripped_cinnise_tree_wood",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "plerocottage:cinnamon",
+        "count": 1
+      },
+      "chance": 0.25
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/axes"
+  }
+}

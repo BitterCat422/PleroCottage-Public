@@ -1,0 +1,9 @@
+{
+  "type": "plerocottage:fast_fry",
+  "input": {
+    "item": "plerocottage:cooked_durian_flesh"
+  },
+  "output": {
+    "id": "plerocottage:durian_crisp"
+  }
+}

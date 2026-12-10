@@ -1,0 +1,29 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "minecraft:cooked_chicken"
+  },
+  "output": {
+    "count": 2,
+    "id": "plerocottage:cooked_chicken_breast"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:cooked_chicken_wing",
+        "count": 2
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "plerocottage:cooked_chicken_drumstick",
+        "count": 2
+      },
+      "chance": 1.0
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  }
+}

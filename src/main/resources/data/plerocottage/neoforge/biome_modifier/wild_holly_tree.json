@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#forge:is_snowy",
+  "features": "plerocottage:wild_holly_tree",
+  "step": "vegetal_decoration"
+}

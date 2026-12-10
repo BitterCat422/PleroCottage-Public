@@ -1,0 +1,22 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "plerocottage:fried_chicken"
+  },
+  "output": {
+    "count": 2,
+    "id": "plerocottage:popcorn_chicken"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:fried_drumstick",
+        "count": 2
+      },
+      "chance": 1.0
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  }
+}

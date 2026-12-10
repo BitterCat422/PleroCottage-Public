@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "experience": 0.35,
+  "cookingtime": 600,
+  "ingredient": {
+    "item": "plerocottage:scots_pine_cone"
+  },
+  "result": {
+    "id": "plerocottage:pine_nuts"
+  }
+}

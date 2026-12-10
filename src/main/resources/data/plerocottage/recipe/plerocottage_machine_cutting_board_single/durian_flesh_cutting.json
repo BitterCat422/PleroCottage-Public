@@ -1,0 +1,36 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "plerocottage:half_of_durian"
+  },
+  "output": {
+    "count": 2,
+    "id": "plerocottage:durian_flesh"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:durian_flesh",
+        "count": 1
+      },
+      "chance": 0.5
+    },
+    {
+      "item": {
+        "id": "plerocottage:durian_seed",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "plerocottage:durian_seed",
+        "count": 1
+      },
+      "chance": 0.5
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  }
+}

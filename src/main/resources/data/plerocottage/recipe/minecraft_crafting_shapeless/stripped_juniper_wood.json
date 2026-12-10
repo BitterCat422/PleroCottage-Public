@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "plerocottage:stripped_juniper_log"
+    },
+    {
+      "item": "plerocottage:stripped_juniper_log"
+    },
+    {
+      "item": "plerocottage:stripped_juniper_log"
+    },
+    {
+      "item": "plerocottage:stripped_juniper_log"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "plerocottage:stripped_juniper_wood"
+  }
+}

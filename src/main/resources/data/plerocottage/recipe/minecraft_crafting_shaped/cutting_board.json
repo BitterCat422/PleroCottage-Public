@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "abb",
+    "abb"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:stick"
+    },
+    "b": {
+      "tag": "forge:stripped_wood"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "plerocottage:cutting_board"
+  }
+}

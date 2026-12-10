@@ -1,0 +1,22 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "tag": "forge:crops/tomato"
+  },
+  "output": {
+    "count": 3,
+    "id": "plerocottage:tomato_slice"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:tomato_seeds",
+        "count": 1
+      },
+      "chance": 1.0
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  }
+}

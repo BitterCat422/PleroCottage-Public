@@ -1,0 +1,22 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "tag": "forge:fruits/pineapple"
+  },
+  "output": {
+    "count": 4,
+    "id": "plerocottage:pineapple_slices"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:pineapple_crop",
+        "count": 1
+      },
+      "chance": 1.0
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  }
+}

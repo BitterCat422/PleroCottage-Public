@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "plerocottage:block/elderberry_tree_planks",
-    "side": "plerocottage:block/elderberry_tree_planks",
-    "top": "plerocottage:block/elderberry_tree_planks"
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/wall_inventory",
-  "render_type": "minecraft:solid",
-  "textures": {
-    "particle": "plerocottage:block/polished_marble",
-    "wall": "plerocottage:block/polished_marble"
-  }
-}

@@ -1,9 +1,0 @@
-{
-  "parent": "plerocottage:custom/fermenter_open",
-  "render_type": "minecraft:cutout_mipped",
-  "textures": {
-    "0": "plerocottage:block/fermenter",
-    "all": "plerocottage:block/fermenter",
-    "particle": "plerocottage:block/fermenter"
-  }
-}

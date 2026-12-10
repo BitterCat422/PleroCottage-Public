@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/flowerbed_1",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "flowerbed": "plerocottage:block/wild_roses",
-    "stem": "plerocottage:block/flower_petals_stem"
-  }
-}

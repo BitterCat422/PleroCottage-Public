@@ -1,9 +1,0 @@
-{
-  "parent": "plerocottage:custom/teapot",
-  "render_type": "minecraft:cutout_mipped",
-  "textures": {
-    "0": "plerocottage:block/teapot",
-    "all": "plerocottage:block/teapot",
-    "particle": "plerocottage:block/teapot"
-  }
-}

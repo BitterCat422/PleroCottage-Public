@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "plerocottage:block/orange_wallpaper_block"
-  }
-}

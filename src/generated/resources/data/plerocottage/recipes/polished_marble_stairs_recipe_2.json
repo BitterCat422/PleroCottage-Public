@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "count": 1,
-  "ingredient": {
-    "item": "plerocottage:polished_marble"
-  },
-  "result": "plerocottage:polished_marble_stairs"
-}

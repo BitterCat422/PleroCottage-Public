@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "plerocottage:block/marble",
-    "side": "plerocottage:block/marble",
-    "top": "plerocottage:block/marble"
-  }
-}

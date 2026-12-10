@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/eton_mess_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/eton_mess",
-    "particle": "plerocottage:block/eton_mess"
-  }
-}

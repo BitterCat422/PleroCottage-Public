@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/punch_bowl_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/punch_bowl",
-    "particle": "plerocottage:block/punch_bowl"
-  }
-}

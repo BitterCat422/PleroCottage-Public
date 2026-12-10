@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab_top",
-  "textures": {
-    "bottom": "plerocottage:block/starfruit_tree_planks",
-    "side": "plerocottage:block/starfruit_tree_planks",
-    "top": "plerocottage:block/starfruit_tree_planks"
-  }
-}

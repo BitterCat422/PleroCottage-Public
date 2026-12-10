@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/bellini_base_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/bellini_base",
-    "particle": "plerocottage:block/bellini_base"
-  }
-}

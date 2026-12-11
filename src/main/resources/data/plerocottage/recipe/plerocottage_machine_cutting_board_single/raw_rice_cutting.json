@@ -1,0 +1,22 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "plerocottage:rice_ear"
+  },
+  "output": {
+    "count": 1,
+    "id": "plerocottage:raw_rice"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:raw_rice",
+        "count": 1
+      },
+      "chance": 0.5
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/rolling_pins"
+  }
+}

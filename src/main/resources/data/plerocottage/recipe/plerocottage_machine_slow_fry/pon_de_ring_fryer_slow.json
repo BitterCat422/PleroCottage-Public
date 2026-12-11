@@ -1,0 +1,9 @@
+{
+  "type": "plerocottage:slow_fry",
+  "input": {
+    "item": "plerocottage:mochi"
+  },
+  "output": {
+    "id": "plerocottage:pon_de_ring"
+  }
+}

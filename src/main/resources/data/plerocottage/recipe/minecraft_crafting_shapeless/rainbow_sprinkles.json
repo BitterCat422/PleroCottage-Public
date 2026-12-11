@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:dyes"
+    },
+    {
+      "tag": "c:dyes"
+    },
+    {
+      "tag": "c:dyes"
+    },
+    {
+      "item": "plerocottage:white_chocolate_chips"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "plerocottage:rainbow_sprinkles"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "bbb",
+    "bbb"
+  ],
+  "key": {
+    "a": {
+      "item": "plerocottage:sweet_dough"
+    },
+    "b": {
+      "tag": "c:fruits/cherry"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "plerocottage:cherries_pie"
+  }
+}

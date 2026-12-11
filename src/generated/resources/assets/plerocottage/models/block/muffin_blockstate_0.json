@@ -1,7 +1,0 @@
-{
-  "parent": "plerocottage:custom/muffin/muffin_2/muffin",
-  "textures": {
-    "muffin": "plerocottage:block/muffin",
-    "particle": "plerocottage:block/muffin"
-  }
-}

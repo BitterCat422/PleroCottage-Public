@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.menus.IceCreamMachineMenu;
 import net.bittercat.plerocottage.machine.recipes.IceCreamRecipe;
@@ -35,13 +36,14 @@ public class IceCreamMachineRecipeBookComponent extends VerticalFilterRecipeBook
     }
 
     @Override
-    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
+    public void setupGhostRecipe(RecipeHolder<?> recipeHolder, List<Slot> slots) {
+        Recipe<?> recipe = recipeHolder.value();
         if (!(this.menu instanceof IceCreamMachineMenu)
                 || !(recipe instanceof IceCreamRecipe iceCreamRecipe)) {
             return;
         }
         this.ghostRecipe.clear();
-        this.ghostRecipe.setRecipe(recipe);
+        this.ghostRecipe.setRecipe(recipeHolder);
         if (slots.get(3).getItem().isEmpty()) {
             this.ghostRecipe.addIngredient(
                     Ingredient.of(iceCreamRecipe.output),

@@ -9,10 +9,10 @@ import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.recipebook.ServerPlaceRecipe;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.bittercat.plerocottage.machine.blockentities.IceCreamMachineBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitManager;
@@ -20,7 +20,7 @@ import net.bittercat.plerocottage.init.MenuRegistry;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.recipes.IceCreamRecipe;
 
-public class IceCreamMachineMenu extends RecipeBookMenu<IceCreamMachineBlockEntity> {
+public class IceCreamMachineMenu extends RecipeBookMenu<IceCreamMachineBlockEntity, IceCreamRecipe> {
     public final FluidTank fluidTank;
     public final IceCreamMachineBlockEntity blockEntity;
     public final Inventory playerInventory;
@@ -113,8 +113,8 @@ public class IceCreamMachineMenu extends RecipeBookMenu<IceCreamMachineBlockEnti
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super IceCreamMachineBlockEntity> recipe) {
-        return recipe instanceof IceCreamRecipe iceCreamRecipe
+    public boolean recipeMatches(RecipeHolder<IceCreamRecipe> holder) {
+        return holder.value() instanceof IceCreamRecipe iceCreamRecipe
                 && iceCreamRecipe.matches(this.blockEntity, this.blockEntity.getLevel());
     }
 
@@ -150,17 +150,17 @@ public class IceCreamMachineMenu extends RecipeBookMenu<IceCreamMachineBlockEnti
 
     @Override
     @SuppressWarnings("unchecked")
-    public void handlePlacement(boolean useMaxItems, Recipe<?> recipe, ServerPlayer player) {
-        if (!(recipe instanceof IceCreamRecipe)
+    public void handlePlacement(boolean useMaxItems, RecipeHolder<?> recipeHolder, ServerPlayer player) {
+        if (!(recipeHolder.value() instanceof IceCreamRecipe)
                 || !this.blockEntity.getItem(IceCreamMachineBlockEntity.OUTPUT_SLOT).isEmpty()) {
             return;
         }
-        new ServerPlaceRecipe<IceCreamMachineBlockEntity>(this) {
+        new ServerPlaceRecipe<IceCreamMachineBlockEntity, IceCreamRecipe>(this) {
             @Override
             protected int getStackSize(boolean maxItems, int available, boolean matches) {
                 return 1;
             }
-        }.recipeClicked(player, (Recipe<IceCreamMachineBlockEntity>) recipe, false);
+        }.recipeClicked(player, (RecipeHolder<IceCreamRecipe>) recipeHolder, false);
     }
 
     @Override

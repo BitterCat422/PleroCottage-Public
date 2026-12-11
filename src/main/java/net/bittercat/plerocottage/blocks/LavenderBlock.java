@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,12 +21,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.tags.BlockTags;
 
 public final class LavenderBlock extends BushBlock implements BonemealableBlock {
+
+    public static final MapCodec<LavenderBlock> CODEC = simpleCodec(LavenderBlock::new);
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return CODEC;
+    }
     public static final IntegerProperty COLOR = IntegerProperty.create("color", 0, 2);
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 2);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -35,8 +44,12 @@ public final class LavenderBlock extends BushBlock implements BonemealableBlock 
         Block.box(2, 0, 2, 14, 18, 14)
     };
 
+    public LavenderBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
+
     public LavenderBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE)
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
             .sound(SoundType.GRASS).instabreak().noCollission().noOcclusion()
             .offsetType(Block.OffsetType.XZ));
         registerDefaultState(stateDefinition.any().setValue(COLOR, 0).setValue(STAGE, 0)
@@ -76,7 +89,7 @@ public final class LavenderBlock extends BushBlock implements BonemealableBlock 
             || super.canBeReplaced(state, context);
     }
 
-    @Override public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean client) {
+    @Override public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(STAGE) < 2;
     }
     @Override public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) { return true; }

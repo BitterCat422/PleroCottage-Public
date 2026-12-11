@@ -4,21 +4,20 @@ import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitMana
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.menus.IceCreamMachineMenu;
 import net.bittercat.plerocottage.machine.recipes.IceCreamRecipe;
@@ -51,7 +50,7 @@ public class IceCreamMachineBlockEntity extends BaseMachineBlockEntity {
     };
     public final NonNullList<ItemStack> items = NonNullList.withSize(ITEMS_SIZE, ItemStack.EMPTY);
     // 由父类构造器调用的 loadAndRevive() 赋值，这里再写初始值会把它覆盖掉
-    public LazyOptional<IFluidHandler> fluidHandler;
+    public IFluidHandler fluidHandler;
 
     public IceCreamMachineBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityRegistry.ICE_CREAM_MACHINE.get(), pPos, pBlockState);
@@ -98,11 +97,11 @@ public class IceCreamMachineBlockEntity extends BaseMachineBlockEntity {
     }
 
     public Optional<IceCreamRecipe> getRecipe() {
-        return this.recipeCheck.getRecipeFor(this, this.level);
+        return this.recipeCheck.getRecipeFor(this, this.level).map(RecipeHolder::value);
     }
 
     public List<IceCreamRecipe> getAllRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.ICE_CREAM_RECIPE_TYPE.get());
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.ICE_CREAM_RECIPE_TYPE.get()).stream().map(RecipeHolder::value).toList();
     }
 
     @Override
@@ -141,35 +140,25 @@ public class IceCreamMachineBlockEntity extends BaseMachineBlockEntity {
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.FLUID_HANDLER) {
-            return this.fluidHandler.cast();
-        }
-        return super.getCapability(cap, side);
-    }
-
-    @Override
     public void loadAndRevive() {
         super.loadAndRevive();
-        this.fluidHandler = LazyOptional.of(() -> this.fluidTank);
+        this.fluidHandler = this.fluidTank;
+    }
+
+    public IFluidHandler getFluidHandler() {
+        return this.fluidTank;
     }
 
     @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        this.fluidHandler.invalidate();
+    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.loadAdditional(pTag, registries);
+        this.fluidTank.readFromNBT(registries, pTag.getCompound("fluidTank"));
     }
 
     @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
-        this.fluidTank.readFromNBT(pTag.getCompound("fluidTank"));
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag pTag) {
-        super.saveAdditional(pTag);
-        pTag.put("fluidTank", this.fluidTank.writeToNBT(new CompoundTag()));
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.saveAdditional(pTag, registries);
+        pTag.put("fluidTank", this.fluidTank.writeToNBT(registries, new CompoundTag()));
     }
 
     @Override

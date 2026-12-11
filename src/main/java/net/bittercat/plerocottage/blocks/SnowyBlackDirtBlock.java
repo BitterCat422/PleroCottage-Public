@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 public class SnowyBlackDirtBlock extends Block {
 
@@ -42,9 +42,9 @@ public class SnowyBlackDirtBlock extends Block {
     }
 
     @Override
-    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction action,
+    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility action,
                                            boolean simulate) {
-        if (action == ToolActions.HOE_TILL && context.getItemInHand().canPerformAction(action)) {
+        if (action == ItemAbilities.HOE_TILL && context.getItemInHand().canPerformAction(action)) {
             return BlackDirts.RICH_BLACK_DIRT_FARMLAND.get().defaultBlockState();
         }
         return super.getToolModifiedState(state, context, action, simulate);

@@ -70,6 +70,6 @@ public final class WoodTypeContent {
     }
 
     public static String pathOf(WoodType woodType) {
-        return new ResourceLocation(woodType.name()).getPath();
+        return ResourceLocation.parse(woodType.name()).getPath();
     }
 }

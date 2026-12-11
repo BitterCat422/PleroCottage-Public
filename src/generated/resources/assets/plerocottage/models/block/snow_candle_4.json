@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/candle_four_candles",
-  "textures": {
-    "all": "plerocottage:block/snow_candle",
-    "particle": "plerocottage:block/snow_candle"
-  }
-}

@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.machine.menus;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +30,7 @@ public final class MachineRecipeBookUtil {
             int remainingDurability = stack.getMaxDamage() - stack.getDamageValue();
             boolean accountedByVanilla = !stack.isDamaged()
                     && !stack.isEnchanted()
-                    && !stack.hasCustomHoverName();
+                    && !stack.has(DataComponents.CUSTOM_NAME);
             int additionalDurability = remainingDurability - (accountedByVanilla ? stack.getCount() : 0);
             if (additionalDurability > 0) {
                 ItemStack durabilityStack = stack.copyWithCount(additionalDurability);

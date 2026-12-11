@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/pineapple_juice_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/pineapple_juice",
-    "particle": "plerocottage:block/pineapple_juice"
-  }
-}

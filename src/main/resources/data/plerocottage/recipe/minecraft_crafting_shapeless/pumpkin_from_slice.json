@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "plerocottage:pumpkin_slice"
+    },
+    {
+      "item": "plerocottage:pumpkin_slice"
+    },
+    {
+      "item": "plerocottage:pumpkin_slice"
+    },
+    {
+      "item": "plerocottage:pumpkin_slice"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:pumpkin"
+  }
+}

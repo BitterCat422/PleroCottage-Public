@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/mangonada_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/mangonada",
-    "particle": "plerocottage:block/mangonada"
-  }
-}

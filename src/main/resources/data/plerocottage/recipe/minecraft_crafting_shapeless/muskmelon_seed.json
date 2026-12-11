@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "plerocottage:muskmelon_slice"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "plerocottage:muskmelon_seeds"
+  }
+}

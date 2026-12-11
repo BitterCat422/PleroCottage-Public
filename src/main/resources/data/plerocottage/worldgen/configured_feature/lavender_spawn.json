@@ -19,20 +19,16 @@
               },
               "property": "color",
               "values": {
-                "type": "uniform",
-                "value": {
-                  "min_inclusive": 0,
-                  "max_inclusive": 2
-                }
+                "type": "minecraft:uniform",
+                "min_inclusive": 0,
+                "max_inclusive": 2
               }
             },
             "property": "stage",
             "values": {
-              "type": "uniform",
-              "value": {
-                "min_inclusive": 0,
-                "max_inclusive": 2
-              }
+              "type": "minecraft:uniform",
+              "min_inclusive": 0,
+              "max_inclusive": 2
             }
           }
         }

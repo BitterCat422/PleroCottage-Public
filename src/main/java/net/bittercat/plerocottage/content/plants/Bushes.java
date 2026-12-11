@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class Bushes {
 
@@ -44,8 +44,8 @@ public final class Bushes {
 
     private static final float SEED_COMPOST_CHANCE = 0.3F;
 
-    private static final ResourceLocation FRUITS = new ResourceLocation("forge", "fruits");
-    private static final ResourceLocation VEGETABLES = new ResourceLocation("forge", "vegetables");
+    private static final ResourceLocation FRUITS = ResourceLocation.fromNamespaceAndPath("c", "foods/fruit");
+    private static final ResourceLocation VEGETABLES = ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable");
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
 
@@ -60,16 +60,16 @@ public final class Bushes {
         .pushReaction(PushReaction.DESTROY)
         .ignitedByLava();
 
-    public static final RegistryObject<Item> BELL_PEPPER_SEED =
+    public static final DeferredHolder<Item, Item> BELL_PEPPER_SEED =
         ItemRegistry.register("bell_pepper_seeds", BellPepperSeedItem::new);
 
-    public static final RegistryObject<Item> GOOSEBERRY = food("gooseberries");
-    public static final RegistryObject<Item> BLACKBERRY = food("blackberry");
-    public static final RegistryObject<Item> PINEBERRY = food("pineberry");
-    public static final RegistryObject<Item> STRAWBERRY = food("strawberry");
-    public static final RegistryObject<Item> GREEN_BELL_PEPPER = food("green_bell_pepper");
-    public static final RegistryObject<Item> PIMENTO = food("pimento");
-    public static final RegistryObject<Item> END_PEPPER = food("end_pepper");
+    public static final DeferredHolder<Item, Item> GOOSEBERRY = food("gooseberries");
+    public static final DeferredHolder<Item, Item> BLACKBERRY = food("blackberry");
+    public static final DeferredHolder<Item, Item> PINEBERRY = food("pineberry");
+    public static final DeferredHolder<Item, Item> STRAWBERRY = food("strawberry");
+    public static final DeferredHolder<Item, Item> GREEN_BELL_PEPPER = food("green_bell_pepper");
+    public static final DeferredHolder<Item, Item> PIMENTO = food("pimento");
+    public static final DeferredHolder<Item, Item> END_PEPPER = food("end_pepper");
 
     public static final Entry BLUEBERRY_BUSH = register("blueberry_bush",
         bush -> plantingFood("blueberries", bush),
@@ -268,7 +268,7 @@ public final class Bushes {
     public static final Entry TEA_TREE = register("tea_tree",
         bush -> plantingSeed("tea_leaves", bush),
         seed -> new BerryBushBlock.Settings(TEA_TREE_SHAPES, seed, seed, null, 3, 4, 2, 3, 5, 0.2F),
-        0.3F, new Model(null, "tea_tree"), null, List.of(new ResourceLocation("forge", "tea_leaves")),
+        0.3F, new Model(null, "tea_tree"), null, List.of(ResourceLocation.fromNamespaceAndPath("c", "tea_leaves")),
         TeaTreeBlock::new, false,
         cross("tea_tree_sapling"), cross("tea_tree_sapling"), geometry("tea_tree"), geometry("tea_tree"),
         geometry("tea_tree", "tea_tree_grow"));
@@ -299,8 +299,8 @@ public final class Bushes {
     }
 
     private static Entry register(String bushName,
-                                  Function<Supplier<Block>, RegistryObject<Item>> planting,
-                                  Function<RegistryObject<Item>, BerryBushBlock.Settings> settings,
+                                  Function<Supplier<Block>, DeferredHolder<Item, Item>> planting,
+                                  Function<DeferredHolder<Item, Item>, BerryBushBlock.Settings> settings,
                                   float compostChance, Model model, @Nullable WildBush wild,
                                   List<ResourceLocation> harvestTags, Stage... stages) {
         return register(bushName, planting, settings, compostChance, model, wild, harvestTags,
@@ -308,20 +308,20 @@ public final class Bushes {
     }
 
     private static Entry register(String bushName,
-                                  Function<Supplier<Block>, RegistryObject<Item>> planting,
-                                  Function<RegistryObject<Item>, BerryBushBlock.Settings> settings,
+                                  Function<Supplier<Block>, DeferredHolder<Item, Item>> planting,
+                                  Function<DeferredHolder<Item, Item>, BerryBushBlock.Settings> settings,
                                   float compostChance, Model model, @Nullable WildBush wild,
                                   List<ResourceLocation> harvestTags,
                                   Function<BerryBushBlock.Settings, BerryBushBlock> blockFactory,
                                   boolean blockItem, Stage... stages) {
 
         BlockRef bush = new BlockRef();
-        RegistryObject<Item> plantingItem = planting.apply(bush);
+        DeferredHolder<Item, Item> plantingItem = planting.apply(bush);
         BerryBushBlock.Settings blockSettings = settings.apply(plantingItem);
-        RegistryObject<BerryBushBlock> block = BlockRegistry.register(bushName,
+        DeferredHolder<Block, BerryBushBlock> block = BlockRegistry.register(bushName,
             () -> blockFactory.apply(blockSettings));
         bush.fill(block);
-        RegistryObject<Item> item = blockItem
+        DeferredHolder<Item, Item> item = blockItem
             ? ItemRegistry.register(bushName, () -> new BlockItem(block.get(), new Item.Properties()))
             : null;
         Entry entry = new Entry(block, item, plantingItem, blockSettings, compostChance, model, wild,
@@ -332,47 +332,47 @@ public final class Bushes {
         if (plantingItem != blockSettings.drop()) {
             
         }
-        if (blockSettings.rareDrop() instanceof RegistryObject<Item> rareDrop) {
+        if (blockSettings.rareDrop() instanceof DeferredHolder<?, ?> rareDrop) {
             
         }
         return entry;
     }
 
-    private static RegistryObject<Item> plantingFood(String name, Supplier<Block> bush) {
+    private static DeferredHolder<Item, Item> plantingFood(String name, Supplier<Block> bush) {
         FoodDefinition definition = FoodDefinition.get(name);
-        RegistryObject<Item> item = ItemRegistry.register(name, () -> new BlockFoodItem(bush.get(),
+        DeferredHolder<Item, Item> item = ItemRegistry.register(name, () -> new BlockFoodItem(bush.get(),
             definition.itemProperties(), definition.useDuration(), true, definition.useAnim(), null, false));
         
         PlantCatalog.markFlatIcon(item);
         return item;
     }
 
-    private static RegistryObject<Item> plantingSeed(String name, Supplier<Block> bush) {
-        RegistryObject<Item> item = ItemRegistry.register(name,
+    private static DeferredHolder<Item, Item> plantingSeed(String name, Supplier<Block> bush) {
+        DeferredHolder<Item, Item> item = ItemRegistry.register(name,
             () -> new ItemNameBlockItem(bush.get(), new Item.Properties()));
         PlantCatalog.markFlatIcon(item);
         return item;
     }
 
-    private static RegistryObject<Item> plantingSeed(String name, Supplier<Block> bush,
+    private static DeferredHolder<Item, Item> plantingSeed(String name, Supplier<Block> bush,
                                                      Predicate<BlockState> soil) {
-        RegistryObject<Item> item = ItemRegistry.register(name,
+        DeferredHolder<Item, Item> item = ItemRegistry.register(name,
             () -> new SoilBoundSeedItem(bush.get(), new Item.Properties(), soil));
         PlantCatalog.markFlatIcon(item);
         return item;
     }
 
-    private static RegistryObject<Item> food(String name) {
+    private static DeferredHolder<Item, Item> food(String name) {
         return ItemRegistry.register(name,
             () -> FoodDefinition.get(name).item());
     }
 
     private static ResourceLocation fruits(String name) {
-        return new ResourceLocation("forge", "fruits/" + name);
+        return ResourceLocation.fromNamespaceAndPath("c", "fruits/" + name);
     }
 
     private static ResourceLocation vegetables(String name) {
-        return new ResourceLocation("forge", "vegetables/" + name);
+        return ResourceLocation.fromNamespaceAndPath("c", "vegetables/" + name);
     }
 
     public record Stage(ResourceLocation texture, @Nullable String geometry) {
@@ -391,7 +391,7 @@ public final class Bushes {
     }
 
     private static ResourceLocation modBlockTexture(String name) {
-        return new ResourceLocation("plerocottage", "block/" + name);
+        return ResourceLocation.fromNamespaceAndPath("plerocottage", "block/" + name);
     }
 
     public record Model(@Nullable String rareTexture, @Nullable String particleTexture) {
@@ -399,8 +399,8 @@ public final class Bushes {
         public static final Model CROSS = new Model(null, null);
     }
 
-    public record Entry(RegistryObject<BerryBushBlock> block, @Nullable RegistryObject<Item> item,
-                        RegistryObject<Item> plantingItem, BerryBushBlock.Settings settings, float compostChance,
+    public record Entry(DeferredHolder<Block, BerryBushBlock> block, @Nullable DeferredHolder<Item, Item> item,
+                        DeferredHolder<Item, Item> plantingItem, BerryBushBlock.Settings settings, float compostChance,
                         Model model, @Nullable WildBush wild, List<ResourceLocation> harvestTags,
                         List<Stage> stages)
         implements PlantEntry {

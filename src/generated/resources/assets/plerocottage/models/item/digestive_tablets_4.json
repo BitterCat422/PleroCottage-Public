@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "plerocottage:item/digestive_tablets_4"
-  }
-}

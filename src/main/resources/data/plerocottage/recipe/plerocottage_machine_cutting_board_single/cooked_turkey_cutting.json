@@ -1,0 +1,29 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "plerocottage:cooked_turkey"
+  },
+  "output": {
+    "count": 2,
+    "id": "plerocottage:cooked_turkey_breast"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:cooked_turkey_wing",
+        "count": 2
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "plerocottage:cooked_turkey_drumstick",
+        "count": 2
+      },
+      "chance": 1.0
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}

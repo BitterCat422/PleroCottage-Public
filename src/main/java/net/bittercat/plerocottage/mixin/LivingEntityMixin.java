@@ -19,15 +19,15 @@ public abstract class LivingEntityMixin implements FlattenState {
         SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.BOOLEAN);
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
-    private void pleroCottage$defineFlattenState(CallbackInfo ci) {
-        ((LivingEntity) (Object) this).getEntityData().define(pleroCottage$flattened, false);
+    private void pleroCottage$defineFlattenState(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(pleroCottage$flattened, false);
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void pleroCottage$updateFlattenState(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (!entity.level().isClientSide()) {
-            entity.getEntityData().set(pleroCottage$flattened, entity.hasEffect(MobEffectContent.FLATTEN.get()));
+            entity.getEntityData().set(pleroCottage$flattened, entity.hasEffect(MobEffectContent.FLATTEN));
         }
     }
 

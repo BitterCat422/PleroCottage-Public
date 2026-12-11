@@ -24,25 +24,28 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.bittercat.plerocottage.content.entities.PoultryContent;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class PoultryEntity extends Animal implements GeoEntity {
@@ -65,7 +68,7 @@ public final class PoultryEntity extends Animal implements GeoEntity {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 1.2D));
         goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(ItemTags.create(new ResourceLocation("forge", "seeds"))), false));
+        goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"))), false));
         goalSelector.addGoal(4, new FollowParentGoal(this, 0.8D));
         goalSelector.addGoal(5, new FindNearestNestGoal(this, 1.2D));
         goalSelector.addGoal(6, new RandomStrollGoal(this, 0.8D));
@@ -86,18 +89,20 @@ public final class PoultryEntity extends Animal implements GeoEntity {
             };
             BlockPos below = BlockPos.containing(getX(), getY() - 0.1D, getZ());
             BlockEntity nest = level().getBlockEntity(below);
-            boolean placed = nest != null && level().getBlockState(below).is(CoreContent.HAY_NEST.get())
-                && nest.getCapability(ForgeCapabilities.ITEM_HANDLER).map(handler -> {
-                    if (!(handler instanceof IItemHandlerModifiable editable)) return false;
+            boolean placed = false;
+            if (nest != null && level().getBlockState(below).is(CoreContent.HAY_NEST.get())) {
+                IItemHandler nestHandler = level().getCapability(Capabilities.ItemHandler.BLOCK, below, null);
+                if (nestHandler instanceof IItemHandlerModifiable editable) {
                     for (int slot = 0; slot < Math.min(3, editable.getSlots()); slot++) {
                         if (editable.getStackInSlot(slot).isEmpty()) {
                             editable.setStackInSlot(slot, egg);
                             nest.setChanged();
-                            return true;
+                            placed = true;
+                            break;
                         }
                     }
-                    return false;
-                }).orElse(false);
+                }
+            }
             float pitch = 0.8F + random.nextFloat() * 0.4F;
             if (!placed) {
                 spawnAtLocation(egg);
@@ -129,7 +134,7 @@ public final class PoultryEntity extends Animal implements GeoEntity {
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(ItemTags.create(new ResourceLocation("forge", "seeds")));
+        return stack.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds")));
     }
 
     @Override
@@ -140,25 +145,25 @@ public final class PoultryEntity extends Animal implements GeoEntity {
     @Override
     public SoundEvent getAmbientSound() {
         String sound = species.equals("turkey") ? "entity.turkey.ambient" : "entity.duck.ambient";
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("plerocottage", sound));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath("plerocottage", sound));
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         String sound = species.equals("turkey") ? "entity.turkey.hurt" : "entity.duck.hurt";
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("plerocottage", sound));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath("plerocottage", sound));
     }
 
     @Override
     protected SoundEvent getDeathSound() {
         String sound = species.equals("turkey") ? "entity.turkey.death" : "entity.duck.death";
-        return ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("plerocottage", sound));
+        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath("plerocottage", sound));
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         String sound = species.equals("turkey") ? "entity.turkey.step" : "entity.duck.step";
-        playSound(ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("plerocottage", sound)),
+        playSound(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath("plerocottage", sound)),
             0.15F, 1.0F);
     }
 
@@ -195,13 +200,13 @@ public final class PoultryEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+    public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("PoultryEggTimer", eggTimer);
     }
 
     @Override
-    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+    public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("PoultryEggTimer")) eggTimer = tag.getInt("PoultryEggTimer");
     }
@@ -279,15 +284,15 @@ public final class PoultryEntity extends Animal implements GeoEntity {
                 : poultry.species.equals("turkey")
                     ? new ItemStack(OrdinaryItemContent.TURKEY_FEATHER.get())
                     : new ItemStack(Items.FEATHER);
-            blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(handler -> {
-                if (!(handler instanceof IItemHandlerModifiable editable)) return;
+            IItemHandler nestHandler = poultry.level().getCapability(Capabilities.ItemHandler.BLOCK, targetNest, null);
+            if (nestHandler instanceof IItemHandlerModifiable editable) {
                 for (int slot = 3; slot < Math.min(6, editable.getSlots()); slot++) {
                     if (editable.getStackInSlot(slot).isEmpty()) {
                         editable.setStackInSlot(slot, feather.copy());
                     }
                 }
                 blockEntity.setChanged();
-            });
+            }
         }
 
         @Override
@@ -322,14 +327,12 @@ public final class PoultryEntity extends Animal implements GeoEntity {
         }
 
         private boolean hasEmptyEggSlot(BlockPos pos) {
-            BlockEntity blockEntity = poultry.level().getBlockEntity(pos);
-            if (blockEntity == null) return false;
-            return blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).map(handler -> {
-                for (int slot = 0; slot < Math.min(3, handler.getSlots()); slot++) {
-                    if (handler.getStackInSlot(slot).isEmpty()) return true;
-                }
-                return false;
-            }).orElse(false);
+            IItemHandler handler = poultry.level().getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+            if (handler == null) return false;
+            for (int slot = 0; slot < Math.min(3, handler.getSlots()); slot++) {
+                if (handler.getStackInSlot(slot).isEmpty()) return true;
+            }
+            return false;
         }
     }
 }

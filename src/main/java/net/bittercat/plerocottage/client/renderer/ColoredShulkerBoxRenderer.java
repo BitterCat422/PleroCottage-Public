@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
@@ -32,10 +33,9 @@ public final class ColoredShulkerBoxRenderer implements BlockEntityRenderer<Colo
                        MultiBufferSource buffers, int packedLight, int packedOverlay) {
         String color = shulker.getBlockState().getBlock() instanceof ColoredShulkerBoxBlock colored
             ? colored.colorName() : "snow";
-        ResourceLocation texture = new ResourceLocation(PleroCottage.MODID,
-            "entity/shulker_box/" + color + "_shulker_box");
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "entity/shulker_box/" + color + "_shulker_box");
         Material material = new Material(Sheets.SHULKER_SHEET, texture);
-        net.minecraft.core.Direction facing = net.minecraft.core.Direction.UP;
+        Direction facing = Direction.UP;
         if (shulker.hasLevel()) {
             BlockState state = shulker.getLevel().getBlockState(shulker.getBlockPos());
             if (state.getBlock() instanceof ShulkerBoxBlock) {
@@ -53,7 +53,7 @@ public final class ColoredShulkerBoxRenderer implements BlockEntityRenderer<Colo
         lid.setPos(0.0F, 24.0F - shulker.getProgress(partialTick) * 8.0F, 0.0F);
         lid.yRot = (float) Math.toRadians(270.0F * shulker.getProgress(partialTick));
         VertexConsumer consumer = material.buffer(buffers, RenderType::entityCutoutNoCull);
-        model.renderToBuffer(poseStack, consumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        model.renderToBuffer(poseStack, consumer, packedLight, packedOverlay, -1);
         poseStack.popPose();
     }
 }

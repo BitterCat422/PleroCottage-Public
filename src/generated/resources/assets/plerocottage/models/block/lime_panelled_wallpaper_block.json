@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "bottom": "plerocottage:block/lime_wallpaper_block",
-    "side": "plerocottage:block/lime_panelled_wallpaper_block",
-    "top": "plerocottage:block/lime_wallpaper_block"
-  }
-}

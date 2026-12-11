@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "plerocottage:sweet_berry_cake_slice"
+    },
+    {
+      "item": "plerocottage:sweet_berry_cake_slice"
+    },
+    {
+      "item": "plerocottage:sweet_berry_cake_slice"
+    },
+    {
+      "item": "plerocottage:sweet_berry_cake_slice"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "plerocottage:sweet_berry_cake"
+  }
+}

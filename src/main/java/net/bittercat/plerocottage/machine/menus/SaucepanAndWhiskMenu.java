@@ -3,6 +3,7 @@ package net.bittercat.plerocottage.machine.menus;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.RecipeBookMenu;
@@ -10,6 +11,7 @@ import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.recipes.SaucepanAndWhiskRecipe;
@@ -19,7 +21,7 @@ import net.bittercat.plerocottage.init.MenuRegistry;
 
 import static net.bittercat.plerocottage.machine.blockentities.SaucepanAndWhiskBlockEntity.*;
 
-public class SaucepanAndWhiskMenu extends RecipeBookMenu<SaucepanAndWhiskBlockEntity> {
+public class SaucepanAndWhiskMenu extends RecipeBookMenu<SaucepanAndWhiskBlockEntity, SaucepanAndWhiskRecipe> {
     public SaucepanAndWhiskBlockEntity blockEntity;
     public final Inventory playerInventory;
     public ContainerData data;
@@ -44,7 +46,7 @@ public class SaucepanAndWhiskMenu extends RecipeBookMenu<SaucepanAndWhiskBlockEn
     }
 
     @Override
-    public void removed(net.minecraft.world.entity.player.Player player) {
+    public void removed(Player player) {
         super.removed(player);
         this.blockEntity.stopOpen(player);
     }
@@ -137,8 +139,8 @@ public class SaucepanAndWhiskMenu extends RecipeBookMenu<SaucepanAndWhiskBlockEn
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super SaucepanAndWhiskBlockEntity> recipe) {
-        return recipe instanceof SaucepanAndWhiskRecipe saucepanRecipe
+    public boolean recipeMatches(RecipeHolder<SaucepanAndWhiskRecipe> holder) {
+        return holder.value() instanceof SaucepanAndWhiskRecipe saucepanRecipe
                 && saucepanRecipe.matches(this.blockEntity, this.blockEntity.getLevel());
     }
 
@@ -173,18 +175,18 @@ public class SaucepanAndWhiskMenu extends RecipeBookMenu<SaucepanAndWhiskBlockEn
     }
 
     @Override
-    public void handlePlacement(boolean useMaxItems, Recipe<?> recipe, ServerPlayer player) {
-        if (!(recipe instanceof SaucepanAndWhiskRecipe)
-                || !player.getRecipeBook().contains(recipe)
+    public void handlePlacement(boolean useMaxItems, RecipeHolder<?> recipeHolder, ServerPlayer player) {
+        if (!(recipeHolder.value() instanceof SaucepanAndWhiskRecipe)
+                || !player.getRecipeBook().contains(recipeHolder)
                 || !this.blockEntity.getItem(RESULT).isEmpty()) {
             return;
         }
-        BoundedRecipeBookPlacement.place(this, player, recipe, useMaxItems, 10, 1);
+        BoundedRecipeBookPlacement.place(this, player, recipeHolder, useMaxItems, 10, 1);
         this.broadcastChanges();
     }
 
     @Override
-    public ItemStack quickMoveStack(net.minecraft.world.entity.player.Player player, int index) {
+    public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = this.slots.get(index);
         if (!slot.hasItem() || !slot.mayPickup(player)) {
             return ItemStack.EMPTY;
@@ -208,7 +210,7 @@ public class SaucepanAndWhiskMenu extends RecipeBookMenu<SaucepanAndWhiskBlockEn
     }
 
     @Override
-    public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+    public boolean stillValid(Player player) {
         return this.blockEntity.stillValid(player);
     }
 }

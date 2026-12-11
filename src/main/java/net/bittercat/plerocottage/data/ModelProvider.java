@@ -28,12 +28,12 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SignItem;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.client.model.generators.ItemModelBuilder;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class ModelProvider extends ItemModelProvider {
     private static final Set<String> STAGED_SEASONINGS = Set.of(
@@ -97,7 +97,7 @@ public final class ModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
 
-        for (RegistryObject<Item> entry : ItemRegistry.ITEMS.getEntries()) {
+        for (DeferredHolder<Item, ? extends Item> entry : ItemRegistry.ITEMS.getEntries()) {
             if (entry.equals(ItemRegistry.SHAKER)) {
                 continue;
             }
@@ -218,7 +218,7 @@ public final class ModelProvider extends ItemModelProvider {
             }
             basicItem(item);
         }
-        for (RegistryObject<Item> entry : FluidContent.buckets()) {
+        for (DeferredHolder<Item, Item> entry : FluidContent.buckets()) {
             String name = entry.getId().getPath();
             String texture = FOOD_TEXTURE_OVERRIDES.get(name);
             singleTexture(name, mcLoc("item/generated"), "layer0",
@@ -311,7 +311,7 @@ public final class ModelProvider extends ItemModelProvider {
         var model = getBuilder("wrapped_candy")
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
             .texture("layer0", modLoc("item/wrapped_candy_3"));
-        ResourceLocation predicate = new ResourceLocation(PleroCottage.MODID, "wrapped_candy_texture_number");
+        ResourceLocation predicate = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "wrapped_candy_texture_number");
         for (int variant = 0; variant < 4; variant++) {
             String name = "wrapped_candy_" + variant;
             model.override()
@@ -325,7 +325,7 @@ public final class ModelProvider extends ItemModelProvider {
         var model = getBuilder(name)
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
             .texture("layer0", modLoc("item/" + name + "_1"));
-        ResourceLocation predicate = new ResourceLocation(PleroCottage.MODID, predicateName);
+        ResourceLocation predicate = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, predicateName);
         for (int variant = 0; variant < textureNumbers.length; variant++) {
             String variantName = name + "_" + variant;
             model.override()
@@ -343,11 +343,11 @@ public final class ModelProvider extends ItemModelProvider {
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
             .texture("layer0", modLoc("item/" + baseTexture));
         model.override()
-            .predicate(new ResourceLocation("minecraft", "damage"), 0.33F)
+            .predicate(ResourceLocation.fromNamespaceAndPath("minecraft", "damage"), 0.33F)
             .model(new ModelFile.UncheckedModelFile(modLoc("item/" + name + "_0")))
             .end();
         model.override()
-            .predicate(new ResourceLocation("minecraft", "damage"), 0.66F)
+            .predicate(ResourceLocation.fromNamespaceAndPath("minecraft", "damage"), 0.66F)
             .model(new ModelFile.UncheckedModelFile(modLoc("item/" + name + "_1")))
             .end();
         getBuilder(name + "_0")
@@ -362,7 +362,7 @@ public final class ModelProvider extends ItemModelProvider {
         var model = getBuilder(name)
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
             .texture("layer0", modLoc("item/" + name + "_0"));
-        ResourceLocation predicate = new ResourceLocation("minecraft", "damage");
+        ResourceLocation predicate = ResourceLocation.fromNamespaceAndPath("minecraft", "damage");
         for (int state = 1; state < states; state++) {
             String variantName = name + "_" + state;
             model.override()
@@ -379,7 +379,7 @@ public final class ModelProvider extends ItemModelProvider {
         ItemModelBuilder model = getBuilder(name)
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
             .texture("layer0", modLoc("item/" + name));
-        ResourceLocation damage = new ResourceLocation("minecraft", "damage");
+        ResourceLocation damage = ResourceLocation.fromNamespaceAndPath("minecraft", "damage");
         String[] textures = {"a", "b", "c"};
         for (int stage = 0; stage < textures.length; stage++) {
             String variant = name + "_" + stage;

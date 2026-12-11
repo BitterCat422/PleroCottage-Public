@@ -3,6 +3,7 @@ package net.bittercat.plerocottage.machine.blockentities;
 import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -11,16 +12,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 import net.bittercat.plerocottage.machine.blocks.StockPotBlock;
 import net.bittercat.plerocottage.machine.compat.farmersdelight.CookingPotRecipeCompat;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
@@ -234,7 +236,7 @@ public class StockPotBlockEntity extends BaseMachineBlockEntity {
         for (int slot = 0; slot < ITEMS_SIZE; slot++) {
             inventory.setStackInSlot(slot, this.getItem(slot));
         }
-        Optional<StockPotRecipe> recipe = this.recipeCheck.getRecipeFor(new RecipeWrapper(inventory), this.level);
+        Optional<StockPotRecipe> recipe = this.recipeCheck.getRecipeFor(new RecipeWrapper(inventory), this.level).map(RecipeHolder::value);
         for (StockPotRecipe stockPotRecipe : CookingPotRecipeCompat.recipes()) {
             if (stockPotRecipe.matches(this, this.level)) {
                 return Optional.of(stockPotRecipe);
@@ -245,7 +247,8 @@ public class StockPotBlockEntity extends BaseMachineBlockEntity {
 
     public List<StockPotRecipe> getAllRecipe() {
         return Stream.concat(
-                this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.STOCK_POT_RECIPE_TYPE.get()).stream(),
+                this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.STOCK_POT_RECIPE_TYPE.get())
+                        .stream().map(RecipeHolder::value),
                 CookingPotRecipeCompat.recipes().stream()
         ).collect(Collectors.toList());
     }
@@ -334,16 +337,16 @@ public class StockPotBlockEntity extends BaseMachineBlockEntity {
     }
 
     @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
+    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.loadAdditional(pTag, registries);
         this.isRunning = pTag.getBoolean("isRunning");
         this.setCookingTime(pTag.getInt("cookingTime"));
         this.setMaxCookingTime(pTag.getInt("maxCookingTime"));
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag) {
-        super.saveAdditional(pTag);
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.saveAdditional(pTag, registries);
         pTag.putBoolean("isRunning", this.isRunning);
         pTag.putInt("cookingTime", this.cookingTime);
         pTag.putInt("maxCookingTime", this.maxCookingTime);

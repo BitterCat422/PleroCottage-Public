@@ -11,8 +11,8 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 public final class ShakerClientEvents {
     private ShakerClientEvents() {
@@ -22,7 +22,7 @@ public final class ShakerClientEvents {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) return;
         Slot slot = screen.getSlotUnderMouse();
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || slot == null || !slot.allowModification(player) || event.getScrollDelta() == 0) return;
+        if (player == null || slot == null || !slot.allowModification(player) || event.getScrollDeltaY() == 0) return;
         ItemStack shaker = slot.getItem();
         if (!(shaker.getItem() instanceof ShakerItem)) return;
         AbstractContainerMenu menu = screen.getMenu();
@@ -39,9 +39,9 @@ public final class ShakerClientEvents {
             }
         }
         if (slotIndex < 0) return;
-        ItemStackHandler contents = ShakerItem.contents(shaker);
+        ItemStackHandler contents = ShakerItem.contents(shaker, Minecraft.getInstance().level.registryAccess());
         event.setCanceled(true);
-        int direction = event.getScrollDelta() > 0 ? -1 : 1;
+        int direction = event.getScrollDeltaY() > 0 ? -1 : 1;
         int selected = ShakerItem.cycleExtractionSlot(shaker, contents, direction);
         if (selected < 0) return;
         if (ShakerItem.selectExtractionSlot(shaker, contents, selected)) {
@@ -54,7 +54,7 @@ public final class ShakerClientEvents {
         Slot slot = screen.getSlotUnderMouse();
         if (slot == null || !(slot.getItem().getItem() instanceof ShakerItem)) return;
         ItemStack shaker = slot.getItem();
-        ItemStackHandler contents = ShakerItem.contents(shaker);
+        ItemStackHandler contents = ShakerItem.contents(shaker, Minecraft.getInstance().level.registryAccess());
         LocalPlayer player = Minecraft.getInstance().player;
         ShakerTooltip.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), shaker,
                 screen.getMenu().getCarried(), contents, player != null && slot.allowModification(player));

@@ -3,6 +3,7 @@ package net.bittercat.plerocottage.machine.blockentities;
 import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -11,12 +12,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.bittercat.plerocottage.machine.blocks.BlenderBlock;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.menus.BlenderMenu;
@@ -27,9 +29,9 @@ import net.bittercat.plerocottage.init.SoundRegistry;
 import net.bittercat.plerocottage.machine.util.MachineUtil;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.*;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.*;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
@@ -204,11 +206,11 @@ public class BlenderBlockEntity extends BaseMachineBlockEntity implements GeoBlo
     }
 
     public Optional<BlenderRecipe> getRecipe() {
-        return this.recipeCheck.getRecipeFor(this, this.level);
+        return this.recipeCheck.getRecipeFor(this, this.level).map(RecipeHolder::value);
     }
 
     public List<BlenderRecipe> getAllRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.BLENDER_RECIPE_TYPE.get());
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.BLENDER_RECIPE_TYPE.get()).stream().map(RecipeHolder::value).toList();
     }
 
     public NonNullList<ItemStack> getMainInput() {
@@ -295,15 +297,15 @@ public class BlenderBlockEntity extends BaseMachineBlockEntity implements GeoBlo
     }
 
     @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
+    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.loadAdditional(pTag, registries);
         this.isRunning = pTag.getBoolean("isRunning");
         this.cookingTime = pTag.getInt("cookingTime");
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag) {
-        super.saveAdditional(pTag);
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.saveAdditional(pTag, registries);
         pTag.putBoolean("isRunning", this.isRunning);
         pTag.putInt("cookingTime", this.cookingTime);
     }

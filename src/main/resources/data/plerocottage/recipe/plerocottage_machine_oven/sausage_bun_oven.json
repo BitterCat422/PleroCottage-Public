@@ -1,0 +1,20 @@
+{
+  "type": "plerocottage:oven",
+  "cookingTime": 200,
+  "input": [
+    {
+      "tag": "c:dough/wheat"
+    },
+    {
+      "tag": "c:edible_eggs"
+    },
+    {
+      "item": "plerocottage:sausage"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "plerocottage:sausage_bun"
+  },
+  "temperature": 200
+}

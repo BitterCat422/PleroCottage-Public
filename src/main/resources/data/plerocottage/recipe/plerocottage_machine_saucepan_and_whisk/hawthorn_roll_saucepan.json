@@ -1,0 +1,19 @@
+{
+  "type": "plerocottage:saucepan_and_whisk",
+  "heatState": "need",
+  "mainInput": [
+    {
+      "tag": "c:fruits/hawthorns"
+    },
+    {
+      "tag": "c:fruits/hawthorns"
+    },
+    {
+      "tag": "c:fruits/hawthorns"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "plerocottage:hawthorn_rolls"
+  }
+}

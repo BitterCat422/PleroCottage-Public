@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.events;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.List;
 
 import net.bittercat.plerocottage.PleroCottage;
@@ -14,25 +15,29 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = PleroCottage.MODID)
+@EventBusSubscriber(modid = PleroCottage.MODID)
 public final class SickleInteractHandler {
-    private static final ResourceLocation SICKLES = new ResourceLocation(PleroCottage.MODID, "tools/sickles");
-    private static final ResourceLocation SICKLES_5X = new ResourceLocation(PleroCottage.MODID, "tools/sickles_5x");
-    private static final ResourceLocation NOT_HARVESTABLE = new ResourceLocation(PleroCottage.MODID, "not_harvestable");
-    private static final ResourceLocation SICKLE_DESTROY = new ResourceLocation(PleroCottage.MODID, "sickle_destroy");
+    private static final ResourceLocation SICKLES = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "tools/sickles");
+    private static final ResourceLocation SICKLES_5X = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "tools/sickles_5x");
+    private static final ResourceLocation NOT_HARVESTABLE = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "not_harvestable");
+    private static final ResourceLocation SICKLE_DESTROY = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "sickle_destroy");
 
     private SickleInteractHandler() {}
 
@@ -91,7 +96,7 @@ public final class SickleInteractHandler {
         return age != null && state.getValue(age).equals(age.getPossibleValues().stream().max(Integer::compareTo).orElse(0));
     }
 
-    private static void harvestAt(net.minecraft.world.level.Level level, BlockPos pos, Block expectedBlock,
+    private static void harvestAt(Level level, BlockPos pos, Block expectedBlock,
                                   Player player, ItemStack tool) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
@@ -126,7 +131,7 @@ public final class SickleInteractHandler {
             var settings = bush.settings();
             boolean rare = state.getValue(BerryBushBlock.RARE) && settings.rareDrop() != null;
             var dropItem = rare ? settings.rareDrop().get() : settings.drop().get();
-            int count = net.minecraft.util.Mth.nextInt(level.random, settings.dropMin(), settings.dropMax());
+            int count = Mth.nextInt(level.random, settings.dropMin(), settings.dropMax());
             level.setBlock(pos, state.setValue(BerryBushBlock.AGE, settings.harvestResetAge())
                 .setValue(BerryBushBlock.TRIMMED, false).setValue(BerryBushBlock.RARE, false), 2);
             drop(serverLevel, pos, List.of(new ItemStack(dropItem, count)));
@@ -188,12 +193,12 @@ public final class SickleInteractHandler {
 
     private static void damageTool(ItemStack tool, Player player) {
         if (!player.getAbilities().instabuild && tool.isDamageableItem()) {
-            tool.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(eventHand(player, tool)));
+            tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(eventHand(player, tool)));
         }
     }
 
-    private static net.minecraft.world.InteractionHand eventHand(Player player, ItemStack tool) {
+    private static InteractionHand eventHand(Player player, ItemStack tool) {
         return player.getMainHandItem() == tool
-            ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
+            ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "plerocottage:dim_fermentation",
+  "cookingTime": 300,
+  "input": [
+    {
+      "tag": "c:mushrooms"
+    }
+  ],
+  "output": {
+    "count": 2,
+    "id": "plerocottage:suspicious_mold"
+  }
+}

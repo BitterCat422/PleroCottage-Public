@@ -14,8 +14,8 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.BlenderBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
@@ -71,7 +71,7 @@ public class BlenderScreen extends BaseMachineScreen<BlenderMenu> implements Rec
             7 * 26
     );
     private ImageButton recipeBookButton;
-    private ImageButton startButton;
+    private SpriteButton startButton;
     private boolean widthTooNarrow;
 
     public BlenderScreen(BlenderMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
@@ -86,8 +86,7 @@ public class BlenderScreen extends BaseMachineScreen<BlenderMenu> implements Rec
         this.widthTooNarrow = this.width < 379;
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-        this.recipeBookButton = new ImageButton(this.leftPos + 5, this.topPos + 62, 20, 18, 0, 0, 19,
-                new ResourceLocation("textures/gui/recipe_button.png"), button -> {
+        this.recipeBookButton = new ImageButton(this.leftPos + 5, this.topPos + 62, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
                     this.recipeBookComponent.toggleVisibility();
                     this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
                     this.updateWidgetPositions();
@@ -95,27 +94,28 @@ public class BlenderScreen extends BaseMachineScreen<BlenderMenu> implements Rec
         this.addRenderableWidget(this.recipeBookButton);
         this.addWidget(this.recipeBookComponent);
         this.setInitialFocus(this.recipeBookComponent);
-        this.startButton = new ImageButton(
+        this.startButton = new SpriteButton(
                         this.leftPos + 114,
                         this.topPos + 117,
                         BUTTON_WIDTH,
                         BUTTON_HEIGHT,
+                        BLENDER_GUI_WIDGET_1,
                         BUTTON_X_OFFSET,
                         BUTTON_Y_OFFSET,
-                        BLENDER_GUI_WIDGET_1,
-                        pButton -> {
-                            PleroCottageMachinePacket.sendToServer(new BlenderStartPacket(this.blockEntity.getBlockPos()));
-                        }
+                        256,
+                        256,
+                        Component.empty(),
+                        () -> PleroCottageMachinePacket.sendToServer(
+                            new BlenderStartPacket(this.blockEntity.getBlockPos()))
                 ) {
                     @Override
-                    public void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
-                        RenderSystem.enableDepthTest();
-                        RenderSystem.enableBlend();
-                        pGuiGraphics.blit(pTexture, pX, pY, pUOffset, pVOffset, pWidth, pHeight, pTextureWidth, pTextureHeight);
+                    protected void renderTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v,
+                                                 int textureDifference, int width, int height, int textureWidth, int textureHeight) {
+                        super.renderTexture(graphics, texture, x, y, u, v, textureDifference, width, height, textureWidth, textureHeight);
                         if (this.isHovered()) {
-                            pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, 0.225F);
-                            pGuiGraphics.blit(pTexture, pX, pY, pUOffset, pVOffset, pWidth, pHeight, pTextureWidth, pTextureHeight);
-                            pGuiGraphics.setColor(1, 1, 1, 1);
+                            graphics.setColor(1.0F, 1.0F, 1.0F, 0.225F);
+                            graphics.blit(texture, x, y, u, v, width, height, textureWidth, textureHeight);
+                            graphics.setColor(1, 1, 1, 1);
                         }
                     }
                 };
@@ -156,13 +156,13 @@ public class BlenderScreen extends BaseMachineScreen<BlenderMenu> implements Rec
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.updateRecipeBookVisibility();
-        this.renderBackground(graphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
+            this.renderBackground(graphics, mouseX, mouseY, partialTick);
             this.renderBg(graphics, partialTick, mouseX, mouseY);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
         } else {
-            this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
             super.render(graphics, mouseX, mouseY, partialTick);
+            this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
             if (this.recipeBookButton.visible) {
                 this.recipeBookComponent.renderGhostRecipe(graphics, this.leftPos, this.topPos, false, partialTick);
             }

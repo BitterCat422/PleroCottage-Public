@@ -9,16 +9,16 @@ public class HalfOfCoconutGeoModel extends GeoModel<HalfOfCoconutBlockEntity> {
 
     @Override
     public ResourceLocation getModelResource(HalfOfCoconutBlockEntity animatable) {
-        return new ResourceLocation(PleroCottage.MODID, "geo/half_of_coconut.geo.json");
+        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "geo/half_of_coconut.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(HalfOfCoconutBlockEntity animatable) {
-        return new ResourceLocation(PleroCottage.MODID, "textures/block/half_of_coconut.png");
+        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "textures/block/half_of_coconut.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(HalfOfCoconutBlockEntity animatable) {
-        return new ResourceLocation(PleroCottage.MODID, "animations/half_of_coconut.animation.json");
+        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "animations/half_of_coconut.animation.json");
     }
 }

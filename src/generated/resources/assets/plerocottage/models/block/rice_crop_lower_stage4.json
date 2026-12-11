@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cross",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "cross": "plerocottage:block/rice_crop_5_bottom",
-    "particle": "plerocottage:block/rice_crop_1"
-  }
-}

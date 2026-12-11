@@ -1,5 +1,7 @@
 package net.bittercat.plerocottage.blocks;
 
+import net.minecraft.world.level.block.BushBlock;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.FallingBlock;
@@ -12,6 +14,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FallenFruitBlock extends FallingBlock {
+
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     private final VoxelShape shape;
 

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "experience": 0.35,
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "plerocottage:spam_slice"
+  },
+  "result": {
+    "id": "plerocottage:cooked_spam_slice"
+  }
+}

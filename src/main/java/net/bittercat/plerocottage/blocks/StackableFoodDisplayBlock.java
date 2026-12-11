@@ -3,6 +3,9 @@ package net.bittercat.plerocottage.blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
+import net.bittercat.plerocottage.content.food.FoodContent;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.item.ItemStack;
@@ -37,9 +40,9 @@ public final class StackableFoodDisplayBlock extends StaticFoodDisplayBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level,
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level,
                                        BlockPos pos, Player player) {
-        return new ItemStack(net.bittercat.plerocottage.content.food.FoodContent.item(foodName).get());
+        return new ItemStack(FoodContent.item(foodName).get());
     }
 
     @Override
@@ -54,7 +57,7 @@ public final class StackableFoodDisplayBlock extends StaticFoodDisplayBlock {
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(BLOCKSTATE);
     }

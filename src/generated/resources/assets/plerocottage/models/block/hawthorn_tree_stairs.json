@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "plerocottage:block/hawthorn_tree_planks",
-    "side": "plerocottage:block/hawthorn_tree_planks",
-    "top": "plerocottage:block/hawthorn_tree_planks"
-  }
-}

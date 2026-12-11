@@ -3,6 +3,7 @@ package net.bittercat.plerocottage.blocks;
 import java.util.function.Supplier;
 import java.util.function.Predicate;
 
+import com.mojang.serialization.MapCodec;
 import net.bittercat.plerocottage.config.Config;
 import net.bittercat.plerocottage.data.BlockTagProvider;
 import net.minecraft.core.BlockPos;
@@ -16,8 +17,10 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,8 +42,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.PlantType;
+import net.neoforged.neoforge.common.CommonHooks;
 
 public class BerryBushBlock extends BushBlock implements BonemealableBlock {
 
@@ -49,7 +51,7 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
     public static final BooleanProperty TRIMMED = BooleanProperty.create("trimmed");
     public static final BooleanProperty RARE = BooleanProperty.create("rare");
 
-    private static final ResourceLocation SICKLES = new ResourceLocation("plerocottage", "tools/sickles");
+    private static final ResourceLocation SICKLES = ResourceLocation.fromNamespaceAndPath("plerocottage", "tools/sickles");
 
     public static final Predicate<BlockState> DIRT_SOIL =
         state -> state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND);
@@ -91,13 +93,13 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
         return settings;
     }
 
-    public IntegerProperty ageProperty() {
-        return AGE;
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return MapCodec.unit(this);
     }
 
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.CROP;
+    public IntegerProperty ageProperty() {
+        return AGE;
     }
 
     @Override
@@ -114,7 +116,7 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos soilPos = pos.below();
         BlockState soil = level.getBlockState(soilPos);
-        return soil.canSustainPlant(level, soilPos, Direction.UP, this)
+        return soil.canSustainPlant(level, soilPos, Direction.UP, state).isTrue()
             && (level.getRawBrightness(pos, 0) >= 8 || level.canSeeSky(pos));
     }
 
@@ -147,18 +149,18 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
         if (state.getValue(AGE) >= settings.maxAge() || state.getValue(TRIMMED)) {
             return;
         }
-        if (!ForgeHooks.onCropsGrowPre(level, pos, state,
+        if (!CommonHooks.canCropGrow(level, pos, state,
                 random.nextFloat() < settings.growthChance().chance(state, level, pos, random))) {
             return;
         }
         BlockState grown = advanceAge(state, level);
         level.setBlock(pos, grown, 2);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(grown));
-        ForgeHooks.onCropsGrowPost(level, pos, state);
+        CommonHooks.fireCropGrowPost(level, pos, state);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(AGE) < settings.maxAge() && !state.getValue(TRIMMED);
     }
 
@@ -179,8 +181,7 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
         int age = state.getValue(AGE);
 
@@ -188,9 +189,9 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
             if (!level.isClientSide) {
                 level.setBlock(pos, state.setValue(TRIMMED, !state.getValue(TRIMMED)), 2);
                 level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
-                held.hurtAndBreak(1, player, breaker -> breaker.broadcastBreakEvent(hand));
+                held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         if (age == settings.maxAge() && !held.is(ItemTags.create(SICKLES))) {
@@ -206,10 +207,10 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
                 dropHarvest(level, pos, new ItemStack(harvested, count));
                 level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     protected void dropHarvest(Level level, BlockPos pos, ItemStack stack) {
@@ -217,7 +218,7 @@ public class BerryBushBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(settings.seed().get());
     }
 

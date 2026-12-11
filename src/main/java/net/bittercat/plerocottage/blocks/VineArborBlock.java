@@ -22,7 +22,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.neoforge.common.CommonHooks;
 
 public class VineArborBlock extends Block implements BonemealableBlock {
 
@@ -137,7 +137,7 @@ public class VineArborBlock extends Block implements BonemealableBlock {
         
         boolean spreads = state.getValue(SPREAD) < MAX_SPREAD && random.nextFloat() < SPREAD_CHANCE;
         boolean fruits = random.nextFloat() < CROP_CHANCE;
-        if (!ForgeHooks.onCropsGrowPre(level, pos, state, spreads || fruits)) {
+        if (!CommonHooks.canCropGrow(level, pos, state, spreads || fruits)) {
             return;
         }
         if (spreads) {
@@ -146,7 +146,7 @@ public class VineArborBlock extends Block implements BonemealableBlock {
         if (fruits) {
             growCrop(level, pos, random, species);
         }
-        ForgeHooks.onCropsGrowPost(level, pos, state);
+        CommonHooks.fireCropGrowPost(level, pos, state);
     }
 
     private void spread(ServerLevel level, BlockPos pos, VineSpecies species, int spread) {
@@ -172,7 +172,7 @@ public class VineArborBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(SPECIES) != VineSpecies.EMPTY;
     }
 

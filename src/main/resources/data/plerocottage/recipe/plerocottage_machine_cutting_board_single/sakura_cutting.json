@@ -1,0 +1,13 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "minecraft:cherry_leaves"
+  },
+  "output": {
+    "count": 4,
+    "id": "plerocottage:sakura"
+  },
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}

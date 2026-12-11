@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "experience": 0.35,
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "plerocottage:nutmeg"
+  },
+  "result": {
+    "id": "plerocottage:dried_nutmeg"
+  }
+}

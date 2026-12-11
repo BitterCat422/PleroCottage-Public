@@ -1,9 +1,11 @@
 package net.bittercat.plerocottage.data;
 
+import net.minecraft.world.level.block.BushBlock;
 import java.util.HashMap;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.blocks.AbstractFruitLeavesBlock;
@@ -79,10 +81,24 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraftforge.client.model.generators.ConfiguredModel;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.client.model.generators.BlockStateProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.bittercat.plerocottage.content.entities.PoultryContent;
+import net.bittercat.plerocottage.blocks.LavenderBlock;
+import net.bittercat.plerocottage.blocks.StackableCropBlock;
+import net.bittercat.plerocottage.blocks.HangingFruitBlock;
+import net.bittercat.plerocottage.blocks.DragonFruitSliceBlock;
+import net.bittercat.plerocottage.content.food.PlateContent;
+import net.bittercat.plerocottage.blocks.CupBlock;
+import net.bittercat.plerocottage.blocks.PlateBlock;
+import net.bittercat.plerocottage.blocks.PurpleSugarCaneCropBlock;
 
 public final class ContentBlockStateProvider extends BlockStateProvider {
     public ContentBlockStateProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
@@ -308,13 +324,13 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
 
         ModelFile eggDisplay = models().getBuilder("egg_display")
             .parent(new ModelFile.UncheckedModelFile(modLoc("custom/egg_display")));
-        simpleBlock(net.bittercat.plerocottage.content.entities.PoultryContent.EGG_DISPLAY_BLOCK.get(), eggDisplay);
+        simpleBlock(PoultryContent.EGG_DISPLAY_BLOCK.get(), eggDisplay);
         ModelFile mallardEgg = models().getBuilder("mallard_duck_egg_block")
             .parent(new ModelFile.UncheckedModelFile(modLoc("custom/mallard_duck_egg_block")));
         ModelFile turkeyEgg = models().getBuilder("turkey_egg_block")
             .parent(new ModelFile.UncheckedModelFile(modLoc("custom/turkey_egg_block")));
-        simpleBlock(net.bittercat.plerocottage.content.entities.PoultryContent.MALLARD_EGG_BLOCK.get(), mallardEgg);
-        simpleBlock(net.bittercat.plerocottage.content.entities.PoultryContent.TURKEY_EGG_BLOCK.get(), turkeyEgg);
+        simpleBlock(PoultryContent.MALLARD_EGG_BLOCK.get(), mallardEgg);
+        simpleBlock(PoultryContent.TURKEY_EGG_BLOCK.get(), turkeyEgg);
         itemModels().withExistingParent("mallard_duck_egg_block", modLoc("block/mallard_duck_egg_block"));
         itemModels().withExistingParent("turkey_egg_block", modLoc("block/turkey_egg_block"));
     }
@@ -322,16 +338,16 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
     private void marbleBlocks() {
         ResourceLocation marble = modLoc("block/marble");
         simpleBlockWithItem(MarbleContent.MARBLE.get(), models().cubeAll("marble", marble));
-        stairsBlock((net.minecraft.world.level.block.StairBlock) MarbleContent.MARBLE_STAIRS.get(), marble);
-        slabBlock((net.minecraft.world.level.block.SlabBlock) MarbleContent.MARBLE_SLAB.get(), marble, marble);
-        wallBlock((net.minecraft.world.level.block.WallBlock) MarbleContent.MARBLE_WALL.get(), marble);
+        stairsBlock((StairBlock) MarbleContent.MARBLE_STAIRS.get(), marble);
+        slabBlock((SlabBlock) MarbleContent.MARBLE_SLAB.get(), marble, marble);
+        wallBlock((WallBlock) MarbleContent.MARBLE_WALL.get(), marble);
 
         ResourceLocation polished = modLoc("block/polished_marble");
         simpleBlockWithItem(MarbleContent.POLISHED_MARBLE.get(), models().cubeAll("polished_marble", polished));
-        stairsBlock((net.minecraft.world.level.block.StairBlock) MarbleContent.POLISHED_MARBLE_STAIRS.get(), polished);
-        slabBlock((net.minecraft.world.level.block.SlabBlock) MarbleContent.POLISHED_MARBLE_SLAB.get(),
+        stairsBlock((StairBlock) MarbleContent.POLISHED_MARBLE_STAIRS.get(), polished);
+        slabBlock((SlabBlock) MarbleContent.POLISHED_MARBLE_SLAB.get(),
             polished, polished);
-        wallBlock((net.minecraft.world.level.block.WallBlock) MarbleContent.POLISHED_MARBLE_WALL.get(), polished);
+        wallBlock((WallBlock) MarbleContent.POLISHED_MARBLE_WALL.get(), polished);
 
         ResourceLocation brick = modLoc("block/marble_brick");
         ModelFile brickModel = models().getBuilder("polished_marble_brick")
@@ -339,11 +355,11 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
             .texture("all", modLoc("block/marble_brick"))
             .texture("particle", modLoc("block/marble_brick"));
         simpleBlockWithItem(MarbleContent.POLISHED_MARBLE_BRICK.get(), brickModel);
-        stairsBlock((net.minecraft.world.level.block.StairBlock) MarbleContent.POLISHED_MARBLE_BRICK_STAIRS.get(),
+        stairsBlock((StairBlock) MarbleContent.POLISHED_MARBLE_BRICK_STAIRS.get(),
             brick);
-        slabBlock((net.minecraft.world.level.block.SlabBlock) MarbleContent.POLISHED_MARBLE_BRICK_SLAB.get(),
+        slabBlock((SlabBlock) MarbleContent.POLISHED_MARBLE_BRICK_SLAB.get(),
             modLoc("block/polished_marble_brick"), brick);
-        wallBlock((net.minecraft.world.level.block.WallBlock) MarbleContent.POLISHED_MARBLE_BRICK_WALL.get(), brick);
+        wallBlock((WallBlock) MarbleContent.POLISHED_MARBLE_BRICK_WALL.get(), brick);
         for (String name : List.of("marble_slab", "marble_stairs", "polished_marble_slab",
             "polished_marble_stairs", "polished_marble_brick_slab", "polished_marble_brick_stairs")) {
             itemModels().withExistingParent(name, modLoc("block/" + name));
@@ -365,9 +381,9 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
     }
 
     private void buildingBlocks() {
-        for (Map<String, net.minecraftforge.registries.RegistryObject<net.minecraft.world.level.block.Block>> group
+        for (Map<String, DeferredHolder<Block, Block>> group
             : BuildingBlockContent.all().values()) {
-            for (Map.Entry<String, net.minecraftforge.registries.RegistryObject<net.minecraft.world.level.block.Block>>
+            for (Map.Entry<String, DeferredHolder<Block, Block>>
                 entry : group.entrySet()) {
                 String name = entry.getKey();
                 if (name.equals("panelled_wallpaper_block") || name.endsWith("_panelled_wallpaper_block")) {
@@ -475,7 +491,7 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
     }
 
     private void flowerBlocks() {
-        for (Map.Entry<String, net.minecraftforge.registries.RegistryObject<net.minecraft.world.level.block.Block>>
+        for (Map.Entry<String, DeferredHolder<Block, Block>>
             entry : Flowers.blocks().entrySet()) {
             String name = entry.getKey();
             if (Flowers.petalNames().contains(name) || Flowers.generatedNames().contains(name)) {
@@ -497,10 +513,10 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
                     }
                 }
                 getVariantBuilder(entry.getValue().get()).forAllStates(state -> {
-                    int index = state.getValue(net.bittercat.plerocottage.blocks.LavenderBlock.COLOR) * 3
-                        + state.getValue(net.bittercat.plerocottage.blocks.LavenderBlock.STAGE);
+                    int index = state.getValue(LavenderBlock.COLOR) * 3
+                        + state.getValue(LavenderBlock.STAGE);
                     return ConfiguredModel.builder().modelFile(stages[index])
-                        .rotationY(((int) state.getValue(net.bittercat.plerocottage.blocks.LavenderBlock.FACING)
+                        .rotationY(((int) state.getValue(LavenderBlock.FACING)
                             .toYRot() + 180) % 360).build();
                 });
                 itemModels().getBuilder(name)
@@ -614,8 +630,8 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
             .texture("cross", modLoc("block/corn_crop_4")).texture("corn", modLoc("block/corn"))
             .texture("particle", modLoc("block/corn_crop_4")).renderType("cutout");
         getVariantBuilder(Corns.CORN_CROP_BLOCK.get()).forAllStates(state -> {
-            boolean isTop = state.getValue(net.bittercat.plerocottage.blocks.StackableCropBlock.TOP);
-            int age = state.getValue(net.bittercat.plerocottage.blocks.StackableCropBlock.AGE);
+            boolean isTop = state.getValue(StackableCropBlock.TOP);
+            int age = state.getValue(StackableCropBlock.AGE);
             ModelFile model = age == 0 ? (isTop ? top : stem) : (isTop ? upper : bottom);
             return ConfiguredModel.builder().modelFile(model).build();
         });
@@ -648,7 +664,7 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
                 }
                 getVariantBuilder(tree.hangingFruit().get()).forAllStates(state ->
                     ConfiguredModel.builder().modelFile(stages[state.getValue(
-                        net.bittercat.plerocottage.blocks.HangingFruitBlock.STAGE).ordinal()]).build());
+                        HangingFruitBlock.STAGE).ordinal()]).build());
             }
         }
         simpleBlock(Trees.durian().get(), models().withExistingParent("durian", modLoc("custom/durian"))
@@ -677,9 +693,9 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
         }
         getVariantBuilder(DragonFruits.SLICE_BLOCK.get()).forAllStates(state -> ConfiguredModel.builder()
             .modelFile(modelsByState[state.getValue(
-                net.bittercat.plerocottage.blocks.DragonFruitSliceBlock.BLOCKSTATE)])
+                DragonFruitSliceBlock.BLOCKSTATE)])
             .rotationY(((int) state.getValue(
-                net.bittercat.plerocottage.blocks.DragonFruitSliceBlock.FACING).toYRot() + 180) % 360)
+                DragonFruitSliceBlock.FACING).toYRot() + 180) % 360)
             .build());
         itemModels().getBuilder("dragon_fruit_slices")
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
@@ -725,7 +741,7 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
     }
 
     private void plateBlocks() {
-        plateBlock("plate", net.bittercat.plerocottage.content.food.PlateContent.PLATE.get());
+        plateBlock("plate", PlateContent.PLATE.get());
     }
 
     private void cupBlock() {
@@ -738,7 +754,7 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
         getVariantBuilder(Coconuts.CUP_BLOCK.get()).forAllStates(state ->
             ConfiguredModel.builder().modelFile(cup)
                 .rotationY(((int) state.getValue(
-                    net.bittercat.plerocottage.blocks.CupBlock.FACING).toYRot() + 180) % 360)
+                    CupBlock.FACING).toYRot() + 180) % 360)
                 .build());
         itemModels().getBuilder("cup")
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
@@ -769,20 +785,20 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
             .texture("layer0", modLoc("item/egg_incubator"));
     }
 
-    private void plateBlock(String name, net.minecraft.world.level.block.Block block) {
+    private void plateBlock(String name, Block block) {
         ResourceLocation texture = modLoc("block/" + name);
         ModelFile model = models().withExistingParent(name, modLoc("custom/" + name))
             .texture("1", texture).texture("particle", texture);
         getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder().modelFile(model)
             .rotationY(((int) state.getValue(
-                net.bittercat.plerocottage.blocks.PlateBlock.FACING).toYRot() + 180) % 360)
+                PlateBlock.FACING).toYRot() + 180) % 360)
             .build());
         itemModels().getBuilder(name)
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
             .texture("layer0", modLoc("item/" + name));
     }
 
-    private void furnitureBlock(String name, net.minecraft.world.level.block.Block block, String modelName) {
+    private void furnitureBlock(String name, Block block, String modelName) {
         ResourceLocation texture = modLoc("block/" + name);
         String textureSlot = "drawer".equals(modelName) ? "11" : "2";
         ModelFile closed = models().withExistingParent(name, modLoc("custom/" + modelName))
@@ -811,19 +827,19 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
             boolean composed = composition != null;
             var model = composed
                 ? models().getBuilder(blockName).parent(new ModelFile.UncheckedModelFile(
-                    new ResourceLocation("minecraft", "block/block")))
+                    ResourceLocation.fromNamespaceAndPath("minecraft", "block/block")))
                 : models().withExistingParent(blockName, modLoc("custom/" + display.modelName()));
             ResourceLocation blockTexture = modLoc("block/" + DisplayModelResources.blockTextureName(blockName));
             ResourceLocation particleTexture = blockTexture;
             if (composed) {
                 ResourceLocation texture = composition.additions().get(0).texture();
                 String path = texture.getPath();
-                particleTexture = new ResourceLocation(texture.getNamespace(),
+                particleTexture = ResourceLocation.fromNamespaceAndPath(texture.getNamespace(),
                     path.substring("textures/".length(), path.length() - ".png".length()));
             }
             model.texture("particle", particleTexture);
             if (!"SOLID".equals(display.transparencyType())) {
-                model.renderType(display.transparencyType().toLowerCase(java.util.Locale.ROOT));
+                model.renderType(display.transparencyType().toLowerCase(Locale.ROOT));
             }
             if (!composed) {
                 for (int textureSlot = 0; textureSlot <= 5; textureSlot++) {
@@ -912,7 +928,7 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
             .renderType("cutout");
         getVariantBuilder(PurpleSugarCanes.CROP.get()).forAllStates(state ->
             ConfiguredModel.builder()
-                .modelFile(state.getValue(net.bittercat.plerocottage.blocks.PurpleSugarCaneCropBlock.TOP)
+                .modelFile(state.getValue(PurpleSugarCaneCropBlock.TOP)
                     ? tip : stem)
                 .build());
     }
@@ -1220,7 +1236,7 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
                 .renderType("cutout");
             case GEOMETRY -> models().getBuilder(name)
                 .parent(new ModelFile.UncheckedModelFile(
-                    new ResourceLocation(stage.texture().getNamespace(), "custom/" + stage.geometry())))
+                    ResourceLocation.fromNamespaceAndPath(stage.texture().getNamespace(), "custom/" + stage.geometry())))
                 .texture("all", stage.texture())
                 .texture(stage.geometryKey(), stage.texture())
                 .texture("particle", particle)
@@ -1416,11 +1432,11 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
         ResourceLocation harvestId = BuiltInRegistries.ITEM.getKey(bush.fruitItem());
         itemModels().getBuilder(name)
             .parent(new ModelFile.UncheckedModelFile(mcLoc("item/generated")))
-            .texture("layer0", new ResourceLocation(harvestId.getNamespace(), "item/" + harvestId.getPath()));
+            .texture("layer0", ResourceLocation.fromNamespaceAndPath(harvestId.getNamespace(), "item/" + harvestId.getPath()));
     }
 
     private static Bushes.Stage rareStage(Bushes.Stage matureStage, String rareTexture) {
-        return new Bushes.Stage(new ResourceLocation("plerocottage", "block/" + rareTexture),
+        return new Bushes.Stage(ResourceLocation.fromNamespaceAndPath("plerocottage", "block/" + rareTexture),
             matureStage.geometry() == null ? null : rareTexture);
     }
 
@@ -1430,7 +1446,7 @@ public final class ContentBlockStateProvider extends BlockStateProvider {
         }
         return models().getBuilder(name)
             .parent(new ModelFile.UncheckedModelFile(
-                new ResourceLocation(stage.texture().getNamespace(), "custom/" + stage.geometry())))
+                ResourceLocation.fromNamespaceAndPath(stage.texture().getNamespace(), "custom/" + stage.geometry())))
             .texture("all", stage.texture())
             
             .texture("0", stage.texture())

@@ -1,12 +1,8 @@
 package net.bittercat.plerocottage.data;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
-import com.google.gson.JsonObject;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.content.wood.WoodSetContent;
 import net.bittercat.plerocottage.content.items.DyeContent;
@@ -25,17 +21,19 @@ import net.bittercat.plerocottage.content.plants.Bushes;
 import net.bittercat.plerocottage.content.plants.Crops;
 import net.bittercat.plerocottage.content.plants.PurpleSugarCanes;
 import net.bittercat.plerocottage.content.plants.DoubleCrops;
+import net.bittercat.plerocottage.content.plants.DragonFruits;
 import net.bittercat.plerocottage.content.plants.Trees;
 import net.bittercat.plerocottage.content.plants.Vines;
 import net.bittercat.plerocottage.content.plants.Flowers;
 import net.bittercat.plerocottage.content.plants.WildRice;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.advancements.CriterionTriggerInstance;
+import net.minecraft.tags.TagKey;
+import net.minecraft.advancements.Criterion;
+import java.util.List;
 import net.bittercat.plerocottage.wood.WoodSet;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataProvider;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
@@ -49,36 +47,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 
 public final class RecipeGenerator extends RecipeProvider {
-    private final Path resourcesRoot;
 
-    public RecipeGenerator(PackOutput output, Path resourcesRoot) {
-        super(output);
-        this.resourcesRoot = resourcesRoot;
+    public RecipeGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput output) {
-        RecipeUnlockAdvancements unlocks = new RecipeUnlockAdvancements(resourcesRoot);
-        List<GeneratedRecipe> recipes = new ArrayList<>();
-        buildRecipes(recipe -> {
-            JsonObject json = recipe.serializeRecipe();
-            unlocks.add(recipe.getId(), json, recipe.serializeAdvancement());
-            recipes.add(new GeneratedRecipe(recipe.getId(), json));
-        });
-
-        List<CompletableFuture<?>> writes = new ArrayList<>();
-        for (GeneratedRecipe recipe : recipes) {
-            writes.add(DataProvider.saveStable(output, recipe.json(), recipePathProvider.json(recipe.id())));
-        }
-        unlocks.entries().forEach((id, json) ->
-            writes.add(DataProvider.saveStable(output, json, advancementPathProvider.json(id))));
-        return CompletableFuture.allOf(writes.toArray(CompletableFuture<?>[]::new));
-    }
-
-    private record GeneratedRecipe(ResourceLocation id, JsonObject json) {}
-
-    @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> consumer) {
+    protected void buildRecipes(RecipeOutput consumer) {
         for (WoodSet wood : WoodSetContent.all()) {
             woodRecipes(consumer, wood);
         }
@@ -116,7 +91,7 @@ public final class RecipeGenerator extends RecipeProvider {
         chopsticksRecipes(consumer);
     }
 
-    private void grapeTwinPaleteriaRecipe(Consumer<FinishedRecipe> consumer) {
+    private void grapeTwinPaleteriaRecipe(RecipeOutput consumer) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FoodContent.item("grape_twin_paleta").get())
             .pattern(" ab")
             .pattern("cbd")
@@ -126,10 +101,10 @@ public final class RecipeGenerator extends RecipeProvider {
             .define('c', Items.STICK)
             .define('d', Vines.GRAPE.get())
             .unlockedBy("has_grape", has(Vines.GRAPE.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "grape_twin_paleta_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "grape_twin_paleta_recipe"));
     }
 
-    private void marbleRecipes(Consumer<FinishedRecipe> consumer) {
+    private void marbleRecipes(RecipeOutput consumer) {
         Item marble = MarbleContent.MARBLE.get().asItem();
         Item slab = MarbleContent.MARBLE_SLAB.get().asItem();
         Item stairs = MarbleContent.MARBLE_STAIRS.get().asItem();
@@ -162,7 +137,7 @@ public final class RecipeGenerator extends RecipeProvider {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, brick, 4)
             .requires(polished).requires(polished).requires(polished).requires(polished)
             .unlockedBy("has_polished_marble", has(polished))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "polished_marble_brick_recipe_2"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "polished_marble_brick_recipe_2"));
         marbleStonecut(consumer, "polished_marble_brick_recipe", marble, brick, 1);
         marbleShaped(consumer, "polished_marble_brick_slab_recipe", brickSlab, 6, brick, "aaa");
         marbleShaped(consumer, "polished_marble_brick_stairs_recipe", brickStairs, 4, brick,
@@ -176,42 +151,42 @@ public final class RecipeGenerator extends RecipeProvider {
             4, new String[] {"a a", "aaa"}, 'a', polished);
     }
 
-    private void plateRecipes(Consumer<FinishedRecipe> consumer) {
+    private void plateRecipes(RecipeOutput consumer) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PlateContent.PLATE_ITEM.get(), 4)
             .pattern("aaa").pattern(" b ")
             .define('a', Items.SMOOTH_QUARTZ_SLAB)
             .define('b', Items.QUARTZ_BLOCK)
             .unlockedBy("has_smooth_quartz_slab", has(Items.SMOOTH_QUARTZ_SLAB))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "plate_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "plate_recipe"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PlateContent.PLATE_ITEM.get(), 4)
             .pattern("aaa").pattern(" b ")
             .define('a', ItemTags.WOODEN_SLABS)
             .define('b', ItemTagProvider.STRIPPED_WOOD)
             .unlockedBy("has_wooden_slab", has(ItemTags.WOODEN_SLABS))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "plate_from_wood_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "plate_from_wood_recipe"));
     }
 
-    private void marbleShaped(Consumer<FinishedRecipe> consumer, String id, Item result, int count,
+    private void marbleShaped(RecipeOutput consumer, String id, Item result, int count,
                               Item ingredient, String... pattern) {
         shaped(consumer, id, RecipeCategory.BUILDING_BLOCKS, result, count, pattern, 'a', ingredient);
     }
 
-    private void marbleStonecut(Consumer<FinishedRecipe> consumer, String id, Item input, Item result, int count) {
+    private void marbleStonecut(RecipeOutput consumer, String id, Item input, Item result, int count) {
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.BUILDING_BLOCKS, result, count)
             .unlockedBy("has_material", has(input))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, id));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id));
     }
 
-    private void dyeAndBuildingRecipes(Consumer<FinishedRecipe> consumer) {
+    private void dyeAndBuildingRecipes(RecipeOutput consumer) {
         shapeless(consumer, "snow_dye_recipe", RecipeCategory.MISC, DyeContent.dye("snow").get(), 4,
             Items.WHITE_DYE, Items.WHITE_DYE, Items.LIGHT_BLUE_DYE, Items.LIGHT_BLUE_DYE);
         shapeless(consumer, "lavender_dye_recipe", RecipeCategory.MISC, DyeContent.dye("lavender").get(), 1,
             Flowers.item("lavender").get());
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(net.bittercat.plerocottage.content.plants.DragonFruits.CACTUS_ITEM.get()),
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(DragonFruits.CACTUS_ITEM.get()),
                 RecipeCategory.MISC, DyeContent.dye("turquoise").get(), 1.0F, 200)
-            .unlockedBy("has_dragon_fruit_cactus", has(net.bittercat.plerocottage.content.plants.DragonFruits.CACTUS_ITEM.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "turquoise_dye_recipe"));
+            .unlockedBy("has_dragon_fruit_cactus", has(DragonFruits.CACTUS_ITEM.get()))
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "turquoise_dye_recipe"));
 
         for (String color : List.of("snow", "lavender", "turquoise")) {
             Item dye = DyeContent.dye(color).get();
@@ -228,7 +203,7 @@ public final class RecipeGenerator extends RecipeProvider {
             SimpleCookingRecipeBuilder.smelting(Ingredient.of(terracotta), RecipeCategory.BUILDING_BLOCKS,
                     glazed, 0.1F, 200)
                 .unlockedBy("has_" + color + "_terracotta", has(terracotta))
-                .save(consumer, new ResourceLocation(PleroCottage.MODID, color + "_glazed_terracotta_recipe"));
+                .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, color + "_glazed_terracotta_recipe"));
             shapeless(consumer, color + "_concrete_powder_recipe", RecipeCategory.BUILDING_BLOCKS, powder, 8,
                 dye, Items.SAND, Items.SAND, Items.SAND, Items.SAND,
                 Items.GRAVEL, Items.GRAVEL, Items.GRAVEL, Items.GRAVEL);
@@ -253,7 +228,7 @@ public final class RecipeGenerator extends RecipeProvider {
         }
     }
 
-    private void wallpaperRecipes(Consumer<FinishedRecipe> consumer) {
+    private void wallpaperRecipes(RecipeOutput consumer) {
         shaped(consumer, "wallpaper_block_recipe", item("wallpaper_block"), 1,
             new String[] {"a a", "aba", "a a"}, 'a', Items.PAPER, 'b', Items.BRICKS);
         shaped(consumer, "panelled_wallpaper_block_recipe", item("panelled_wallpaper_block"), 1,
@@ -294,57 +269,57 @@ public final class RecipeGenerator extends RecipeProvider {
     }
 
     private Item item(String id) {
-        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-            new ResourceLocation(PleroCottage.MODID, id));
+        return BuiltInRegistries.ITEM.get(
+            ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id));
     }
 
-    private void shaped(Consumer<FinishedRecipe> consumer, String id, Item result, int count, String[] pattern,
+    private void shaped(RecipeOutput consumer, String id, Item result, int count, String[] pattern,
                         Object... keys) {
         shaped(consumer, id, RecipeCategory.BUILDING_BLOCKS, result, count, pattern, keys);
     }
 
-    private void shaped(Consumer<FinishedRecipe> consumer, String id, RecipeCategory category, Item result,
+    private void shaped(RecipeOutput consumer, String id, RecipeCategory category, Item result,
                         int count, String[] pattern, Object... keys) {
         ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(category, result, count);
         for (String row : pattern) builder.pattern(row);
         for (int i = 0; i < keys.length; i += 2) {
             if (keys[i + 1] instanceof Item item) builder.define((Character) keys[i], item);
-            else builder.define((Character) keys[i], (net.minecraft.tags.TagKey<Item>) keys[i + 1]);
+            else builder.define((Character) keys[i], (TagKey<Item>) keys[i + 1]);
         }
         if (keys[1] instanceof Item item) {
             builder.unlockedBy("has_material", has(item));
         } else {
-            builder.unlockedBy("has_material", has((net.minecraft.tags.TagKey<Item>) keys[1]));
+            builder.unlockedBy("has_material", has((TagKey<Item>) keys[1]));
         }
-        builder.save(consumer, new ResourceLocation(PleroCottage.MODID, id));
+        builder.save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id));
     }
 
-    private void shapeless(Consumer<FinishedRecipe> consumer, String id, RecipeCategory category, Item result,
+    private void shapeless(RecipeOutput consumer, String id, RecipeCategory category, Item result,
                            int count, Object... ingredients) {
         ShapelessRecipeBuilder builder = ShapelessRecipeBuilder.shapeless(category, result, count);
         for (Object ingredient : ingredients) {
             if (ingredient instanceof Item item) builder.requires(item);
-            else builder.requires((net.minecraft.tags.TagKey<Item>) ingredient);
+            else builder.requires((TagKey<Item>) ingredient);
         }
         if (ingredients[0] instanceof Item item) {
             builder.unlockedBy("has_material", has(item));
         } else {
-            builder.unlockedBy("has_material", has((net.minecraft.tags.TagKey<Item>) ingredients[0]));
+            builder.unlockedBy("has_material", has((TagKey<Item>) ingredients[0]));
         }
-        builder.save(consumer, new ResourceLocation(PleroCottage.MODID, id));
+        builder.save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id));
     }
 
-    private void stageFiveRecipes(Consumer<FinishedRecipe> consumer) {
+    private void stageFiveRecipes(RecipeOutput consumer) {
         shaped(consumer, "chef_hat_recipe", EquipmentContent.CHEF_HAT.get(),
             new String[] {"aaa", "b b", "c c"}, 'a', Items.WHITE_WOOL, 'b', Items.WHITE_BANNER, 'c', Items.WHITE_DYE);
         shaped(consumer, "pastry_chef_hat_recipe", EquipmentContent.PASTRY_CHEF_HAT.get(),
-            new String[] {" a ", "bcd", " e "}, 'a', net.bittercat.plerocottage.content.food.FoodContent.item("cherries").get(),
+            new String[] {" a ", "bcd", " e "}, 'a', FoodContent.item("cherries").get(),
             'b', Items.PINK_BANNER, 'c', Items.WHITE_BANNER, 'd',
-            net.bittercat.plerocottage.content.food.FoodContent.item("checkerboard_cookie").get(), 'e',
-            net.bittercat.plerocottage.content.food.FoodContent.item("chocolate").get());
+            FoodContent.item("checkerboard_cookie").get(), 'e',
+            FoodContent.item("chocolate").get());
     }
 
-    private void knifeRecipes(Consumer<FinishedRecipe> consumer) {
+    private void knifeRecipes(RecipeOutput consumer) {
         knifeRecipe(consumer, "wooden_knife", EquipmentContent.WOODEN_KNIFE.get(), Items.OAK_PLANKS, Items.STICK);
         knifeRecipe(consumer, "stone_knife", EquipmentContent.STONE_KNIFE.get(), Items.COBBLESTONE, Items.FLINT);
         knifeRecipe(consumer, "iron_knife", EquipmentContent.IRON_KNIFE.get(), Items.IRON_INGOT, Items.FLINT);
@@ -357,7 +332,7 @@ public final class RecipeGenerator extends RecipeProvider {
                 RecipeCategory.TOOLS,
                 EquipmentContent.NETHERITE_KNIFE.get())
             .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "netherite_knife_smithing"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "netherite_knife_smithing"));
 
         sickleRecipe(consumer, "wooden_sickle", EquipmentContent.WOODEN_SICKLE.get(),
             Items.OAK_PLANKS, Items.STICK);
@@ -376,10 +351,10 @@ public final class RecipeGenerator extends RecipeProvider {
                 RecipeCategory.TOOLS,
                 EquipmentContent.NETHERITE_SICKLE.get())
             .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "netherite_sickle_smithing"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "netherite_sickle_smithing"));
     }
 
-    private void rollingPinRecipes(Consumer<FinishedRecipe> consumer) {
+    private void rollingPinRecipes(RecipeOutput consumer) {
         rollingPinRecipe(consumer, "wooden_rolling_pin", EquipmentContent.WOODEN_ROLLING_PIN.get(),
             Ingredient.of(ItemTags.PLANKS), Items.STICK);
         rollingPinRecipe(consumer, "stone_rolling_pin", EquipmentContent.STONE_ROLLING_PIN.get(),
@@ -397,19 +372,19 @@ public final class RecipeGenerator extends RecipeProvider {
                 RecipeCategory.TOOLS,
                 EquipmentContent.NETHERITE_ROLLING_PIN.get())
             .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "netherite_rolling_pin_smithing"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "netherite_rolling_pin_smithing"));
     }
 
-    private void rollingPinRecipe(Consumer<FinishedRecipe> consumer, String id, Item result,
+    private void rollingPinRecipe(RecipeOutput consumer, String id, Item result,
                                   Ingredient material, Item handle) {
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, result)
             .pattern("aba")
             .define('a', handle).define('b', material)
             .unlockedBy("has_handle", has(handle))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, id + "_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id + "_recipe"));
     }
 
-    private void forkRecipes(Consumer<FinishedRecipe> consumer) {
+    private void forkRecipes(RecipeOutput consumer) {
         forkStonecut(consumer, "wooden_fork", Ingredient.of(ItemTags.PLANKS), has(ItemTags.PLANKS),
             EquipmentContent.WOODEN_FORK.get());
         forkStonecut(consumer, "stone_fork", Items.COBBLESTONE, EquipmentContent.STONE_FORK.get());
@@ -423,21 +398,21 @@ public final class RecipeGenerator extends RecipeProvider {
                 RecipeCategory.TOOLS,
                 EquipmentContent.NETHERITE_FORK.get())
             .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "netherite_fork_smithing"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "netherite_fork_smithing"));
     }
 
-    private void forkStonecut(Consumer<FinishedRecipe> consumer, String id, Item input, Item result) {
+    private void forkStonecut(RecipeOutput consumer, String id, Item input, Item result) {
         forkStonecut(consumer, id, Ingredient.of(input), has(input), result);
     }
 
-    private void forkStonecut(Consumer<FinishedRecipe> consumer, String id, Ingredient input,
-                             CriterionTriggerInstance unlock, Item result) {
+    private void forkStonecut(RecipeOutput consumer, String id, Ingredient input,
+                             Criterion<?> unlock, Item result) {
         SingleItemRecipeBuilder.stonecutting(input, RecipeCategory.TOOLS, result, 1)
             .unlockedBy("has_material", unlock)
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, id + "_stonecutting"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id + "_stonecutting"));
     }
 
-    private void chopsticksRecipes(Consumer<FinishedRecipe> consumer) {
+    private void chopsticksRecipes(RecipeOutput consumer) {
         forkStonecut(consumer, "wooden_chopsticks", Ingredient.of(ItemTags.PLANKS), has(ItemTags.PLANKS),
             EquipmentContent.WOODEN_CHOPSTICKS.get());
         forkStonecut(consumer, "stone_chopsticks", Items.COBBLESTONE, EquipmentContent.STONE_CHOPSTICKS.get());
@@ -452,27 +427,27 @@ public final class RecipeGenerator extends RecipeProvider {
                 RecipeCategory.TOOLS,
                 EquipmentContent.NETHERITE_CHOPSTICKS.get())
             .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "netherite_chopsticks_smithing"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "netherite_chopsticks_smithing"));
     }
 
-    private void knifeRecipe(Consumer<FinishedRecipe> consumer, String id, Item result, Item material, Item handle) {
+    private void knifeRecipe(RecipeOutput consumer, String id, Item result, Item material, Item handle) {
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, result)
             .pattern("  b").pattern(" b ").pattern("a  ")
             .define('a', handle).define('b', material)
             .unlockedBy("has_material", has(material))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, id + "_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id + "_recipe"));
     }
 
-    private void sickleRecipe(Consumer<FinishedRecipe> consumer, String id, Item result,
+    private void sickleRecipe(RecipeOutput consumer, String id, Item result,
                               Item material, Item handle) {
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, result)
             .pattern("bbb").pattern(" ab").pattern(" a ")
             .define('a', handle).define('b', material)
             .unlockedBy("has_material", has(material))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, id + "_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id + "_recipe"));
     }
 
-    private void shaped(Consumer<FinishedRecipe> consumer, String id, Item result, String[] pattern,
+    private void shaped(RecipeOutput consumer, String id, Item result, String[] pattern,
                         Object... keys) {
         ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result);
         for (String row : pattern) builder.pattern(row);
@@ -480,14 +455,14 @@ public final class RecipeGenerator extends RecipeProvider {
             if (keys[i + 1] instanceof Item item) {
                 builder.define((Character) keys[i], item);
             } else {
-                builder.define((Character) keys[i], (net.minecraft.tags.TagKey<Item>) keys[i + 1]);
+                builder.define((Character) keys[i], (TagKey<Item>) keys[i + 1]);
             }
         }
         builder.unlockedBy("has_material", keys[1] instanceof Item item ? has(item) : has(ItemTags.PLANKS))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, id));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, id));
     }
 
-    private void furnitureRecipes(Consumer<FinishedRecipe> consumer) {
+    private void furnitureRecipes(RecipeOutput consumer) {
         for (var furniture : FurnitureContent.all()) {
             Item planks = furnitureIngredient(furniture.name(), false);
             Item trapdoor = furnitureIngredient(furniture.name(), true);
@@ -503,25 +478,25 @@ public final class RecipeGenerator extends RecipeProvider {
         if (List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
                     "mangrove", "cherry", "bamboo", "crimson", "warped").contains(name)) {
             String suffix = trapdoor ? "_trapdoor" : "_planks";
-            return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-                new ResourceLocation("minecraft", name + suffix));
+            return BuiltInRegistries.ITEM.get(
+                ResourceLocation.fromNamespaceAndPath("minecraft", name + suffix));
         }
         WoodSet wood = WoodSetContent.byName(name).orElseThrow(() ->
             new IllegalStateException("家具配方找不到木材套装：" + name));
         return (trapdoor ? wood.trapdoor() : wood.planks()).get().asItem();
     }
 
-    private void shapedFurniture(Consumer<FinishedRecipe> consumer, String recipeName, Item result,
+    private void shapedFurniture(RecipeOutput consumer, String recipeName, Item result,
                                 Item planks, Item trapdoor, String... pattern) {
         var builder = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result)
             .pattern(pattern[0]).pattern(pattern[1]).pattern(pattern[2])
             .define('a', planks)
             .define('b', trapdoor)
             .unlockedBy("has_planks", has(planks));
-        builder.save(consumer, new ResourceLocation(PleroCottage.MODID, recipeName + "_recipe"));
+        builder.save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, recipeName + "_recipe"));
     }
 
-    private void flowerRecipes(Consumer<FinishedRecipe> consumer) {
+    private void flowerRecipes(RecipeOutput consumer) {
         dyeRecipe(consumer, "blue_tulip", Items.BLUE_DYE);
         dyeRecipe(consumer, "hyacinth", Items.PURPLE_DYE);
         dyeRecipe(consumer, "jasmine", Items.WHITE_DYE);
@@ -535,41 +510,41 @@ public final class RecipeGenerator extends RecipeProvider {
             .requires(Flowers.item("coffea_arabica").get())
             .unlockedBy("has_coffea_arabica", has(Flowers.item("coffea_arabica").get()))
             .save(consumer,
-                new ResourceLocation(PleroCottage.MODID, "coffee_berry_from_coffea_arabica_recipe"));
+                ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "coffee_berry_from_coffea_arabica_recipe"));
 
         Item orangeLeaves = Trees.ORANGE_TREE.leavesItem().get();
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Flowers.item("orange_blossom").get(), 2)
             .requires(orangeLeaves)
             .requires(Items.BONE_MEAL)
             .unlockedBy("has_orange_leaves", has(orangeLeaves))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "orange_blossom_from_orange_leaves"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "orange_blossom_from_orange_leaves"));
     }
 
-    private void dyeRecipe(Consumer<FinishedRecipe> consumer, String name, Item dye) {
+    private void dyeRecipe(RecipeOutput consumer, String name, Item dye) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, dye, 1)
             .requires(Flowers.item(name).get())
             .unlockedBy("has_" + name, has(Flowers.item(name).get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, name + "_dye_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, name + "_dye_recipe"));
     }
 
-    private void wildRiceRecipes(Consumer<FinishedRecipe> consumer) {
+    private void wildRiceRecipes(RecipeOutput consumer) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, DoubleCrops.RICE_PANICLE.get())
             .requires(WildRice.ITEM.get())
             .unlockedBy("has_wild_rice", has(WildRice.ITEM.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "rice_panicle_from_wild_rice"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "rice_panicle_from_wild_rice"));
     }
 
-    private void blackDirtRecipe(Consumer<FinishedRecipe> consumer) {
+    private void blackDirtRecipe(RecipeOutput consumer) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, BlackDirts.BLACK_DIRT.get(), 2)
             .requires(Items.DIRT)
             .requires(FoodContent.item("suspicious_mold").get())
             .requires(CoreContent.CINDER.get())
             .requires(Items.DIRT)
             .unlockedBy("has_cinder", has(CoreContent.CINDER.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "black_dirt_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "black_dirt_recipe"));
     }
 
-    private void vineRecipes(Consumer<FinishedRecipe> consumer) {
+    private void vineRecipes(RecipeOutput consumer) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Vines.VINE_STAKE_ITEM.get(), 6)
             .pattern("aba")
             .pattern("aba")
@@ -577,7 +552,7 @@ public final class RecipeGenerator extends RecipeProvider {
             .define('a', Items.STICK)
             .define('b', ItemTagProvider.STRIPPED_WOOD)
             .unlockedBy("has_stripped_wood", has(ItemTagProvider.STRIPPED_WOOD))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "vine_stake_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "vine_stake_recipe"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Vines.VINE_ARBOR_ITEM.get(), 8)
             .pattern("aba")
@@ -586,80 +561,80 @@ public final class RecipeGenerator extends RecipeProvider {
             .define('a', Items.STICK)
             .define('b', ItemTagProvider.STRIPPED_WOOD)
             .unlockedBy("has_stripped_wood", has(ItemTagProvider.STRIPPED_WOOD))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "vine_arbor_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "vine_arbor_recipe"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Vines.GRAPE_SEED.get(), 4)
             .requires(Ingredient.of(Vines.GRAPE.get(), Vines.MUSCAT_GRAPE.get()))
             .unlockedBy("has_grape", has(Vines.GRAPE.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "grape_seed_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "grape_seed_recipe"));
     }
 
-    private void peanutRecipes(Consumer<FinishedRecipe> consumer) {
+    private void peanutRecipes(RecipeOutput consumer) {
         cookingRecipes(consumer, Crops.PEANUT.get(), Crops.COOKED_PEANUT.get(), "cooked_peanuts");
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Crops.PEANUT.get(), 3)
             .requires(Crops.WILD_PEANUT_ITEM.get())
             .unlockedBy("has_wild_peanut", has(Crops.WILD_PEANUT_ITEM.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "peanut_from_wild_peanut"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "peanut_from_wild_peanut"));
     }
 
-    private void mintRecipes(Consumer<FinishedRecipe> consumer) {
+    private void mintRecipes(RecipeOutput consumer) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Crops.MINT.get(), 2)
             .requires(Crops.WILD_MINT_ITEM.get())
             .unlockedBy("has_wild_mint", has(Crops.WILD_MINT_ITEM.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "mint_from_wild_mint"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "mint_from_wild_mint"));
     }
 
-    private void purpleSugarCaneRecipes(Consumer<FinishedRecipe> consumer) {
+    private void purpleSugarCaneRecipes(RecipeOutput consumer) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, OrdinaryItemContent.BROWN_SUGAR.get())
             .requires(PurpleSugarCanes.ITEM.get())
             .unlockedBy("has_purple_sugar_cane", has(PurpleSugarCanes.ITEM.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "brown_sugar_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "brown_sugar_recipe"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.PAPER, 4)
             .pattern("aaa")
             .define('a', PurpleSugarCanes.ITEM.get())
             .unlockedBy("has_purple_sugar_cane", has(PurpleSugarCanes.ITEM.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "paper_from_purple_sugar_cane_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "paper_from_purple_sugar_cane_recipe"));
     }
 
-    private void strawberrySeedRecipes(Consumer<FinishedRecipe> consumer) {
+    private void strawberrySeedRecipes(RecipeOutput consumer) {
         Item seed = Bushes.STRAWBERRY_BUSH.plantingItem().get();
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, seed, 1)
             .requires(Ingredient.of(Bushes.RASPBERRY_BUSH.fruitItem(), Bushes.BLACKBERRY.get()))
             .unlockedBy("has_berry", has(Bushes.BLACKBERRY.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "strawberry_seed_from_berry"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "strawberry_seed_from_berry"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, seed, 2)
             .requires(Ingredient.of(Bushes.STRAWBERRY.get(), Bushes.PINEBERRY.get()))
             .unlockedBy("has_strawberry", has(Bushes.STRAWBERRY.get()))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "strawberry_seed_from_strawberry"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "strawberry_seed_from_strawberry"));
     }
 
-    private void tomatoSeedRecipes(Consumer<FinishedRecipe> consumer) {
+    private void tomatoSeedRecipes(RecipeOutput consumer) {
         Item cherryTomatoes = Bushes.CHERRY_TOMATOES_BUSH.fruitItem();
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, DoubleCrops.TOMATO_SEED.get(), 1)
             .requires(cherryTomatoes)
             .unlockedBy("has_cherry_tomatoes", has(cherryTomatoes))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, "tomato_seed_recipe"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "tomato_seed_recipe"));
     }
 
-    private void cookingRecipes(Consumer<FinishedRecipe> consumer, Item raw, Item cooked, String name) {
+    private void cookingRecipes(RecipeOutput consumer, Item raw, Item cooked, String name) {
         cookingRecipes(consumer, raw, cooked, name, 0.35F, "has_nut");
     }
 
-    private void cookingRecipes(Consumer<FinishedRecipe> consumer, Item raw, Item cooked, String name,
+    private void cookingRecipes(RecipeOutput consumer, Item raw, Item cooked, String name,
                                 float experience, String unlockName) {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(raw), RecipeCategory.FOOD, cooked, experience, 200)
             .unlockedBy(unlockName, has(raw))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, name));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, name));
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(raw), RecipeCategory.FOOD, cooked, experience, 100)
             .unlockedBy(unlockName, has(raw))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, name + "_from_smoking"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, name + "_from_smoking"));
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(raw), RecipeCategory.FOOD, cooked, experience, 600)
             .unlockedBy(unlockName, has(raw))
-            .save(consumer, new ResourceLocation(PleroCottage.MODID, name + "_from_campfire_cooking"));
+            .save(consumer, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, name + "_from_campfire_cooking"));
     }
 
-    private void woodRecipes(Consumer<FinishedRecipe> consumer, WoodSet wood) {
+    private void woodRecipes(RecipeOutput consumer, WoodSet wood) {
         String group = wood.name();
         Item log = wood.log().get().asItem();
         Item planks = wood.planks().get().asItem();
@@ -678,7 +653,7 @@ public final class RecipeGenerator extends RecipeProvider {
         Item strippedLog = wood.strippedLog().get().asItem();
 
         Ingredient pillar = Ingredient.of(
-            ItemTags.create(new ResourceLocation(PleroCottage.MODID, group + "_logs")));
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, group + "_logs")));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, planks, 4)
             .requires(pillar)
             .group(group)

@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -18,36 +19,37 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 
-public abstract class DisplayContainerBlockEntity extends RandomizableContainerBlockEntity implements WorldlyContainer {
+public abstract class DisplayContainerBlockEntity extends RandomizableContainerBlockEntity
+        implements WorldlyContainer, ICapabilityProvider<DisplayContainerBlockEntity, Direction, IItemHandler> {
     private NonNullList<ItemStack> items;
-    private final LazyOptional<? extends IItemHandler>[] handlers =
-        SidedInvWrapper.create(this, Direction.values());
+    private final IItemHandler[] handlers = new IItemHandler[Direction.values().length];
 
     protected DisplayContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int size) {
         super(type, pos, state);
         items = NonNullList.withSize(size, ItemStack.EMPTY);
-    }
-
-    @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-        items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-        if (!tryLoadLootTable(tag)) {
-            ContainerHelper.loadAllItems(tag, items);
+        for (Direction side : Direction.values()) {
+            handlers[side.ordinal()] = new SidedInvWrapper(this, side);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
+        if (!tryLoadLootTable(tag)) {
+            ContainerHelper.loadAllItems(tag, items, registries);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (!trySaveLootTable(tag)) {
-            ContainerHelper.saveAllItems(tag, items);
+            ContainerHelper.saveAllItems(tag, items, registries);
         }
     }
 
@@ -57,8 +59,8 @@ public abstract class DisplayContainerBlockEntity extends RandomizableContainerB
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return saveWithFullMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithFullMetadata(registries);
     }
 
     @Override
@@ -109,11 +111,11 @@ public abstract class DisplayContainerBlockEntity extends RandomizableContainerB
     }
 
     @Override
-    public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
-        if (!isRemoved() && capability == ForgeCapabilities.ITEM_HANDLER) {
-            return handlers[(side == null ? Direction.UP : side).ordinal()].cast();
+    public IItemHandler getCapability(DisplayContainerBlockEntity object, Direction side) {
+        if (isRemoved()) {
+            return null;
         }
-        return super.getCapability(capability, side);
+        return handlers[(side == null ? Direction.UP : side).ordinal()];
     }
 
     @Override
@@ -123,11 +125,5 @@ public abstract class DisplayContainerBlockEntity extends RandomizableContainerB
         if (level != null) {
             level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
         }
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        for (LazyOptional<? extends IItemHandler> handler : handlers) handler.invalidate();
     }
 }

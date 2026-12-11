@@ -1,0 +1,22 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "tag": "c:fruits/orange"
+  },
+  "output": {
+    "count": 3,
+    "id": "plerocottage:orange_segment"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:orange_seeds",
+        "count": 1
+      },
+      "chance": 1.0
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}

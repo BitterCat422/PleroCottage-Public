@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "end": "plerocottage:block/cherries_tree_log_top",
-    "side": "plerocottage:block/cherries_tree_log"
-  }
-}

@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 
 import net.bittercat.plerocottage.blockentities.EggIncubatorBlockEntity;
@@ -11,8 +12,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
@@ -37,9 +40,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.server.level.ServerLevel;
 
 public final class EggIncubatorBlock extends BaseEntityBlock {
+
+    public static final MapCodec<EggIncubatorBlock> CODEC = simpleCodec(EggIncubatorBlock::new);
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
     public static final IntegerProperty HATCH = BlockStateProperties.HATCH;
     private static final VoxelShape SHAPE = Shapes.join(box(0, 0, 0, 16, 16, 16),
         box(4, 14, 4, 12, 16, 12), BooleanOp.ONLY_FIRST);
+
+    public EggIncubatorBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
 
     public EggIncubatorBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD)
@@ -76,7 +90,7 @@ public final class EggIncubatorBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, BlockGetter level, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext level, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, level, lines, flag);
         lines.add(Component.translatable("tips.plerocottage.can_put_in_items"));
         lines.add(Component.literal(" §9incubator.hatching_mappings*3"));
@@ -100,13 +114,12 @@ public final class EggIncubatorBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof EggIncubatorBlockEntity incubator)) return InteractionResult.PASS;
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof EggIncubatorBlockEntity incubator)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         ItemStack held = player.getItemInHand(hand);
         if (!held.isEmpty()) {
             if (!EggIncubatorHatching.hasHatchingMapping(held.getItem())) {
-                return InteractionResult.PASS;
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             for (int slot = 0; slot < incubator.getContainerSize(); slot++) {
                 if (incubator.getItem(slot).isEmpty()) {
@@ -118,10 +131,10 @@ public final class EggIncubatorBlock extends BaseEntityBlock {
                         if (!player.getAbilities().instabuild) held.shrink(1);
                         level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 1);
                     }
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
                 }
             }
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         for (int slot = incubator.getContainerSize() - 1; slot >= 0; slot--) {
             if (!incubator.getItem(slot).isEmpty()) {
@@ -130,10 +143,10 @@ public final class EggIncubatorBlock extends BaseEntityBlock {
                     if (incubator.isEmpty()) level.setBlock(pos, state.setValue(HATCH, 0), 3);
                     level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1, 1);
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override

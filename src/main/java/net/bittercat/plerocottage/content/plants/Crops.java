@@ -39,29 +39,29 @@ import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class Crops {
 
     private static final int STAGES = CropBlock.MAX_AGE + 1;
 
-    private static final TagKey<Item> FORGE_SEEDS = ItemTags.create(new ResourceLocation("forge", "seeds"));
+    private static final TagKey<Item> FORGE_SEEDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"));
     private static final TagKey<Item> FORGE_CROPS_ALFALFA =
-        ItemTags.create(new ResourceLocation("forge", "crops/alfalfa"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/alfalfa"));
     private static final TagKey<Item> FORGE_CROPS_PEANUT =
-        ItemTags.create(new ResourceLocation("forge", "crops/peanuts"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/peanuts"));
     private static final TagKey<Item> FORGE_CROPS_MINT =
-        ItemTags.create(new ResourceLocation("forge", "crops/mint"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/mint"));
 
     private static final List<Crop> ENTRIES = new ArrayList<>();
 
     private static final BlockRef ALFALFA_BLOCK = new BlockRef();
 
-    public static final RegistryObject<Item> ALFALFA_SEED = plantingItem("alfalfa_seeds", ALFALFA_BLOCK);
+    public static final DeferredHolder<Item, Item> ALFALFA_SEED = plantingItem("alfalfa_seeds", ALFALFA_BLOCK);
 
-    public static final RegistryObject<Item> ALFALFA = ItemRegistry.register("alfalfa", AlfalfaItem::new);
+    public static final DeferredHolder<Item, Item> ALFALFA = ItemRegistry.register("alfalfa", AlfalfaItem::new);
 
-    public static final RegistryObject<CropBlock> ALFALFA_CROP_BLOCK = BlockRegistry.register("alfalfa_crop",
+    public static final DeferredHolder<Block, CropBlock> ALFALFA_CROP_BLOCK = BlockRegistry.register("alfalfa_crop",
         () -> new AlfalfaCropBlock(BlockTagProvider.BLACK_FARMLAND, ALFALFA_SEED));
 
     public static final Crop ALFALFA_CROP = finish(new Crop("alfalfa_crop", Shape.CROP, ALFALFA_CROP_BLOCK,
@@ -71,15 +71,15 @@ public final class Crops {
 
     private static final BlockRef PEANUT_BLOCK = new BlockRef();
 
-    public static final RegistryObject<Item> PEANUT = plantingItem("peanuts", PEANUT_BLOCK);
+    public static final DeferredHolder<Item, Item> PEANUT = plantingItem("peanuts", PEANUT_BLOCK);
 
-    public static final RegistryObject<Item> COOKED_PEANUT = ItemRegistry.register("cooked_peanuts",
+    public static final DeferredHolder<Item, Item> COOKED_PEANUT = ItemRegistry.register("cooked_peanuts",
         () -> FoodDefinition.get("cooked_peanuts").consumable());
 
-    public static final RegistryObject<CropBlock> PEANUT_CROP_BLOCK = BlockRegistry.register("peanut_crop",
+    public static final DeferredHolder<Block, CropBlock> PEANUT_CROP_BLOCK = BlockRegistry.register("peanut_crop",
         () -> new PeanutCropBlock(PEANUT));
 
-    public static final RegistryObject<Item> PEANUT_CROP_ITEM = ItemRegistry.register("peanut_crop",
+    public static final DeferredHolder<Item, Item> PEANUT_CROP_ITEM = ItemRegistry.register("peanut_crop",
         () -> new BlockItem(PEANUT_CROP_BLOCK.get(), new Item.Properties()));
 
     public static final Crop PEANUT_CROP = finish(new Crop("peanut_crop", Shape.CROSS, PEANUT_CROP_BLOCK,
@@ -89,9 +89,9 @@ public final class Crops {
 
     private static final BlockRef MINT_BLOCK = new BlockRef();
 
-    public static final RegistryObject<Item> MINT = plantingItem("mint", MINT_BLOCK);
+    public static final DeferredHolder<Item, Item> MINT = plantingItem("mint", MINT_BLOCK);
 
-    public static final RegistryObject<CropBlock> MINT_CROP_BLOCK = BlockRegistry.register("mint_crop",
+    public static final DeferredHolder<Block, CropBlock> MINT_CROP_BLOCK = BlockRegistry.register("mint_crop",
         () -> new MintCropBlock(MINT));
 
     public static final Crop MINT_CROP = finish(new Crop("mint_crop", Shape.CROSS, MINT_CROP_BLOCK,
@@ -99,34 +99,34 @@ public final class Crops {
         List.of(FORGE_CROPS_MINT), List.of(FORGE_SEEDS, ItemTagProvider.NORMAL_FARMLAND_SEEDS),
         new Drops(false, 0, 0, 3, 5), compost(MINT, 0.65F), null));
 
-    public static final RegistryObject<WildMintBlock> WILD_MINT =
+    public static final DeferredHolder<Block, WildMintBlock> WILD_MINT =
         BlockRegistry.register("wild_mint", WildMintBlock::new);
 
-    public static final RegistryObject<Item> WILD_MINT_ITEM = ItemRegistry.register("wild_mint",
+    public static final DeferredHolder<Item, Item> WILD_MINT_ITEM = ItemRegistry.register("wild_mint",
         () -> new DoubleHighBlockItem(WILD_MINT.get(), new Item.Properties()));
 
     private static final WildCrop WILD_MINT_PATCH = WildCrop.plant("wild_mint", WILD_MINT, 12, 7, 3, 8, 32,
         Heightmap.Types.WORLD_SURFACE_WG);
 
-    public static final RegistryObject<Block> WILD_PEANUT = BlockRegistry.register("wild_peanut",
+    public static final DeferredHolder<Block, Block> WILD_PEANUT = BlockRegistry.register("wild_peanut",
         WildPeanutBlock::new);
 
-    public static final RegistryObject<Item> WILD_PEANUT_ITEM = ItemRegistry.register("wild_peanut",
+    public static final DeferredHolder<Item, Item> WILD_PEANUT_ITEM = ItemRegistry.register("wild_peanut",
         () -> new BlockItem(WILD_PEANUT.get(), new Item.Properties()));
 
     private static final WildCrop WILD_PEANUT_PATCH = WildCrop.plant("wild_peanut", WILD_PEANUT, 12, 8, 32,
         Heightmap.Types.WORLD_SURFACE_WG);
 
-    public static final RegistryObject<Block> PINEAPPLE_FRUIT = BlockRegistry.register("pineapple",
+    public static final DeferredHolder<Block, Block> PINEAPPLE_FRUIT = BlockRegistry.register("pineapple",
         PineappleBlock::new);
 
-    public static final RegistryObject<Item> PINEAPPLE = ItemRegistry.register("pineapple",
+    public static final DeferredHolder<Item, Item> PINEAPPLE = ItemRegistry.register("pineapple",
         () -> new BlockItem(PINEAPPLE_FRUIT.get(), new Item.Properties()));
 
-    public static final RegistryObject<CropBlock> PINEAPPLE_CROP_BLOCK = BlockRegistry.register("pineapple_crop",
+    public static final DeferredHolder<Block, CropBlock> PINEAPPLE_CROP_BLOCK = BlockRegistry.register("pineapple_crop",
         PineappleCropBlock::new);
 
-    public static final RegistryObject<Item> PINEAPPLE_CROP_ITEM = ItemRegistry.register("pineapple_crop",
+    public static final DeferredHolder<Item, Item> PINEAPPLE_CROP_ITEM = ItemRegistry.register("pineapple_crop",
         () -> new BlockItem(PINEAPPLE_CROP_BLOCK.get(), new Item.Properties()));
 
     public static final Crop PINEAPPLE_CROP = finish(new Crop("pineapple_crop", Shape.GEOMETRY,
@@ -171,8 +171,8 @@ public final class Crops {
         return List.copyOf(features);
     }
 
-    private static RegistryObject<Item> plantingItem(String name, Supplier<Block> block) {
-        RegistryObject<Item> item = ItemRegistry.register(name,
+    private static DeferredHolder<Item, Item> plantingItem(String name, Supplier<Block> block) {
+        DeferredHolder<Item, Item> item = ItemRegistry.register(name,
             () -> new ItemNameBlockItem(block.get(), new Item.Properties()));
         PlantCatalog.markFlatIcon(item);
         return item;
@@ -203,7 +203,7 @@ public final class Crops {
     }
 
     private static ResourceLocation blockTexture(String name) {
-        return new ResourceLocation("plerocottage", "block/" + name);
+        return ResourceLocation.fromNamespaceAndPath("plerocottage", "block/" + name);
     }
 
     private static Map<Supplier<? extends Item>, Float> compost(Supplier<? extends Item> item, float chance) {
@@ -234,8 +234,8 @@ public final class Crops {
                         int harvestMax) {
     }
 
-    public record Crop(String name, Shape shape, RegistryObject<? extends CropBlock> block,
-                       @Nullable String blockItemIcon, RegistryObject<Item> seed, RegistryObject<Item> harvest,
+    public record Crop(String name, Shape shape, DeferredHolder<Block, ? extends CropBlock> block,
+                       @Nullable String blockItemIcon, DeferredHolder<Item, Item> seed, DeferredHolder<Item, Item> harvest,
                        @Nullable String fruitTag, List<Stage> stages, String particleTexture,
                        List<TagKey<Item>> harvestTags, List<TagKey<Item>> seedTags, Drops drops,
                        Map<Supplier<? extends Item>, Float> compost, @Nullable WildCrop wild)

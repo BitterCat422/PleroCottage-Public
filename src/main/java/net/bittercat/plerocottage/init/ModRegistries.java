@@ -1,7 +1,9 @@
 package net.bittercat.plerocottage.init;
 
+import net.bittercat.plerocottage.capability.TomatoKnowledgeProvider;
 import net.bittercat.plerocottage.content.building.ColoredDecorationContent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.bittercat.plerocottage.items.WearableHatItem;
+import net.neoforged.bus.api.IEventBus;
 
 public final class ModRegistries {
     private ModRegistries() {
@@ -23,6 +25,8 @@ public final class ModRegistries {
         FluidRegistry.FLUID_TYPES.register(modEventBus);
         RecipeRegistry.RECIPE_TYPES.register(modEventBus);
         RecipeRegistry.RECIPE_SERIALIZERS.register(modEventBus);
+        TomatoKnowledgeProvider.ATTACHMENT_TYPES.register(modEventBus);
+        WearableHatItem.ARMOR_MATERIALS.register(modEventBus);
         modEventBus.addListener(ColoredDecorationContent::registerCauldronInteractions);
     }
 }

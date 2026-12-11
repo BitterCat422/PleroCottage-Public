@@ -2,17 +2,20 @@ package net.bittercat.plerocottage.machine.blockentities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.bittercat.plerocottage.machine.compat.farmersdelight.CuttingBoardRecipeCompat;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.recipes.CuttingBoardMultipleRecipe;
@@ -119,9 +122,7 @@ public class CuttingBoardBlockEntity extends BaseHasItemBlockEntity {
 
     public void toolHurt(Player player, ItemStack tool) {
         if (!tool.isEmpty()) {
-            tool.hurtAndBreak(1, player, onBreak -> {
-                onBreak.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-            });
+            tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
     }
 
@@ -136,7 +137,7 @@ public class CuttingBoardBlockEntity extends BaseHasItemBlockEntity {
     }
 
     public Optional<CuttingBoardSingleRecipe> getSingleRecipe(CuttingBoardCraftContainer container) {
-        Optional<CuttingBoardSingleRecipe> recipe = this.singleRecipeCheck.getRecipeFor(container, this.level);
+        Optional<CuttingBoardSingleRecipe> recipe = this.singleRecipeCheck.getRecipeFor(container, this.level).map(RecipeHolder::value);
         if (recipe.isEmpty()) {
             for (CuttingBoardSingleRecipe singleRecipe : CuttingBoardRecipeCompat.recipes()) {
                 if (singleRecipe.matches(container, this.level)) {
@@ -148,7 +149,7 @@ public class CuttingBoardBlockEntity extends BaseHasItemBlockEntity {
     }
 
     public Optional<CuttingBoardMultipleRecipe> getMultipleRecipe(CuttingBoardCraftContainer container) {
-        return this.multipleRecipeCheck.getRecipeFor(container, this.level);
+        return this.multipleRecipeCheck.getRecipeFor(container, this.level).map(RecipeHolder::value);
     }
 
     @Override
@@ -167,24 +168,29 @@ public class CuttingBoardBlockEntity extends BaseHasItemBlockEntity {
     }
 
     @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
+    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.loadAdditional(pTag, registries);
         this.craftIndex = pTag.getInt("craftIndex");
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag) {
-        super.saveAdditional(pTag);
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.saveAdditional(pTag, registries);
         pTag.putInt("craftIndex", this.craftIndex);
     }
 
-    public static class CuttingBoardCraftContainer implements Container {
+    public static class CuttingBoardCraftContainer implements Container, RecipeInput {
         public CuttingBoardBlockEntity blockEntity;
         public ItemStack tool;
 
         public CuttingBoardCraftContainer(CuttingBoardBlockEntity blockEntity, ItemStack tool) {
             this.blockEntity = blockEntity;
             this.tool = tool;
+        }
+
+        @Override
+        public int size() {
+            return this.getContainerSize();
         }
 
         public ItemStack getMaterial() {

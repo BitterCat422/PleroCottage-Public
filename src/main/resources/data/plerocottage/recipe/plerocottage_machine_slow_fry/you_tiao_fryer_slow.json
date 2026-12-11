@@ -1,0 +1,9 @@
+{
+  "type": "plerocottage:slow_fry",
+  "input": {
+    "tag": "c:dough/wheat"
+  },
+  "output": {
+    "id": "plerocottage:you_tiao"
+  }
+}

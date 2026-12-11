@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
@@ -24,6 +25,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HangingFruitBlock extends FallingBlock implements BonemealableBlock {
+
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     public static final EnumProperty<Stage> STAGE = EnumProperty.create("stage", Stage.class);
 
@@ -111,16 +117,16 @@ public class HangingFruitBlock extends FallingBlock implements BonemealableBlock
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         BlockPos above = pos.above();
         BlockState aboveState = level.getBlockState(above);
         return aboveState.getBlock() instanceof HangingFruitLeavesBlock leaves
-            && leaves.isValidBonemealTarget(level, above, aboveState, isClient);
+            && leaves.isValidBonemealTarget(level, above, aboveState);
     }
 
     @Override

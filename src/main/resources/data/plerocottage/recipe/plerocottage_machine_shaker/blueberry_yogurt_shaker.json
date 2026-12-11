@@ -1,0 +1,23 @@
+{
+  "type": "plerocottage:shaker",
+  "container": {
+    "item": "minecraft:glass_bottle"
+  },
+  "input": [
+    {
+      "item": "plerocottage:yogurt"
+    },
+    {
+      "tag": "c:fruits/blueberries"
+    },
+    {
+      "tag": "c:fruits/blueberries"
+    },
+    {
+      "item": "minecraft:honey_bottle"
+    }
+  ],
+  "output": {
+    "id": "plerocottage:blueberry_yogurt"
+  }
+}

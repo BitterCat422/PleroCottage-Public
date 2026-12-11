@@ -1,16 +1,18 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.bittercat.plerocottage.init.RecipeRegistry;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
@@ -23,11 +25,11 @@ public class CuttingBoardMultipleRecipe extends BaseRecipe<CuttingBoardCraftCont
     public final NonNullList<Ingredient> input;
     public final Map<ItemStack, Float> outgrowths;
 
-    public CuttingBoardMultipleRecipe(ResourceLocation id, boolean isShaped, Ingredient tool, NonNullList<Ingredient> input, ItemStack output, Map<ItemStack, Float> outgrowths) {
-        super(id, output);
+    public CuttingBoardMultipleRecipe(boolean isShaped, Ingredient tool, NonNullList<Ingredient> input, ItemStack output, Map<ItemStack, Float> outgrowths) {
+        super(output);
         this.tool = tool;
         this.isShaped = isShaped;
-        this.input = input;
+        this.input = padIngredients(input, ITEMS_SIZE);
         this.outgrowths = outgrowths;
     }
 
@@ -74,37 +76,31 @@ public class CuttingBoardMultipleRecipe extends BaseRecipe<CuttingBoardCraftCont
     }
 
     public static class Serializer extends BaseRecipeSerializer<CuttingBoardMultipleRecipe> {
+        private static final MapCodec<CuttingBoardMultipleRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Codec.BOOL.fieldOf("isShaped").forGetter(recipe -> recipe.isShaped),
+            OPTIONAL_INGREDIENT_CODEC.optionalFieldOf("tool", Ingredient.EMPTY).forGetter(recipe -> recipe.tool),
+            INGREDIENT_LIST_CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
+            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
+            HasListOutgrowthRecipe.OUTGROWTHS_CODEC.optionalFieldOf("outgrowths", Map.of()).forGetter(recipe -> recipe.outgrowths)
+        ).apply(instance, CuttingBoardMultipleRecipe::new));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, CuttingBoardMultipleRecipe> STREAM_CODEC =
+            StreamCodec.composite(
+                ByteBufCodecs.BOOL, recipe -> recipe.isShaped,
+                Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.tool,
+                INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.input,
+                ItemStack.STREAM_CODEC, recipe -> recipe.output,
+                HasListOutgrowthRecipe.OUTGROWTHS_STREAM_CODEC, recipe -> recipe.outgrowths,
+                CuttingBoardMultipleRecipe::new);
+
         @Override
-        public CuttingBoardMultipleRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
-            return new CuttingBoardMultipleRecipe(
-                    pRecipeId,
-                    this.getBoolean(pSerializedRecipe, "isShaped"),
-                    this.getNullableIngredient(pSerializedRecipe, "tool"),
-                    this.getInput(pSerializedRecipe, ITEMS_SIZE),
-                    this.getOutput(pSerializedRecipe),
-                    this.getOutgrowths(pSerializedRecipe)
-            );
+        public MapCodec<CuttingBoardMultipleRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public @Nullable CuttingBoardMultipleRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
-            return new CuttingBoardMultipleRecipe(
-                    pRecipeId,
-                    this.getBoolean(pBuffer),
-                    this.getIngredient(pBuffer),
-                    this.getInput(pBuffer, ITEMS_SIZE),
-                    this.getOutput(pBuffer),
-                    this.getOutgrowths(pBuffer)
-            );
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf pBuffer, CuttingBoardMultipleRecipe pRecipe) {
-            this.toBoolean(pBuffer, pRecipe.isShaped);
-            this.toIngredient(pBuffer, pRecipe.tool);
-            this.toMainInput(pBuffer, pRecipe.input);
-            this.toOutput(pBuffer, pRecipe.output);
-            this.toOutgrowths(pBuffer, pRecipe.outgrowths);
+        public StreamCodec<RegistryFriendlyByteBuf, CuttingBoardMultipleRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/button_inventory",
-  "textures": {
-    "texture": "plerocottage:block/rutaceae_tree_planks"
-  }
-}

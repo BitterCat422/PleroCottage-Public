@@ -2,8 +2,10 @@ package net.bittercat.plerocottage.blocks;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.BlockPos;
@@ -23,18 +25,18 @@ public final class SimpleFlowerBlock extends FlowerBlock {
             .mapColor(MapColor.PLANT)
             .noCollission()
             .instabreak()
-            .sound(net.minecraft.world.level.block.SoundType.GRASS)
+            .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ), Block.box(minX, minY, minZ, maxX, maxY, maxZ));
     }
 
     public SimpleFlowerBlock(int effectDuration, BlockBehaviour.Properties properties, VoxelShape shape) {
-        super(() -> MobEffects.MOVEMENT_SPEED, effectDuration, properties);
+        super(MobEffects.MOVEMENT_SPEED, effectDuration, properties);
         this.shape = shape;
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
-                               net.minecraft.world.phys.shapes.CollisionContext context) {
+                               CollisionContext context) {
         return shape.move(state.getOffset(level, pos).x, state.getOffset(level, pos).y, state.getOffset(level, pos).z);
     }
 }

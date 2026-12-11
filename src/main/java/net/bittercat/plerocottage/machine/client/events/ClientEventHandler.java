@@ -2,21 +2,20 @@ package net.bittercat.plerocottage.machine.client.events;
 
 import net.minecraft.client.RecipeBookCategories;
 import net.bittercat.plerocottage.init.RecipeRegistry;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterRecipeBookCategoriesEvent;
-import net.minecraftforge.client.event.RecipesUpdatedEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.event.AddPackFindersEvent;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent;
+import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.bittercat.plerocottage.machine.client.particle.OilSplashParticle;
 import net.bittercat.plerocottage.machine.client.particle.SteamParticle;
 import net.bittercat.plerocottage.machine.client.renderer.*;
@@ -61,18 +60,19 @@ public class ClientEventHandler {
             recipe -> RecipeBookCategories.UNKNOWN);
     }
 
+    public static void handlerRegisterMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(MenuRegistry.ICE_CREAM_MACHINE.get(), IceCreamMachineScreen::new);
+        event.register(MenuRegistry.FRYER.get(), FryerScreen::new);
+        event.register(MenuRegistry.OVEN.get(), OvenScreen::new);
+        event.register(MenuRegistry.TEAPOT.get(), TeapotScreen::new);
+        event.register(MenuRegistry.FERMENTER.get(), FermenterScreen::new);
+        event.register(MenuRegistry.BLENDER.get(), BlenderScreen::new);
+        event.register(MenuRegistry.STOCK_POT.get(), StockPotScreen::new);
+        event.register(MenuRegistry.SAUCEPAN_AND_WHISK.get(), SaucepanAndWhiskScreen::new);
+    }
+
     public static void handlerFMLClientSetupEvent(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            RecipeBookIconModelProperties.register();
-            MenuScreens.register(MenuRegistry.ICE_CREAM_MACHINE.get(), IceCreamMachineScreen::new);
-            MenuScreens.register(MenuRegistry.FRYER.get(), FryerScreen::new);
-            MenuScreens.register(MenuRegistry.OVEN.get(), OvenScreen::new);
-            MenuScreens.register(MenuRegistry.TEAPOT.get(), TeapotScreen::new);
-            MenuScreens.register(MenuRegistry.FERMENTER.get(), FermenterScreen::new);
-            MenuScreens.register(MenuRegistry.BLENDER.get(), BlenderScreen::new);
-            MenuScreens.register(MenuRegistry.STOCK_POT.get(), StockPotScreen::new);
-            MenuScreens.register(MenuRegistry.SAUCEPAN_AND_WHISK.get(), SaucepanAndWhiskScreen::new);
-        });
+        event.enqueueWork(RecipeBookIconModelProperties::register);
     }
 
     public static void handlerEntityRenderersEvent$RegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -99,8 +99,7 @@ public class ClientEventHandler {
             RecipeOrderManager.INITIALIZE = true;
         }
         if (!RecipeOrderManager.INITIALIZE) {
-            event.getEntries().forEach(entry -> {
-                ItemStack itemStack = entry.getKey();
+            event.getParentEntries().forEach(itemStack -> {
                 if (!RecipeOrderManager.ITEM_ORDER.containsKey(itemStack.getItem())) {
                     RecipeOrderManager.ITEM_ORDER.put(itemStack.getItem(), RecipeOrderManager.INDEX);
                     RecipeOrderManager.INDEX++;

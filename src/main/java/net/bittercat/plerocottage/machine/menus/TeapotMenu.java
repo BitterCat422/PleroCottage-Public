@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.TeapotBlockEntity;
@@ -20,7 +21,7 @@ import net.bittercat.plerocottage.machine.recipes.TeapotRecipe;
 
 import static net.bittercat.plerocottage.machine.blockentities.TeapotBlockEntity.*;
 
-public class TeapotMenu extends RecipeBookMenu<TeapotBlockEntity> {
+public class TeapotMenu extends RecipeBookMenu<TeapotBlockEntity, TeapotRecipe> {
     public final Inventory playerInventory;
     public final TeapotBlockEntity blockEntity;
     public ContainerData data;
@@ -151,8 +152,8 @@ public class TeapotMenu extends RecipeBookMenu<TeapotBlockEntity> {
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super TeapotBlockEntity> recipe) {
-        return recipe instanceof TeapotRecipe teapotRecipe
+    public boolean recipeMatches(RecipeHolder<TeapotRecipe> holder) {
+        return holder.value() instanceof TeapotRecipe teapotRecipe
                 && teapotRecipe.matches(this.blockEntity, this.blockEntity.getLevel());
     }
 
@@ -187,15 +188,15 @@ public class TeapotMenu extends RecipeBookMenu<TeapotBlockEntity> {
     }
 
     @Override
-    public void handlePlacement(boolean useMaxItems, Recipe<?> recipe, ServerPlayer player) {
+    public void handlePlacement(boolean useMaxItems, RecipeHolder<?> recipeHolder, ServerPlayer player) {
         if (this.blockEntity.isRunning || this.getCookingTime() != 0
-                || !(recipe instanceof TeapotRecipe)
-                || !player.getRecipeBook().contains(recipe)
+                || !(recipeHolder.value() instanceof TeapotRecipe)
+                || !player.getRecipeBook().contains(recipeHolder)
                 || !this.blockEntity.getItem(RESULT).isEmpty()) {
             return;
         }
-        TeapotRecipe teapotRecipe = (TeapotRecipe) recipe;
-        BoundedRecipeBookPlacement.place(this, player, recipe, useMaxItems, 0,
+        TeapotRecipe teapotRecipe = (TeapotRecipe) recipeHolder.value();
+        BoundedRecipeBookPlacement.place(this, player, recipeHolder, useMaxItems, 0,
                 teapotRecipe.output.getCount());
         this.broadcastChanges();
     }

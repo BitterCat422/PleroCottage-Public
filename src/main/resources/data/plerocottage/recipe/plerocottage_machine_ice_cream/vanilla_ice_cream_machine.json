@@ -1,0 +1,15 @@
+{
+  "type": "plerocottage:ice_cream",
+  "container": {
+    "item": "plerocottage:ice_cream_cone"
+  },
+  "fluid": {
+    "id": "plerocottage:vanilla_ice_cream_fluid",
+    "amount": 250
+  },
+  "input": [],
+  "output": {
+    "id": "plerocottage:vanilla_ice_cream"
+  },
+  "two_flavor": false
+}

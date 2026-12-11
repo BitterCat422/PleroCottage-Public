@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.init;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.bittercat.plerocottage.wood.WoodSet;
@@ -8,11 +9,11 @@ import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.content.plants.PlantEntry;
 import net.bittercat.plerocottage.content.plants.PlantCatalog;
 import net.minecraft.world.level.block.ComposterBlock;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
-@Mod.EventBusSubscriber(modid = PleroCottage.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = PleroCottage.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class PropertyRegistry {
 
     private PropertyRegistry() {

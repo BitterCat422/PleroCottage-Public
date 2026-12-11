@@ -1,0 +1,29 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "minecraft:salmon"
+  },
+  "output": {
+    "count": 2,
+    "id": "plerocottage:raw_salmon_slice"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "minecraft:bone_meal",
+        "count": 1
+      },
+      "chance": 0.8
+    },
+    {
+      "item": {
+        "id": "plerocottage:ikura",
+        "count": 1
+      },
+      "chance": 0.4
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}

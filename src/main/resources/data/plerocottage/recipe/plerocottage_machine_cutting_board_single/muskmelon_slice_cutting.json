@@ -1,0 +1,13 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "tag": "c:fruits/muskmelon"
+  },
+  "output": {
+    "count": 9,
+    "id": "plerocottage:muskmelon_slice"
+  },
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}

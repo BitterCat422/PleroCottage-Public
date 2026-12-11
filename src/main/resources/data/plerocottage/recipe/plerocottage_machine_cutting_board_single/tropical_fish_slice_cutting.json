@@ -1,0 +1,29 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "item": "minecraft:tropical_fish"
+  },
+  "output": {
+    "count": 2,
+    "id": "plerocottage:tropical_fish_slice"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "minecraft:bone_meal",
+        "count": 1
+      },
+      "chance": 0.8
+    },
+    {
+      "item": {
+        "id": "plerocottage:tropical_fish_roe",
+        "count": 1
+      },
+      "chance": 0.05
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}

@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 
 import net.bittercat.plerocottage.blocks.WildVineBlock;
 import net.bittercat.plerocottage.init.TreeDecoratorRegistry;
@@ -27,8 +28,8 @@ public final class HangingWildVineDecorator extends TreeDecorator {
             : DataResult.error(() -> "树冠垂藤装饰要求 WildVineBlock：" + block),
         wildVine -> wildVine);
 
-    public static final Codec<HangingWildVineDecorator> CODEC =
-        VINE_CODEC.fieldOf("vine").xmap(HangingWildVineDecorator::new, decorator -> decorator.vine).codec();
+    public static final MapCodec<HangingWildVineDecorator> CODEC =
+        VINE_CODEC.fieldOf("vine").xmap(HangingWildVineDecorator::new, decorator -> decorator.vine);
 
     private final WildVineBlock vine;
 

@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/dragon_fruit",
-  "render_type": "minecraft:cutout_mipped",
-  "textures": {
-    "0": "plerocottage:block/dragon_fruit",
-    "particle": "plerocottage:block/dragon_fruit"
-  }
-}

@@ -9,14 +9,14 @@ import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.bittercat.plerocottage.blocks.WildRiceBlock;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class WildRice {
 
-    public static final RegistryObject<WildRiceBlock> BLOCK =
+    public static final DeferredHolder<Block, WildRiceBlock> BLOCK =
         BlockRegistry.register("wild_rice", WildRiceBlock::new);
 
-    public static final RegistryObject<Item> ITEM = ItemRegistry.register("wild_rice",
+    public static final DeferredHolder<Item, Item> ITEM = ItemRegistry.register("wild_rice",
         () -> new DoubleHighBlockItem(BLOCK.get(), new Item.Properties()));
 
     private WildRice() {

@@ -1,129 +1,62 @@
 package net.bittercat.plerocottage.machine.network;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
-import net.bittercat.plerocottage.machine.PleroCottageMachine;
-import net.bittercat.plerocottage.machine.network.server.packet.*;
 import net.bittercat.plerocottage.machine.network.client.packet.ServerConfigSyncPacket;
-
-import java.util.Optional;
+import net.bittercat.plerocottage.machine.network.server.packet.BakeItemCraftPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.BlenderStartPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.BrewingStartPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.FermentationStartPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.FermentationStopPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.FryingStartPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.IceCreamCraftPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.ShakerSelectPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.StockPotStartPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.StockPotStopPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.StopFryingPacket;
+import net.bittercat.plerocottage.machine.network.server.packet.SyncOvenTimeOrTemperaturePacket;
+import net.bittercat.plerocottage.machine.network.server.packet.TrySaucepanAndWhiskCraftPacket;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public class PleroCottageMachinePacket {
     public static final String VERSION = "4";
-    public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(PleroCottageMachine.MOD_ID, "machine"),
-            () -> VERSION,
-            VERSION::equals,
-            VERSION::equals
-    );
-    public static int id = 0;
 
-    public static void register() {
-        registerServerPacket();
-        registerClientPacket();
+    public static void sendToServer(CustomPacketPayload payload) {
+        PacketDistributor.sendToServer(payload);
     }
 
-    public static void registerServerPacket() {
-        INSTANCE.messageBuilder(IceCreamCraftPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(IceCreamCraftPacket::decode)
-                .encoder(IceCreamCraftPacket::encode)
-                .consumerMainThread(IceCreamCraftPacket::handle)
-                .add();
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(VERSION);
 
-        INSTANCE.messageBuilder(StopFryingPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(StopFryingPacket::decode)
-                .encoder(StopFryingPacket::encode)
-                .consumerMainThread(StopFryingPacket::handle)
-                .add();
+        registrar.playToServer(IceCreamCraftPacket.TYPE, IceCreamCraftPacket.STREAM_CODEC,
+            IceCreamCraftPacket::handle);
+        registrar.playToServer(StopFryingPacket.TYPE, StopFryingPacket.STREAM_CODEC,
+            StopFryingPacket::handle);
+        registrar.playToServer(FryingStartPacket.TYPE, FryingStartPacket.STREAM_CODEC,
+            FryingStartPacket::handle);
+        registrar.playToServer(SyncOvenTimeOrTemperaturePacket.TYPE,
+            SyncOvenTimeOrTemperaturePacket.STREAM_CODEC, SyncOvenTimeOrTemperaturePacket::handle);
+        registrar.playToServer(BakeItemCraftPacket.TYPE, BakeItemCraftPacket.STREAM_CODEC,
+            BakeItemCraftPacket::handle);
+        registrar.playToServer(BrewingStartPacket.TYPE, BrewingStartPacket.STREAM_CODEC,
+            BrewingStartPacket::handle);
+        registrar.playToServer(FermentationStartPacket.TYPE, FermentationStartPacket.STREAM_CODEC,
+            FermentationStartPacket::handle);
+        registrar.playToServer(FermentationStopPacket.TYPE, FermentationStopPacket.STREAM_CODEC,
+            FermentationStopPacket::handle);
+        registrar.playToServer(BlenderStartPacket.TYPE, BlenderStartPacket.STREAM_CODEC,
+            BlenderStartPacket::handle);
+        registrar.playToServer(StockPotStartPacket.TYPE, StockPotStartPacket.STREAM_CODEC,
+            StockPotStartPacket::handle);
+        registrar.playToServer(StockPotStopPacket.TYPE, StockPotStopPacket.STREAM_CODEC,
+            StockPotStopPacket::handle);
+        registrar.playToServer(TrySaucepanAndWhiskCraftPacket.TYPE,
+            TrySaucepanAndWhiskCraftPacket.STREAM_CODEC, TrySaucepanAndWhiskCraftPacket::handle);
+        registrar.playToServer(ShakerSelectPacket.TYPE, ShakerSelectPacket.STREAM_CODEC,
+            ShakerSelectPacket::handle);
 
-        INSTANCE.messageBuilder(FryingStartPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(FryingStartPacket::decode)
-                .encoder(FryingStartPacket::encode)
-                .consumerMainThread(FryingStartPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(SyncOvenTimeOrTemperaturePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(SyncOvenTimeOrTemperaturePacket::decode)
-                .encoder(SyncOvenTimeOrTemperaturePacket::encode)
-                .consumerMainThread(SyncOvenTimeOrTemperaturePacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(BakeItemCraftPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(BakeItemCraftPacket::decode)
-                .encoder(BakeItemCraftPacket::encode)
-                .consumerMainThread(BakeItemCraftPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(BrewingStartPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(BrewingStartPacket::decode)
-                .encoder(BrewingStartPacket::encode)
-                .consumerMainThread(BrewingStartPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(FermentationStartPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(FermentationStartPacket::decode)
-                .encoder(FermentationStartPacket::encode)
-                .consumerMainThread(FermentationStartPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(FermentationStopPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(FermentationStopPacket::decode)
-                .encoder(FermentationStopPacket::encode)
-                .consumerMainThread(FermentationStopPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(BlenderStartPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(BlenderStartPacket::decode)
-                .encoder(BlenderStartPacket::encode)
-                .consumerMainThread(BlenderStartPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(StockPotStartPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(StockPotStartPacket::decode)
-                .encoder(StockPotStartPacket::encode)
-                .consumerMainThread(StockPotStartPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(StockPotStopPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(StockPotStopPacket::decode)
-                .encoder(StockPotStopPacket::encode)
-                .consumerMainThread(StockPotStopPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(TrySaucepanAndWhiskCraftPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(TrySaucepanAndWhiskCraftPacket::decode)
-                .encoder(TrySaucepanAndWhiskCraftPacket::encode)
-                .consumerMainThread(TrySaucepanAndWhiskCraftPacket::handle)
-                .add();
-
-        INSTANCE.messageBuilder(ShakerSelectPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(ShakerSelectPacket::decode)
-                .encoder(ShakerSelectPacket::encode)
-                .consumerMainThread(ShakerSelectPacket::handle)
-                .add();
-    }
-
-    public static void registerClientPacket() {
-        INSTANCE.registerMessage(id++,
-                ServerConfigSyncPacket.class,
-                ServerConfigSyncPacket::encode, ServerConfigSyncPacket::decode,
-                ServerConfigSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-    }
-
-    public static <MSG> void sendToServer(MSG message) {
-        INSTANCE.sendToServer(message);
-    }
-
-    public static <MSG> void sendToClient(ServerPlayer serverPlayer, MSG message) {
-        INSTANCE.send(PacketDistributor.PLAYER.with(() -> serverPlayer), message);
-    }
-
-    public static <MSG> void sendToClientWithChunk(LevelChunk levelChunk, MSG message) {
-        INSTANCE.send(PacketDistributor.TRACKING_CHUNK.with(() -> levelChunk), message);
+        registrar.playToClient(ServerConfigSyncPacket.TYPE, ServerConfigSyncPacket.STREAM_CODEC,
+            ServerConfigSyncPacket::handle);
     }
 }

@@ -5,7 +5,7 @@ import com.google.common.collect.ImmutableList;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.client.event.RegisterRecipeBookCategoriesEvent;
+import net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.init.ItemRegistry;
 import net.bittercat.plerocottage.init.RecipeRegistry;
@@ -13,12 +13,8 @@ import net.bittercat.plerocottage.init.RecipeRegistry;
 import java.util.function.Supplier;
 
 public final class TeapotRecipeBookCategories {
-    public static final Supplier<RecipeBookCategories> SEARCH = Suppliers.memoize(
-            () -> RecipeBookCategories.create("TEAPOT_SEARCH", new ItemStack(Items.COMPASS))
-    );
-    public static final Supplier<RecipeBookCategories> RECIPES = Suppliers.memoize(
-            () -> RecipeBookCategories.create("TEAPOT_RECIPES", new ItemStack(ItemRegistry.TEAPOT.get()))
-    );
+    public static final RecipeBookCategories SEARCH = RecipeBookCategories.valueOf("PLEROCOTTAGE_TEAPOT_SEARCH");
+    public static final RecipeBookCategories RECIPES = RecipeBookCategories.valueOf("PLEROCOTTAGE_TEAPOT_RECIPES");
 
     private TeapotRecipeBookCategories() {
     }
@@ -26,12 +22,12 @@ public final class TeapotRecipeBookCategories {
     public static void register(RegisterRecipeBookCategoriesEvent event) {
         event.registerBookCategories(
                 PleroCottageMachine.RECIPE_TYPE_TEAPOT,
-                ImmutableList.of(SEARCH.get(), RECIPES.get())
+                ImmutableList.of(SEARCH, RECIPES)
         );
-        event.registerAggregateCategory(SEARCH.get(), ImmutableList.of(RECIPES.get()));
+        event.registerAggregateCategory(SEARCH, ImmutableList.of(RECIPES));
         event.registerRecipeCategoryFinder(
                 RecipeRegistry.TEAPOT_RECIPE_TYPE.get(),
-                recipe -> RECIPES.get()
+                recipe -> RECIPES
         );
     }
 }

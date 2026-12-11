@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/blueberry_yogurt_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/blueberry_yogurt",
-    "particle": "plerocottage:block/blueberry_yogurt"
-  }
-}

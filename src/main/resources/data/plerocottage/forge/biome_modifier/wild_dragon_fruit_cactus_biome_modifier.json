@@ -1,6 +1,0 @@
-{
-  "type": "forge:add_features",
-  "biomes": "#forge:is_desert",
-  "features": "plerocottage:wild_dragon_fruit_cactus",
-  "step": "vegetal_decoration"
-}

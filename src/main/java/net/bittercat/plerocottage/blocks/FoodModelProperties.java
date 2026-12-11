@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -29,7 +30,7 @@ public record FoodModelProperties(int rotationMode, boolean enablePitch, boolean
             }
             JsonObject root = JsonParser.parseReader(
                 new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (Map.Entry<String, com.google.gson.JsonElement> entry : root.entrySet()) {
+            for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
                 JsonObject value = entry.getValue().getAsJsonObject();
                 result.put(entry.getKey(), new FoodModelProperties(
                     value.get("rotationMode").getAsInt(),

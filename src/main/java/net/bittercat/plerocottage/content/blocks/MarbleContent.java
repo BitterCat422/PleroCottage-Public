@@ -19,34 +19,34 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class MarbleContent {
-    public static final RegistryObject<Block> MARBLE = block("marble", MarbleContent::solid);
-    public static final RegistryObject<Block> MARBLE_SLAB = block("marble_slab", MarbleContent::slab);
-    public static final RegistryObject<Block> MARBLE_STAIRS =
+    public static final DeferredHolder<Block, Block> MARBLE = block("marble", MarbleContent::solid);
+    public static final DeferredHolder<Block, Block> MARBLE_SLAB = block("marble_slab", MarbleContent::slab);
+    public static final DeferredHolder<Block, Block> MARBLE_STAIRS =
         block("marble_stairs", () -> stairs(MARBLE));
-    public static final RegistryObject<Block> MARBLE_WALL = block("marble_wall", MarbleContent::wall);
+    public static final DeferredHolder<Block, Block> MARBLE_WALL = block("marble_wall", MarbleContent::wall);
 
-    public static final RegistryObject<Block> POLISHED_MARBLE =
+    public static final DeferredHolder<Block, Block> POLISHED_MARBLE =
         block("polished_marble", MarbleContent::solid);
-    public static final RegistryObject<Block> POLISHED_MARBLE_SLAB =
+    public static final DeferredHolder<Block, Block> POLISHED_MARBLE_SLAB =
         block("polished_marble_slab", MarbleContent::slab);
-    public static final RegistryObject<Block> POLISHED_MARBLE_STAIRS =
+    public static final DeferredHolder<Block, Block> POLISHED_MARBLE_STAIRS =
         block("polished_marble_stairs", () -> stairs(POLISHED_MARBLE));
-    public static final RegistryObject<Block> POLISHED_MARBLE_WALL =
+    public static final DeferredHolder<Block, Block> POLISHED_MARBLE_WALL =
         block("polished_marble_wall", MarbleContent::wall);
 
-    public static final RegistryObject<Block> POLISHED_MARBLE_BRICK =
+    public static final DeferredHolder<Block, Block> POLISHED_MARBLE_BRICK =
         block("polished_marble_brick", MarbleContent::solid);
-    public static final RegistryObject<Block> POLISHED_MARBLE_BRICK_SLAB =
+    public static final DeferredHolder<Block, Block> POLISHED_MARBLE_BRICK_SLAB =
         block("polished_marble_brick_slab", MarbleContent::slab);
-    public static final RegistryObject<Block> POLISHED_MARBLE_BRICK_STAIRS =
+    public static final DeferredHolder<Block, Block> POLISHED_MARBLE_BRICK_STAIRS =
         block("polished_marble_brick_stairs", () -> stairs(POLISHED_MARBLE_BRICK));
-    public static final RegistryObject<Block> POLISHED_MARBLE_BRICK_WALL =
+    public static final DeferredHolder<Block, Block> POLISHED_MARBLE_BRICK_WALL =
         block("polished_marble_brick_wall", MarbleContent::wall);
 
-    public static final RegistryObject<Block> BOWL =
+    public static final DeferredHolder<Block, Block> BOWL =
         BlockRegistry.register("bowl", BowlBlock::new);
 
     private static boolean bootstrapped;
@@ -59,12 +59,12 @@ public final class MarbleContent {
             return;
         }
         bootstrapped = true;
-        List<RegistryObject<Block>> building = List.of(
+        List<DeferredHolder<Block, Block>> building = List.of(
             MARBLE, POLISHED_MARBLE, POLISHED_MARBLE_BRICK, MARBLE_WALL,
             POLISHED_MARBLE_WALL, POLISHED_MARBLE_BRICK_WALL, MARBLE_SLAB,
             POLISHED_MARBLE_SLAB, POLISHED_MARBLE_BRICK_SLAB, MARBLE_STAIRS,
             POLISHED_MARBLE_STAIRS, POLISHED_MARBLE_BRICK_STAIRS);
-        for (RegistryObject<Block> block : building) {
+        for (DeferredHolder<Block, Block> block : building) {
             registerItem(block);
             
         }
@@ -76,11 +76,11 @@ public final class MarbleContent {
         
     }
 
-    private static RegistryObject<Block> block(String id, Supplier<Block> factory) {
+    private static DeferredHolder<Block, Block> block(String id, Supplier<Block> factory) {
         return BlockRegistry.register(id, factory);
     }
 
-    private static void registerItem(RegistryObject<Block> block) {
+    private static void registerItem(DeferredHolder<Block, Block> block) {
         ItemRegistry.registerBlockItem(block.getId().getPath(), block);
     }
 
@@ -97,8 +97,8 @@ public final class MarbleContent {
         return new SlabBlock(properties());
     }
 
-    private static Block stairs(RegistryObject<Block> base) {
-        return new StairBlock(() -> base.get().defaultBlockState(), properties());
+    private static Block stairs(DeferredHolder<Block, Block> base) {
+        return new StairBlock(base.get().defaultBlockState(), properties());
     }
 
     private static Block wall() {

@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/plum_juice_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/plum_juice",
-    "particle": "plerocottage:block/plum_juice"
-  }
-}

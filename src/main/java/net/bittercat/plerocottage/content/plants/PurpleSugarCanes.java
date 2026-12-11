@@ -8,17 +8,19 @@ import net.bittercat.plerocottage.init.CreativeTabRegistry;
 import net.bittercat.plerocottage.content.food.FoodDefinition;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class PurpleSugarCanes {
     private static final BlockRef CROP_BLOCK = new BlockRef();
 
-    public static final RegistryObject<Item> ITEM = ItemRegistry.register("purple_sugar_canes",
+    public static final DeferredHolder<Item, Item> ITEM = ItemRegistry.register("purple_sugar_canes",
         () -> new PurpleSugarCaneItem(CROP_BLOCK.get()));
 
-    public static final RegistryObject<PurpleSugarCaneCropBlock> CROP =
+    public static final DeferredHolder<Block, PurpleSugarCaneCropBlock> CROP =
         BlockRegistry.register("purple_sugar_canes",
             () -> new PurpleSugarCaneCropBlock(ITEM::get));
 
@@ -38,12 +40,12 @@ public final class PurpleSugarCanes {
         }
 
         @Override
-        public int getUseDuration(ItemStack stack) {
+        public int getUseDuration(ItemStack stack, LivingEntity entity) {
             return FoodDefinition.get("purple_sugar_canes").useDuration();
         }
 
         @Override
-        public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack stack) {
+        public UseAnim getUseAnimation(ItemStack stack) {
             return FoodDefinition.get("purple_sugar_canes").useAnim();
         }
     }

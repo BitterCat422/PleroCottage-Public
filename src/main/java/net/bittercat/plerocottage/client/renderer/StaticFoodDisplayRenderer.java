@@ -1,12 +1,13 @@
 package net.bittercat.plerocottage.client.renderer;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.bittercat.plerocottage.blockentities.StaticFoodDisplayBlockEntity;
 import net.bittercat.plerocottage.client.renderer.model.StaticFoodDisplayGeoModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.bittercat.plerocottage.blocks.PortionFoodBlock;
 import net.bittercat.plerocottage.blocks.FoodModelProperties;
 import net.bittercat.plerocottage.blocks.MultiBlockPieBlock;
@@ -22,7 +23,7 @@ public class StaticFoodDisplayRenderer extends GeoBlockRenderer<StaticFoodDispla
     @Override
     public RenderType getRenderType(StaticFoodDisplayBlockEntity animatable, ResourceLocation texture,
                                     MultiBufferSource bufferSource, float partialTick) {
-        String blockName = ForgeRegistries.BLOCKS.getKey(animatable.getBlockState().getBlock()).getPath();
+        String blockName = BuiltInRegistries.BLOCK.getKey(animatable.getBlockState().getBlock()).getPath();
         if (animatable.getBlockState().getBlock() instanceof MultiBlockPieBlock) {
             return RenderType.entityTranslucent(texture);
         }

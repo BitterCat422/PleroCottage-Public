@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "a a",
+    "aaa"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:hay_block"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "plerocottage:hay_nest"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "abc",
+    "ded",
+    " f "
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:sugar"
+    },
+    "b": {
+      "tag": "c:flour"
+    },
+    "c": {
+      "item": "plerocottage:boxed_whipping_cream"
+    },
+    "d": {
+      "tag": "c:edible_eggs"
+    },
+    "e": {
+      "tag": "c:milk_bucket"
+    },
+    "f": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "plerocottage:cake_liquid_bucket"
+  }
+}

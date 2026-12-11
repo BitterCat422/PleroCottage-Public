@@ -1,0 +1,35 @@
+{
+  "type": "plerocottage:shaker",
+  "container": {
+    "item": "minecraft:glass_bottle"
+  },
+  "input": [
+    {
+      "item": "plerocottage:glass_of_gin"
+    },
+    {
+      "item": "plerocottage:grenadine"
+    },
+    {
+      "tag": "c:edible_eggs"
+    },
+    {
+      "tag": "c:fruits/raspberry"
+    },
+    {
+      "item": "plerocottage:lemon_slice"
+    },
+    {
+      "item": "plerocottage:ice_cubes"
+    },
+    {
+      "tag": "c:fruits/raspberry"
+    },
+    {
+      "tag": "c:fruits/raspberry"
+    }
+  ],
+  "output": {
+    "id": "plerocottage:clover_club"
+  }
+}

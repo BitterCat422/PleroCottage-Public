@@ -1,0 +1,23 @@
+{
+  "type": "plerocottage:oven",
+  "cookingTime": 200,
+  "input": [
+    {
+      "tag": "c:dough/wheat"
+    },
+    {
+      "item": "plerocottage:butter"
+    },
+    {
+      "tag": "c:edible_eggs"
+    },
+    {
+      "item": "plerocottage:boxed_milk"
+    }
+  ],
+  "output": {
+    "count": 2,
+    "id": "plerocottage:croissant"
+  },
+  "temperature": 200
+}

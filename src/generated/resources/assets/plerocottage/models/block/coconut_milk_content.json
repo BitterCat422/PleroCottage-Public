@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/coconut_milk_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/coconut_milk",
-    "particle": "plerocottage:block/coconut_milk"
-  }
-}

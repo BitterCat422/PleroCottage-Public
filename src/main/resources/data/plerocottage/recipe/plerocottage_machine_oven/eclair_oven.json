@@ -1,0 +1,29 @@
+{
+  "type": "plerocottage:oven",
+  "cookingTime": 300,
+  "input": [
+    {
+      "item": "plerocottage:flour"
+    },
+    {
+      "tag": "c:edible_eggs"
+    },
+    {
+      "item": "plerocottage:butter"
+    },
+    {
+      "item": "plerocottage:bottled_water"
+    },
+    {
+      "item": "plerocottage:custard"
+    },
+    {
+      "item": "plerocottage:ganache"
+    }
+  ],
+  "output": {
+    "count": 2,
+    "id": "plerocottage:eclair"
+  },
+  "temperature": 200
+}

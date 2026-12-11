@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.events;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.content.plants.Crops;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,11 +10,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = PleroCottage.MODID)
+@EventBusSubscriber(modid = PleroCottage.MODID)
 public final class AlfalfaFeeding {
 
     private static final int MAX_FEEDINGS = 3;

@@ -3,7 +3,7 @@ package net.bittercat.plerocottage.machine.recipes;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.util.RecipeMatcher;
+import net.neoforged.neoforge.common.util.RecipeMatcher;
 
 public interface OneInputRecipe {
     NonNullList<Ingredient> getInput();

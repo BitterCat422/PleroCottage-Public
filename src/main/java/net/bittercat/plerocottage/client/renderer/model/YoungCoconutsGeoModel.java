@@ -11,7 +11,7 @@ public class YoungCoconutsGeoModel extends GeoModel<YoungCoconutsBlockEntity> {
 
     private static ResourceLocation resource(String kind, String file, int stage) {
         int suffix = STAGE_SUFFIX[Math.min(Math.max(stage, 0), STAGE_SUFFIX.length - 1)];
-        return new ResourceLocation(PleroCottage.MODID, kind + "/young_coconut_" + suffix + file);
+        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, kind + "/young_coconut_" + suffix + file);
     }
 
     @Override

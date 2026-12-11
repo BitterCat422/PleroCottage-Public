@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "render_type": "minecraft:solid",
-  "textures": {
-    "all": "plerocottage:block/turquoise_concrete",
-    "particle": "plerocottage:block/turquoise_concrete"
-  }
-}

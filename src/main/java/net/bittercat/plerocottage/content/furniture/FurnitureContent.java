@@ -12,7 +12,7 @@ import net.bittercat.plerocottage.wood.FurnitureSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class FurnitureContent {
     private static final List<FurnitureSet> ALL = new ArrayList<>();
@@ -35,18 +35,18 @@ public final class FurnitureContent {
         }
         bootstrapped = true;
         for (String name : NAMES) {
-            RegistryObject<Block> cabinet = BlockRegistry.register(name + "_cabinet",
+            DeferredHolder<Block, Block> cabinet = BlockRegistry.register(name + "_cabinet",
                 () -> new FurnitureBlock(false, soundType(name)));
-            RegistryObject<Block> drawer = BlockRegistry.register(name + "_drawer",
+            DeferredHolder<Block, Block> drawer = BlockRegistry.register(name + "_drawer",
                 () -> new FurnitureBlock(true, soundType(name)));
-            RegistryObject<Item> cabinetItem = blockItem(name + "_cabinet", cabinet);
-            RegistryObject<Item> drawerItem = blockItem(name + "_drawer", drawer);
+            DeferredHolder<Item, Item> cabinetItem = blockItem(name + "_cabinet", cabinet);
+            DeferredHolder<Item, Item> drawerItem = blockItem(name + "_drawer", drawer);
             ALL.add(new FurnitureSet(name, cabinet, cabinetItem, drawer, drawerItem));
 
         }
     }
 
-    private static RegistryObject<Item> blockItem(String name, RegistryObject<Block> block) {
+    private static DeferredHolder<Item, Item> blockItem(String name, DeferredHolder<Block, Block> block) {
         return ItemRegistry.registerBlockItem(name, block);
     }
 

@@ -2,15 +2,15 @@ package net.bittercat.plerocottage.machine.data;
 
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.model.generators.ItemModelBuilder;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.init.ItemRegistry;
 
 import java.util.List;
 
-public class ItemModelProvider extends net.minecraftforge.client.model.generators.ItemModelProvider {
+public class ItemModelProvider extends net.neoforged.neoforge.client.model.generators.ItemModelProvider {
     public ItemModelProvider(PackOutput output,ExistingFileHelper existingFileHelper) {
         super(output, PleroCottageMachine.MOD_ID, existingFileHelper);
     }
@@ -25,7 +25,7 @@ public class ItemModelProvider extends net.minecraftforge.client.model.generator
         List.of(ItemRegistry.ICE_CREAM_MACHINE, ItemRegistry.OVEN, ItemRegistry.TEAPOT,
                 ItemRegistry.BLENDER, ItemRegistry.CUTTING_BOARD, ItemRegistry.STOCK_POT,
                 ItemRegistry.SAUCEPAN_AND_WHISK, ItemRegistry.SHAKER, ItemRegistry.COOKTOP).stream()
-                .map(RegistryObject::get)
+                .map(DeferredHolder::get)
                 .forEach(this::basicItem);
         this.fryer();
         this.fermenter();

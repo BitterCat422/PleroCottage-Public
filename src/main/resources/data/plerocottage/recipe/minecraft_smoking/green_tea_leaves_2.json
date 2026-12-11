@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "misc",
+  "experience": 0.35,
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "plerocottage:tea_leaves"
+  },
+  "result": {
+    "id": "plerocottage:green_tea_leaves"
+  }
+}

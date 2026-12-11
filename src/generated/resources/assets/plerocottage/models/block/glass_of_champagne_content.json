@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/glass_of_champagne_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/glass_of_champagne",
-    "particle": "plerocottage:block/glass_of_champagne"
-  }
-}

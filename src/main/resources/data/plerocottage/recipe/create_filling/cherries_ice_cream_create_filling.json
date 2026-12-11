@@ -1,0 +1,23 @@
+{
+  "type": "create:filling",
+  "conditions": [
+    {
+      "type": "c:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "plerocottage:ice_cream_cone"
+    },
+    {
+      "fluid": "plerocottage:cherries_ice_cream_fluid",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "plerocottage:cherries_ice_cream"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "experience": 0.1,
+  "cookingtime": 600,
+  "ingredient": {
+    "item": "plerocottage:durian_flesh"
+  },
+  "result": {
+    "id": "plerocottage:cooked_durian_flesh"
+  }
+}

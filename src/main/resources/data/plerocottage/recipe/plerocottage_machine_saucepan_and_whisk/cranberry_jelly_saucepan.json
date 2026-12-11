@@ -1,0 +1,30 @@
+{
+  "type": "plerocottage:saucepan_and_whisk",
+  "container": {
+    "item": "minecraft:glass_bottle"
+  },
+  "heatState": "need",
+  "mainInput": [
+    {
+      "tag": "c:fruits/cranberries"
+    },
+    {
+      "tag": "c:fruits/cranberries"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:slime_ball"
+    }
+  ],
+  "secondaryInput": [
+    {
+      "tag": "c:fruits/cherry"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "plerocottage:cranberry_jelly"
+  }
+}

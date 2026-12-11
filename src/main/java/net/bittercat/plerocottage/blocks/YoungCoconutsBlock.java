@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.blockentities.YoungCoconutsBlockEntity;
@@ -12,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -43,6 +45,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class YoungCoconutsBlock extends BaseEntityBlock implements BonemealableBlock {
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     public static final IntegerProperty BLOCKSTATE = IntegerProperty.create("blockstate", 0, 3);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -135,7 +142,7 @@ public class YoungCoconutsBlock extends BaseEntityBlock implements BonemealableB
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(Coconuts.COCONUT_BLOSSOM.get());
     }
 
@@ -174,7 +181,7 @@ public class YoungCoconutsBlock extends BaseEntityBlock implements BonemealableB
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(BLOCKSTATE) < RIPE && canSurvive(state, level, pos);
     }
 
@@ -189,10 +196,9 @@ public class YoungCoconutsBlock extends BaseEntityBlock implements BonemealableB
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(BLOCKSTATE) != RIPE) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
             level.setBlock(pos, state.setValue(BLOCKSTATE, 0), 3);
@@ -204,6 +210,6 @@ public class YoungCoconutsBlock extends BaseEntityBlock implements BonemealableB
             }
             level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 }

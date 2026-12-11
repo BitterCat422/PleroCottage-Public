@@ -1,0 +1,9 @@
+{
+  "type": "plerocottage:fast_fry",
+  "input": {
+    "tag": "c:cooked_fishes"
+  },
+  "output": {
+    "id": "plerocottage:fried_fish"
+  }
+}

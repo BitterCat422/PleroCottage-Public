@@ -1,0 +1,9 @@
+{
+  "type": "plerocottage:slow_fry",
+  "input": {
+    "item": "minecraft:kelp"
+  },
+  "output": {
+    "id": "plerocottage:nori"
+  }
+}

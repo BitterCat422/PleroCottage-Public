@@ -1,9 +1,17 @@
 package net.bittercat.plerocottage.machine.config;
 
-import net.minecraftforge.fml.util.thread.SidedThreadGroups;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.fml.util.thread.SidedThreadGroups;
 
 public final class MachineSyncedConfig {
     public record Snapshot(boolean cuttingBoardCompat, boolean cookingPotCompat) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> STREAM_CODEC =
+            StreamCodec.composite(
+                ByteBufCodecs.BOOL, Snapshot::cuttingBoardCompat,
+                ByteBufCodecs.BOOL, Snapshot::cookingPotCompat,
+                Snapshot::new);
     }
 
     private static volatile Snapshot snapshot;

@@ -2,7 +2,6 @@ package net.bittercat.plerocottage.items;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
 
 public class SeasoningItem extends Item {
 
@@ -27,10 +26,6 @@ public class SeasoningItem extends Item {
         return false;
     }
 
-    @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        return false;
-    }
 
     @Override
     public boolean isEnchantable(ItemStack stack) {

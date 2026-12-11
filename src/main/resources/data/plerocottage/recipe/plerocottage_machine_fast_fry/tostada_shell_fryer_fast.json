@@ -1,0 +1,9 @@
+{
+  "type": "plerocottage:fast_fry",
+  "input": {
+    "item": "plerocottage:cornbread"
+  },
+  "output": {
+    "id": "plerocottage:tostada_shell"
+  }
+}

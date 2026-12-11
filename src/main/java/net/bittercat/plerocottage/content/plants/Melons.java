@@ -26,24 +26,24 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.AttachedStemBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class Melons {
-    public static final RegistryObject<Block> HAMIMELON = BlockRegistry.register("muskmelon",
+    public static final DeferredHolder<Block, Block> HAMIMELON = BlockRegistry.register("muskmelon",
         HamimelonBlock::new);
-    public static final RegistryObject<StemBlock> HAMIMELON_STEM = BlockRegistry.register("muskmelon_stem",
+    public static final DeferredHolder<Block, StemBlock> HAMIMELON_STEM = BlockRegistry.register("muskmelon_stem",
         HamimelonStemBlock::new);
-    public static final RegistryObject<AttachedStemBlock> HAMIMELON_ATTACHED_STEM =
+    public static final DeferredHolder<Block, AttachedStemBlock> HAMIMELON_ATTACHED_STEM =
         BlockRegistry.register("muskmelon_attached_stem", HamimelonAttachedStemBlock::new);
-    public static final RegistryObject<Item> HAMIMELON_SEED = ItemRegistry.register("muskmelon_seeds",
+    public static final DeferredHolder<Item, Item> HAMIMELON_SEED = ItemRegistry.register("muskmelon_seeds",
         () -> new ItemNameBlockItem(HAMIMELON_STEM.get(), new Item.Properties()));
-    public static final RegistryObject<Item> HAMIMELON_SLICE = ItemRegistry.register("muskmelon_slice",
+    public static final DeferredHolder<Item, Item> HAMIMELON_SLICE = ItemRegistry.register("muskmelon_slice",
         () -> FoodDefinition.get("muskmelon_slice").consumable());
-    public static final RegistryObject<Item> HAMIMELON_ITEM = ItemRegistry.register("muskmelon",
+    public static final DeferredHolder<Item, Item> HAMIMELON_ITEM = ItemRegistry.register("muskmelon",
         () -> new BlockItem(HAMIMELON.get(), new Item.Properties()));
 
     public static final TagKey<Item> FRUIT_TAG =
-        ItemTags.create(new ResourceLocation("forge", "fruits/muskmelon"));
+        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "fruits/muskmelon"));
     public static final TagKey<Item> SEED_TAG = ItemTagProvider.NORMAL_FARMLAND_SEEDS;
 
     public static final WildCrop WILD_HAMIMELON = WildCrop.fruit("wild_muskmelon", HAMIMELON, WildGround.SAND,

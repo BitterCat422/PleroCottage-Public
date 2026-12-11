@@ -11,18 +11,18 @@ public final class PoultryRenderer extends GeoEntityRenderer<PoultryEntity> {
         super(context, new GeoModel<>() {
             @Override
             public ResourceLocation getModelResource(PoultryEntity entity) {
-                return new ResourceLocation("plerocottage", "geo/"
+                return ResourceLocation.fromNamespaceAndPath("plerocottage", "geo/"
                     + (entity.isBaby() ? "baby_" : "") + entity.species() + ".geo.json");
             }
 
             @Override
             public ResourceLocation getTextureResource(PoultryEntity entity) {
-                return new ResourceLocation("plerocottage", "textures/entities/" + entity.textureName() + ".png");
+                return ResourceLocation.fromNamespaceAndPath("plerocottage", "textures/entities/" + entity.textureName() + ".png");
             }
 
             @Override
             public ResourceLocation getAnimationResource(PoultryEntity entity) {
-                return new ResourceLocation("plerocottage", "animations/"
+                return ResourceLocation.fromNamespaceAndPath("plerocottage", "animations/"
                     + (entity.isBaby() ? "baby_" : "") + entity.species() + ".animation.json");
             }
         });
@@ -30,6 +30,6 @@ public final class PoultryRenderer extends GeoEntityRenderer<PoultryEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(PoultryEntity entity) {
-        return new ResourceLocation("plerocottage", "textures/entities/" + entity.textureName() + ".png");
+        return ResourceLocation.fromNamespaceAndPath("plerocottage", "textures/entities/" + entity.textureName() + ".png");
     }
 }

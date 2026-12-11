@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -97,23 +97,23 @@ public class CuttingBoardBlock extends BaseMachineBlock {
         return false;
     }
 
-    public InteractionResult tryMultipleCraft(CuttingBoardBlockEntity blockEntity, Level level, BlockPos pos, Player player, ItemStack heldItem) {
+    public ItemInteractionResult tryMultipleCraft(CuttingBoardBlockEntity blockEntity, Level level, BlockPos pos, Player player, ItemStack heldItem) {
         boolean flag = blockEntity.craftMultipleItem(player, heldItem);
         if (!flag) {
             flag = this.dropSingleItem(blockEntity, level, pos);
         }
         this.sync(blockEntity);
         return flag
-                ? InteractionResult.sidedSuccess(level.isClientSide())
-                : InteractionResult.CONSUME_PARTIAL;
+                ? ItemInteractionResult.sidedSuccess(level.isClientSide())
+                : ItemInteractionResult.CONSUME_PARTIAL;
     }
 
-    public InteractionResult trySingleCraft(CuttingBoardBlockEntity blockEntity, Level level, Player player, ItemStack heldItem, ItemStack otherHeldItem) {
+    public ItemInteractionResult trySingleCraft(CuttingBoardBlockEntity blockEntity, Level level, Player player, ItemStack heldItem, ItemStack otherHeldItem) {
         if (this.isTool(heldItem)
                 && !this.isTool(otherHeldItem)
                 && !blockEntity.isFull()
                 && !blockEntity.inCraft) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         boolean flag = false;
         if (blockEntity.craftSingleItem(player, heldItem)) {
@@ -123,8 +123,8 @@ public class CuttingBoardBlock extends BaseMachineBlock {
         }
         this.sync(blockEntity);
         return flag
-                ? InteractionResult.sidedSuccess(level.isClientSide())
-                : InteractionResult.CONSUME_PARTIAL;
+                ? ItemInteractionResult.sidedSuccess(level.isClientSide())
+                : ItemInteractionResult.CONSUME_PARTIAL;
     }
 
     public void sync(CuttingBoardBlockEntity blockEntity) {
@@ -137,8 +137,7 @@ public class CuttingBoardBlock extends BaseMachineBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
-        super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         if (pLevel.getBlockEntity(pPos) instanceof CuttingBoardBlockEntity blockEntity) {
             ItemStack heldItem = pPlayer.getItemInHand(pHand);
             ItemStack otherHeldItem = pPlayer.getItemInHand(pHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
@@ -147,12 +146,12 @@ public class CuttingBoardBlock extends BaseMachineBlock {
                 Containers.dropContents(pLevel, pPos, blockEntity);
                 this.playDropItemSound(blockEntity);
                 this.sync(blockEntity);
-                return InteractionResult.sidedSuccess(pLevel.isClientSide());
+                return ItemInteractionResult.sidedSuccess(pLevel.isClientSide());
             }
             if (mainHandItem.isEmpty() || this.isTool(mainHandItem)) {
                 if (blockEntity.craftMultipleItem(pPlayer, heldItem)) {
                     this.sync(blockEntity);
-                    return InteractionResult.sidedSuccess(pLevel.isClientSide());
+                    return ItemInteractionResult.sidedSuccess(pLevel.isClientSide());
                 }
             }
             if (!heldItem.isEmpty()) {
@@ -160,12 +159,12 @@ public class CuttingBoardBlock extends BaseMachineBlock {
                     return this.trySingleCraft(blockEntity, pLevel, pPlayer, heldItem, otherHeldItem);
                 }
                 return this.addItem(blockEntity, heldItem)
-                        ? InteractionResult.sidedSuccess(pLevel.isClientSide())
-                        : InteractionResult.CONSUME_PARTIAL;
+                        ? ItemInteractionResult.sidedSuccess(pLevel.isClientSide())
+                        : ItemInteractionResult.CONSUME_PARTIAL;
             } else if (otherHeldItem.isEmpty()) {
                 return this.tryMultipleCraft(blockEntity, pLevel, pPos, pPlayer, heldItem);
             }
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

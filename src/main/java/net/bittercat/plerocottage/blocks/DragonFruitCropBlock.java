@@ -33,7 +33,7 @@ public class DragonFruitCropBlock extends Block implements BonemealableBlock {
     @Override public boolean canSurvive(BlockState s, LevelReader l, BlockPos p) { return l.getBlockState(p.below()).getBlock() instanceof DragonFruitCactusBlock; }
     @Override public BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor l, BlockPos p, BlockPos np) { return !s.canSurvive(l,p) ? Blocks.AIR.defaultBlockState() : super.updateShape(s,d,n,l,p,np); }
     @Override public void randomTick(BlockState s, ServerLevel l, BlockPos p, RandomSource r) { if (s.getValue(AGE)<2 && r.nextFloat()<.33F) l.setBlock(p,s.cycle(AGE),2); }
-    @Override public boolean isValidBonemealTarget(LevelReader l, BlockPos p, BlockState s, boolean c) { return s.getValue(AGE)<2; }
+    @Override public boolean isValidBonemealTarget(LevelReader l, BlockPos p, BlockState s) { return s.getValue(AGE)<2; }
     @Override public boolean isBonemealSuccess(Level l, RandomSource r, BlockPos p, BlockState s) { return true; }
     @Override public void performBonemeal(ServerLevel l, RandomSource r, BlockPos p, BlockState s) { l.setBlock(p,s.cycle(AGE),2); }
 }

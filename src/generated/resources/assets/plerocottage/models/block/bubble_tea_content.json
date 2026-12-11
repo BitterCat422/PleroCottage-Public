@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/bubble_tea_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/bubble_tea",
-    "particle": "plerocottage:block/bubble_tea"
-  }
-}

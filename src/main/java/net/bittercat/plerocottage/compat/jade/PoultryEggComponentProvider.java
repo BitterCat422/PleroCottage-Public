@@ -15,7 +15,7 @@ import snownee.jade.api.config.IPluginConfig;
 public enum PoultryEggComponentProvider implements IEntityComponentProvider, IServerDataProvider<EntityAccessor> {
     INSTANCE;
 
-    private static final ResourceLocation UID = new ResourceLocation("plerocottage", "poultry_egg_timer");
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath("plerocottage", "poultry_egg_timer");
     private static final String EGG_TIME = "eggTime";
     private static final String IS_BABY = "isBaby";
     private static final int MAX_EGG_LAY_TIME = 9000;

@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -38,9 +40,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.PlantType;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.EventHooks;
 
 public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlock {
 
@@ -50,7 +51,7 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
 
     public DoubleCropBlock(Settings settings) {
         this(settings, BlockBehaviour.Properties.of()
-            .sound(net.minecraft.world.level.block.SoundType.CROP)
+            .sound(SoundType.CROP)
             .instabreak()
             .noCollission()
             .noOcclusion()
@@ -65,11 +66,6 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
 
     public Settings settings() {
         return settings;
-    }
-
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.CROP;
     }
 
     @Override
@@ -107,7 +103,7 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
         BlockPos below = pos.below();
         boolean soil = mayPlaceOn(level.getBlockState(below), level, below);
         if (state.getBlock() == this) {
-            soil = level.getBlockState(below).canSustainPlant(level, below, Direction.UP, this);
+            soil = level.getBlockState(below).canSustainPlant(level, below, Direction.UP, state).isTrue();
         }
         return soil
             && hasEnoughLight(level, pos)
@@ -133,7 +129,7 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (entity instanceof Ravager && ForgeEventFactory.getMobGriefingEvent(level, entity)) {
+        if (entity instanceof Ravager && EventHooks.canEntityGrief(level, entity)) {
             level.destroyBlock(pos, true, entity);
         }
         super.entityInside(state, level, pos, entity);
@@ -144,17 +140,16 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(AGE) < settings.maxAge()) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
         BlockPos upperPos = lowerPos.above();
         BlockState lowerState = level.getBlockState(lowerPos);
         if (!lowerState.is(this) || lowerState.getValue(HALF) != DoubleBlockHalf.LOWER) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (!level.isClientSide) {
@@ -170,7 +165,7 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
             }
             level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     private boolean isMaxAge(BlockState state) {
@@ -188,9 +183,9 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
             return;
         }
         float speed = CropGrowth.speed(this, level, pos);
-        if (ForgeHooks.onCropsGrowPre(level, pos, state, random.nextInt((int) (25.0F / speed) + 1) == 0)) {
+        if (CommonHooks.canCropGrow(level, pos, state, random.nextInt((int) (25.0F / speed) + 1) == 0)) {
             grow(level, state, pos, 1);
-            ForgeHooks.onCropsGrowPost(level, pos, state);
+            CommonHooks.fireCropGrowPost(level, pos, state);
         }
     }
 
@@ -214,7 +209,7 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         PosAndState lower = getLowerHalf(level, pos, state);
         return lower != null && canGrow(level, lower.pos(), lower.state(), lower.state().getValue(AGE) + 1);
     }
@@ -233,7 +228,7 @@ public class DoubleCropBlock extends DoublePlantBlock implements BonemealableBlo
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(settings.seed().get());
     }
 

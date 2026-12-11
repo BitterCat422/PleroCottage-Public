@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/chorus_fruit_juice_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/chorus_fruit_juice",
-    "particle": "plerocottage:block/chorus_fruit_juice"
-  }
-}

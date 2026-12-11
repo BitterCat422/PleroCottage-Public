@@ -3,16 +3,18 @@ package net.bittercat.plerocottage.machine.blockentities;
 import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.menus.SaucepanAndWhiskMenu;
 import net.bittercat.plerocottage.machine.recipes.SaucepanAndWhiskRecipe;
@@ -21,9 +23,9 @@ import net.bittercat.plerocottage.init.RecipeRegistry;
 import net.bittercat.plerocottage.machine.util.MachineUtil;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.*;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.*;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
@@ -143,11 +145,11 @@ public class SaucepanAndWhiskBlockEntity extends BaseMachineBlockEntity implemen
     }
 
     public Optional<SaucepanAndWhiskRecipe> getRecipe() {
-        return this.recipeCheck.getRecipeFor(this, this.level);
+        return this.recipeCheck.getRecipeFor(this, this.level).map(RecipeHolder::value);
     }
 
     public List<SaucepanAndWhiskRecipe> getAllRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.SAUCEPAN_AND_WHISK_RECIPE_TYPE.get());
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.SAUCEPAN_AND_WHISK_RECIPE_TYPE.get()).stream().map(RecipeHolder::value).toList();
     }
 
     public NonNullList<ItemStack> getMainInput() {
@@ -213,14 +215,14 @@ public class SaucepanAndWhiskBlockEntity extends BaseMachineBlockEntity implemen
     }
 
     @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
+    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.loadAdditional(pTag, registries);
         this.setStirsCount(pTag.getInt("stirsCount"));
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag) {
-        super.saveAdditional(pTag);
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
+        super.saveAdditional(pTag, registries);
         pTag.putInt("stirsCount", this.stirsCount);
     }
 

@@ -1,5 +1,6 @@
 package net.bittercat.plerocottage.content.plants;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -8,13 +9,15 @@ import net.bittercat.plerocottage.blocks.ItemPottedBlock;
 import net.bittercat.plerocottage.init.BlockRegistry;
 import net.bittercat.plerocottage.content.food.DisplayFoodContent;
 import net.bittercat.plerocottage.init.ItemRegistry;
+import net.minecraft.resources.ResourceLocation;
+import net.bittercat.plerocottage.PleroCottage;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class PottedPlantContent {
     private static final List<Entry> ENTRIES = new ArrayList<>();
@@ -116,7 +119,7 @@ public final class PottedPlantContent {
     private static void register(String name, String texture, String contentName, Supplier<Item> placementItem,
                                  Supplier<Item> dropItem) {
         Supplier<Block> content = content(contentName);
-        RegistryObject<FlowerPotBlock> pot = BlockRegistry.register(name, () -> {
+        DeferredHolder<Block, FlowerPotBlock> pot = BlockRegistry.register(name, () -> {
             Block plant = content.get();
             if (placementItem != null) {
                 return new ItemPottedBlock(content, placementItem, potSupplier(name));
@@ -124,8 +127,8 @@ public final class PottedPlantContent {
             FlowerPotBlock registeredPot = new FlowerPotBlock(
                 () -> (FlowerPotBlock) Blocks.FLOWER_POT,
                 () -> plant,
-                BlockBehaviour.Properties.copy(Blocks.POTTED_POPPY));
-            ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(ForgeRegistries.BLOCKS.getKey(plant), () -> registeredPot);
+                BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY));
+            ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(BuiltInRegistries.BLOCK.getKey(plant), () -> registeredPot);
             return registeredPot;
         });
         ENTRIES.add(new Entry(name, texture, content, pot,
@@ -149,7 +152,7 @@ public final class PottedPlantContent {
                 return bush.block()::get;
             }
         }
-        RegistryObject<Block> flower = Flowers.block(name);
+        DeferredHolder<Block, Block> flower = Flowers.block(name);
         if (flower != null) {
             return flower::get;
         }
@@ -206,11 +209,11 @@ public final class PottedPlantContent {
     }
 
     private static Supplier<Item> item(String name) {
-        return () -> ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(
-            net.bittercat.plerocottage.PleroCottage.MODID, name));
+        return () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(
+            PleroCottage.MODID, name));
     }
 
-    public record Entry(String name, String texture, Supplier<Block> content, RegistryObject<FlowerPotBlock> block,
+    public record Entry(String name, String texture, Supplier<Block> content, DeferredHolder<Block, FlowerPotBlock> block,
                         Supplier<Item> dropItem) {
     }
 }

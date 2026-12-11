@@ -1,10 +1,12 @@
 package net.bittercat.plerocottage.machine.client.recipebook;
 
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.init.ItemRegistry;
 
@@ -25,10 +27,11 @@ public final class RecipeBookIconModelProperties {
 
     private static void register(Item item, String[] icons) {
         ItemProperties.register(item, PROPERTY, (stack, level, entity, seed) -> {
-            if (!stack.hasTag()) {
+            CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+            if (data == null) {
                 return 0.0F;
             }
-            CompoundTag tag = stack.getTag();
+            CompoundTag tag = data.copyTag();
             String icon = tag.getString(NBT_KEY);
             for (int i = 0; i < icons.length; i++) {
                 if (icons[i].equals(icon)) {

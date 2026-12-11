@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "experience": 0.35,
+  "cookingtime": 600,
+  "ingredient": {
+    "item": "plerocottage:raw_prawn"
+  },
+  "result": {
+    "id": "plerocottage:cooked_prawn"
+  }
+}

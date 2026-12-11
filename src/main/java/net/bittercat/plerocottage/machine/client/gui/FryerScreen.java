@@ -15,10 +15,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.FryerBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
@@ -67,12 +67,12 @@ public class FryerScreen extends BaseMachineScreen<FryerMenu> implements RecipeU
     public FryerBlockEntity blockEntity;
     public Rect2i fluidTankRect;
     private final FryerRecipeBookComponent recipeBookComponent = new FryerRecipeBookComponent(
-            new ResourceLocation(PleroCottageMachine.MOD_ID, "textures/gui/recipe_book_buttons.png"),
+            ResourceLocation.fromNamespaceAndPath(PleroCottageMachine.MOD_ID, "textures/gui/recipe_book_buttons.png"),
             6 * 26
     );
     private ImageButton recipeBookButton;
-    private ImageButton stopButton;
-    private ImageButton startButton;
+    private SpriteButton stopButton;
+    private SpriteButton startButton;
     private boolean widthTooNarrow;
 
     public FryerScreen(FryerMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
@@ -86,8 +86,7 @@ public class FryerScreen extends BaseMachineScreen<FryerMenu> implements RecipeU
         this.widthTooNarrow = this.width < 379;
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-        this.recipeBookButton = new ImageButton(this.leftPos + 5, this.topPos + 62, 20, 18, 0, 0, 19,
-                new ResourceLocation("textures/gui/recipe_button.png"), button -> {
+        this.recipeBookButton = new ImageButton(this.leftPos + 5, this.topPos + 62, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
                     this.recipeBookComponent.toggleVisibility();
                     this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
                     this.updateWidgetPositions();
@@ -97,21 +96,24 @@ public class FryerScreen extends BaseMachineScreen<FryerMenu> implements RecipeU
         this.setInitialFocus(this.recipeBookComponent);
         this.fluidTankRect = new Rect2i(this.leftPos + 140, this.topPos + 56, 18, 72);
         this.stopButton =
-                new ImageButton(
+                new SpriteButton(
                         this.leftPos + 116,
                         this.topPos + 4,
                         BUTTON_WIDTH,
                         BUTTON_HEIGHT,
+                        FRYER_GUI_WIDGET,
                         BUTTON_X_OFFSET,
                         BUTTON_Y_OFFSET,
-                        FRYER_GUI_WIDGET,
-                        pButton -> {
+                        256,
+                        256,
+                        Component.empty(),
+                        () -> {
                             this.blockEntity.isRunning = false;
                             PleroCottageMachinePacket.sendToServer(new StopFryingPacket(this.blockEntity.getBlockPos()));
                         }
                 ) {
                     @Override
-                    public void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
+                    protected void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
                         RenderSystem.enableDepthTest();
                         int CookingTime = FryerScreen.this.menu.getCookingTime();
                         int i = CookingTime / 20;
@@ -125,21 +127,24 @@ public class FryerScreen extends BaseMachineScreen<FryerMenu> implements RecipeU
                 };
         this.addRenderableWidget(this.stopButton);
         this.startButton =
-                new ImageButton(
+                new SpriteButton(
                         this.leftPos + 140,
                         this.topPos + 4,
                         BUTTON_WIDTH,
                         BUTTON_HEIGHT,
+                        FRYER_GUI_WIDGET,
                         BUTTON_X_OFFSET,
                         BUTTON_Y_OFFSET,
-                        FRYER_GUI_WIDGET,
-                        pButton -> {
+                        256,
+                        256,
+                        Component.empty(),
+                        () -> {
                             this.blockEntity.startRunning();
                             PleroCottageMachinePacket.sendToServer(new FryingStartPacket(this.blockEntity.getBlockPos()));
                         }
                 ) {
                     @Override
-                    public void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
+                    protected void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
                         RenderSystem.enableDepthTest();
                         pGuiGraphics.blit(pTexture, pX, pY, pUOffset, pVOffset, pWidth, pHeight, pTextureWidth, pTextureHeight);
                     }
@@ -177,13 +182,13 @@ public class FryerScreen extends BaseMachineScreen<FryerMenu> implements RecipeU
     @Override
     public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         this.updateRecipeBookVisibility();
-        this.renderBackground(pGuiGraphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
+            this.renderBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
             this.renderBg(pGuiGraphics, pPartialTick, pMouseX, pMouseY);
             this.recipeBookComponent.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         } else {
-            this.recipeBookComponent.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
             super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            this.recipeBookComponent.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
             if (this.recipeBookButton.visible) {
                 this.recipeBookComponent.renderGhostRecipe(pGuiGraphics, this.leftPos, this.topPos, false, pPartialTick);
             }

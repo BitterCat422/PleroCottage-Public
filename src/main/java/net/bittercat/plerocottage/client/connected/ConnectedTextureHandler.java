@@ -1,22 +1,24 @@
 package net.bittercat.plerocottage.client.connected;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.content.building.BuildingBlockContent;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.Map;
 
-@Mod.EventBusSubscriber(modid = PleroCottage.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = PleroCottage.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ConnectedTextureHandler {
     private static final CTSpriteShiftEntry SNOW = shift("snow_glass", "snow_glass_connected");
     private static final CTSpriteShiftEntry LAVENDER = shift("lavender_glass", "lavender_glass_connected");
@@ -27,8 +29,8 @@ public final class ConnectedTextureHandler {
 
     private static CTSpriteShiftEntry shift(String source, String target) {
         CTSpriteShiftEntry entry = new CTSpriteShiftEntry(FullCTType.SHEET_SIZE);
-        entry.set(new ResourceLocation(PleroCottage.MODID, "block/" + source),
-            new ResourceLocation(PleroCottage.MODID, "block/" + target));
+        entry.set(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "block/" + source),
+            ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "block/" + target));
         return entry;
     }
 
@@ -42,9 +44,9 @@ public final class ConnectedTextureHandler {
         swap(event.getModels(), BuildingBlockContent.block("turquoise_glasspane").get(), TURQUOISE, true);
     }
 
-    private static void swap(Map<ResourceLocation, BakedModel> models, Block block,
+    private static void swap(Map<ModelResourceLocation, BakedModel> models, Block block,
                              CTSpriteShiftEntry shift, boolean pane) {
-        ResourceLocation id = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
         if (id == null) return;
         for (BlockState state : block.getStateDefinition().getPossibleStates()) {
             ModelResourceLocation model = BlockModelShaper.stateToModelLocation(id, state);

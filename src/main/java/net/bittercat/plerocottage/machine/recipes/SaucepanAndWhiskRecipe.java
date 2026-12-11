@@ -1,10 +1,13 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -13,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.bittercat.plerocottage.machine.blockentities.SaucepanAndWhiskBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.init.RecipeRegistry;
-import org.jetbrains.annotations.Nullable;
 
 import static net.bittercat.plerocottage.machine.blockentities.SaucepanAndWhiskBlockEntity.*;
 
@@ -23,12 +25,12 @@ public class SaucepanAndWhiskRecipe extends BaseRecipe<SaucepanAndWhiskBlockEnti
     public final NonNullList<Ingredient> mainInput;
     public final NonNullList<Ingredient> secondaryInput;
 
-    public SaucepanAndWhiskRecipe(ResourceLocation id, String heatState, Ingredient container, NonNullList<Ingredient> mainInput, NonNullList<Ingredient> secondaryInput, ItemStack output) {
-        super(id, output);
+    public SaucepanAndWhiskRecipe(String heatState, Ingredient container, NonNullList<Ingredient> mainInput, NonNullList<Ingredient> secondaryInput, ItemStack output) {
+        super(output);
         this.heatState = this.getHeatState(heatState);
         this.container = container;
-        this.mainInput = mainInput;
-        this.secondaryInput = secondaryInput;
+        this.mainInput = padIngredients(mainInput, MAIN_INPUT_SLOTS.length);
+        this.secondaryInput = padIngredients(secondaryInput, SECONDARY_INPUT_SLOTS.length);
     }
 
     public HeatState getHeatState(String heatState) {
@@ -62,7 +64,7 @@ public class SaucepanAndWhiskRecipe extends BaseRecipe<SaucepanAndWhiskBlockEnti
     }
 
     @Override
-    public ItemStack assemble(SaucepanAndWhiskBlockEntity pContainer, RegistryAccess pRegistryAccess) {
+    public ItemStack assemble(SaucepanAndWhiskBlockEntity pContainer, HolderLookup.Provider pRegistryAccess) {
         ItemStack output = this.output.copy();
         int count = output.getCount();
         int multiple = Math.min(pContainer.getMaxStackSize(), output.getMaxStackSize()) / count;
@@ -132,37 +134,32 @@ public class SaucepanAndWhiskRecipe extends BaseRecipe<SaucepanAndWhiskBlockEnti
     }
 
     public static class Serializer extends BaseRecipeSerializer<SaucepanAndWhiskRecipe> {
+        private static final MapCodec<SaucepanAndWhiskRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Codec.STRING.optionalFieldOf("heatState", "").forGetter(recipe -> recipe.heatState.toString().toLowerCase()),
+            OPTIONAL_INGREDIENT_CODEC.optionalFieldOf("container", Ingredient.EMPTY).forGetter(recipe -> recipe.container),
+            INGREDIENT_LIST_CODEC.fieldOf("mainInput").forGetter(recipe -> recipe.mainInput),
+            INGREDIENT_LIST_CODEC.optionalFieldOf("secondaryInput",
+                NonNullList.withSize(SECONDARY_INPUT_SLOTS.length, Ingredient.EMPTY)).forGetter(recipe -> recipe.secondaryInput),
+            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
+        ).apply(instance, SaucepanAndWhiskRecipe::new));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, SaucepanAndWhiskRecipe> STREAM_CODEC =
+            StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, recipe -> recipe.heatState.toString().toLowerCase(),
+                Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.container,
+                INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.mainInput,
+                INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.secondaryInput,
+                ItemStack.STREAM_CODEC, recipe -> recipe.output,
+                SaucepanAndWhiskRecipe::new);
+
         @Override
-        public SaucepanAndWhiskRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
-            return new SaucepanAndWhiskRecipe(
-                    pRecipeId,
-                    this.getNullableString(pSerializedRecipe, "heatState"),
-                    this.getContainer(pSerializedRecipe),
-                    this.getMainInput(pSerializedRecipe, MAIN_INPUT_SLOTS.length),
-                    this.getSecondaryInput(pSerializedRecipe, SECONDARY_INPUT_SLOTS.length),
-                    this.getOutput(pSerializedRecipe)
-            );
+        public MapCodec<SaucepanAndWhiskRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public @Nullable SaucepanAndWhiskRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
-            return new SaucepanAndWhiskRecipe(
-                    pRecipeId,
-                    this.getString(pBuffer),
-                    this.getContainer(pBuffer),
-                    this.getMainInput(pBuffer, MAIN_INPUT_SLOTS.length),
-                    this.getSecondaryInput(pBuffer, SECONDARY_INPUT_SLOTS.length),
-                    this.getOutput(pBuffer)
-            );
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf pBuffer, SaucepanAndWhiskRecipe pRecipe) {
-            this.toString(pBuffer, pRecipe.heatState.toString().toLowerCase());
-            this.toContainer(pBuffer, pRecipe.container);
-            this.toMainInput(pBuffer, pRecipe.mainInput);
-            this.toSecondaryInput(pBuffer, pRecipe.secondaryInput);
-            this.toOutput(pBuffer, pRecipe.output);
+        public StreamCodec<RegistryFriendlyByteBuf, SaucepanAndWhiskRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

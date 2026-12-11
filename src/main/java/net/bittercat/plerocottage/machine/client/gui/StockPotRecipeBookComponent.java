@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.menus.StockPotMenu;
 import net.bittercat.plerocottage.machine.recipes.StockPotRecipe;
@@ -39,7 +40,8 @@ public class StockPotRecipeBookComponent extends VerticalFilterRecipeBookCompone
     }
 
     @Override
-    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
+    public void setupGhostRecipe(RecipeHolder<?> recipeHolder, List<Slot> slots) {
+        Recipe<?> recipe = recipeHolder.value();
         if (!(this.menu instanceof StockPotMenu)) {
             return;
         }
@@ -55,7 +57,7 @@ public class StockPotRecipeBookComponent extends VerticalFilterRecipeBookCompone
             return;
         }
 
-        this.ghostRecipe.setRecipe(recipe);
+        this.ghostRecipe.setRecipe(recipeHolder);
         if (slots.get(13).getItem().isEmpty()) {
             this.ghostRecipe.addIngredient(Ingredient.of(stockPotRecipe.output), slots.get(13).x, slots.get(13).y);
         }

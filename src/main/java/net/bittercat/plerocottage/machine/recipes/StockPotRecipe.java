@@ -1,21 +1,23 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.bittercat.plerocottage.machine.blockentities.StockPotBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.init.RecipeRegistry;
-import org.jetbrains.annotations.Nullable;
 
 import static net.bittercat.plerocottage.machine.blockentities.StockPotBlockEntity.*;
 
@@ -25,12 +27,12 @@ public class StockPotRecipe extends BaseRecipe<RecipeWrapper> implements Cooking
     public final NonNullList<Ingredient> mainInput;
     public final NonNullList<Ingredient> secondaryInput;
 
-    public StockPotRecipe(ResourceLocation id, int maxCookingTime, Ingredient container, NonNullList<Ingredient> mainInput, NonNullList<Ingredient> secondaryInput, ItemStack output) {
-        super(id, output);
+    public StockPotRecipe(int maxCookingTime, Ingredient container, NonNullList<Ingredient> mainInput, NonNullList<Ingredient> secondaryInput, ItemStack output) {
+        super(output);
         this.maxCookingTime = maxCookingTime;
         this.container = container;
-        this.mainInput = mainInput;
-        this.secondaryInput = secondaryInput;
+        this.mainInput = padIngredients(mainInput, MAIN_INPUT_SLOTS.length);
+        this.secondaryInput = padIngredients(secondaryInput, SECONDARY_INPUT_SLOTS.length);
     }
 
     @Override
@@ -48,7 +50,7 @@ public class StockPotRecipe extends BaseRecipe<RecipeWrapper> implements Cooking
     }
 
     @Override
-    public ItemStack assemble(RecipeWrapper pContainer, RegistryAccess pRegistryAccess) {
+    public ItemStack assemble(RecipeWrapper pContainer, HolderLookup.Provider pRegistryAccess) {
         ItemStack output = this.output.copy();
         int count = output.getCount();
         int multiple = Math.min(pContainer.getItem(CONTAINER).getMaxStackSize(), output.getMaxStackSize()) / count;
@@ -61,7 +63,7 @@ public class StockPotRecipe extends BaseRecipe<RecipeWrapper> implements Cooking
         return output.copyWithCount(count * multiple);
     }
 
-    public ItemStack assemble(StockPotBlockEntity pContainer, RegistryAccess pRegistryAccess) {
+    public ItemStack assemble(StockPotBlockEntity pContainer, HolderLookup.Provider pRegistryAccess) {
         ItemStack output = this.output.copy();
         int count = output.getCount();
         int multiple = Math.min(pContainer.getMaxStackSize(), output.getMaxStackSize()) / count;
@@ -137,37 +139,32 @@ public class StockPotRecipe extends BaseRecipe<RecipeWrapper> implements Cooking
     }
 
     public static class Serializer extends BaseRecipeSerializer<StockPotRecipe> {
+        private static final MapCodec<StockPotRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Codec.INT.fieldOf("cookingTime").forGetter(recipe -> recipe.maxCookingTime),
+            OPTIONAL_INGREDIENT_CODEC.optionalFieldOf("container", Ingredient.EMPTY).forGetter(recipe -> recipe.container),
+            INGREDIENT_LIST_CODEC.fieldOf("mainInput").forGetter(recipe -> recipe.mainInput),
+            INGREDIENT_LIST_CODEC.optionalFieldOf("secondaryInput",
+                NonNullList.withSize(SECONDARY_INPUT_SLOTS.length, Ingredient.EMPTY)).forGetter(recipe -> recipe.secondaryInput),
+            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
+        ).apply(instance, StockPotRecipe::new));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, StockPotRecipe> STREAM_CODEC =
+            StreamCodec.composite(
+                ByteBufCodecs.INT, recipe -> recipe.maxCookingTime,
+                Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.container,
+                INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.mainInput,
+                INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.secondaryInput,
+                ItemStack.STREAM_CODEC, recipe -> recipe.output,
+                StockPotRecipe::new);
+
         @Override
-        public StockPotRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
-            return new StockPotRecipe(
-                    pRecipeId,
-                    this.getCookingTime(pSerializedRecipe),
-                    this.getContainer(pSerializedRecipe),
-                    this.getMainInput(pSerializedRecipe, MAIN_INPUT_SLOTS.length),
-                    this.getSecondaryInput(pSerializedRecipe, SECONDARY_INPUT_SLOTS.length),
-                    this.getOutput(pSerializedRecipe)
-            );
+        public MapCodec<StockPotRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public @Nullable StockPotRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
-            return new StockPotRecipe(
-                    pRecipeId,
-                    this.getCookingTime(pBuffer),
-                    this.getContainer(pBuffer),
-                    this.getMainInput(pBuffer, MAIN_INPUT_SLOTS.length),
-                    this.getSecondaryInput(pBuffer, SECONDARY_INPUT_SLOTS.length),
-                    this.getOutput(pBuffer)
-            );
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf pBuffer, StockPotRecipe pRecipe) {
-            this.toCookingTime(pBuffer, pRecipe.maxCookingTime);
-            this.toContainer(pBuffer, pRecipe.container);
-            this.toMainInput(pBuffer, pRecipe.mainInput);
-            this.toSecondaryInput(pBuffer, pRecipe.secondaryInput);
-            this.toOutput(pBuffer, pRecipe.output);
+        public StreamCodec<RegistryFriendlyByteBuf, StockPotRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

@@ -1,0 +1,36 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "tag": "c:fruits/pomelo"
+  },
+  "output": {
+    "count": 4,
+    "id": "plerocottage:pomelo_wedge"
+  },
+  "outgrowths": [
+    {
+      "item": {
+        "id": "plerocottage:pomelo_wedge",
+        "count": 1
+      },
+      "chance": 0.5
+    },
+    {
+      "item": {
+        "id": "plerocottage:pomelo_wedge",
+        "count": 1
+      },
+      "chance": 0.25
+    },
+    {
+      "item": {
+        "id": "plerocottage:pomelo_seeds",
+        "count": 1
+      },
+      "chance": 1.0
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}

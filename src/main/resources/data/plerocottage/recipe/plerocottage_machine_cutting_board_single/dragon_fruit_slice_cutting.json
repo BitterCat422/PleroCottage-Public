@@ -1,0 +1,13 @@
+{
+  "type": "plerocottage:cutting_board_single",
+  "input": {
+    "tag": "c:fruits/dragonfruit"
+  },
+  "output": {
+    "count": 3,
+    "id": "plerocottage:dragon_fruit_slices"
+  },
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}

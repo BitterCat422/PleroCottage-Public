@@ -47,9 +47,9 @@ public class ModChestBoat extends ChestBoat {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(DATA_WOOD, WoodSetContent.all().isEmpty() ? "coconut_tree" : WoodSetContent.all().get(0).name());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_WOOD, WoodSetContent.all().isEmpty() ? "coconut_tree" : WoodSetContent.all().get(0).name());
     }
 
     public String getWoodName() {

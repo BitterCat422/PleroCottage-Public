@@ -1,29 +1,30 @@
 package net.bittercat.plerocottage.events;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.List;
 
 import net.bittercat.plerocottage.content.effects.MobEffectContent;
 import net.bittercat.plerocottage.content.plants.DoubleCrops;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
-@Mod.EventBusSubscriber(modid = "plerocottage")
+@EventBusSubscriber(modid = "plerocottage")
 public final class AdvancementEvents {
     private static final ResourceLocation LYCOPERSICON =
-        new ResourceLocation("plerocottage", "lycopersicon");
+        ResourceLocation.fromNamespaceAndPath("plerocottage", "lycopersicon");
     private static final ResourceLocation AN_INSANE_COCKTAIL =
-        new ResourceLocation("plerocottage", "an_insane_cocktail");
-    private static final List<RegistryObject<MobEffect>> REQUIRED_FRUIT_EFFECTS = List.of(
+        ResourceLocation.fromNamespaceAndPath("plerocottage", "an_insane_cocktail");
+    private static final List<DeferredHolder<MobEffect, MobEffect>> REQUIRED_FRUIT_EFFECTS = List.of(
         MobEffectContent.ROSA_HEDGE,
         MobEffectContent.RUTIN_LIMONENE,
         MobEffectContent.BURSTING_BERRY,
@@ -47,9 +48,7 @@ public final class AdvancementEvents {
     }
 
     public static void clearFruitEffects(LivingEntity entity) {
-        REQUIRED_FRUIT_EFFECTS.stream()
-            .map(RegistryObject::get)
-            .forEach(entity::removeEffect);
+        REQUIRED_FRUIT_EFFECTS.forEach(entity::removeEffect);
     }
 
     @SubscribeEvent
@@ -69,7 +68,6 @@ public final class AdvancementEvents {
         }
 
         boolean hasAllEffects = REQUIRED_FRUIT_EFFECTS.stream()
-            .map(RegistryObject::get)
             .allMatch(player::hasEffect);
         if (hasAllEffects) {
             award(player, AN_INSANE_COCKTAIL);
@@ -77,7 +75,7 @@ public final class AdvancementEvents {
     }
 
     private static void award(ServerPlayer player, ResourceLocation id) {
-        Advancement advancement = player.server.getAdvancements().getAdvancement(id);
+        AdvancementHolder advancement = player.server.getAdvancements().get(id);
         if (advancement == null) {
             return;
         }

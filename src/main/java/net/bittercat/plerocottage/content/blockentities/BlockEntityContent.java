@@ -34,101 +34,101 @@ import net.bittercat.plerocottage.content.plants.Coconuts;
 import net.bittercat.plerocottage.wood.WoodSet;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class BlockEntityContent {
     public static void bootstrap() {
     }
 
-    public static final RegistryObject<BlockEntityType<ColoredShulkerBoxBlockEntity>> COLORED_SHULKER_BOX =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ColoredShulkerBoxBlockEntity>> COLORED_SHULKER_BOX =
         BlockEntityRegistry.BLOCK_ENTITIES.register("colored_shulker_box", () -> BlockEntityType.Builder
             .of(ColoredShulkerBoxBlockEntity::new, ColoredDecorationContent.shulkerBoxes()).build(null));
 
-    public static final RegistryObject<BlockEntityType<ColoredBedBlockEntity>> COLORED_BED =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ColoredBedBlockEntity>> COLORED_BED =
         BlockEntityRegistry.BLOCK_ENTITIES.register("colored_bed", () -> BlockEntityType.Builder
             .of(ColoredBedBlockEntity::new, ColoredDecorationContent.beds()).build(null));
 
-    public static final RegistryObject<BlockEntityType<StaticFoodDisplayBlockEntity>> STATIC_FOOD_DISPLAY =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StaticFoodDisplayBlockEntity>> STATIC_FOOD_DISPLAY =
         BlockEntityRegistry.BLOCK_ENTITIES.register("static_food_display", () -> BlockEntityType.Builder
             .of(StaticFoodDisplayBlockEntity::new, allStaticFoodBlocks())
             .build(null));
 
-    public static final RegistryObject<BlockEntityType<BowlBlockEntity>> BOWL =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BowlBlockEntity>> BOWL =
         BlockEntityRegistry.BLOCK_ENTITIES.register("bowl", () -> BlockEntityType.Builder
             .of(BowlBlockEntity::new, MarbleContent.BOWL.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<PlateBlockEntity>> PLATE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlateBlockEntity>> PLATE =
         BlockEntityRegistry.BLOCK_ENTITIES.register("plate", () -> BlockEntityType.Builder
             .of(PlateBlockEntity::new, PlateContent.PLATE.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<HayNestBlockEntity>> HAY_NEST =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HayNestBlockEntity>> HAY_NEST =
         BlockEntityRegistry.BLOCK_ENTITIES.register("hay_nest", () -> BlockEntityType.Builder
             .of(HayNestBlockEntity::new, CoreContent.HAY_NEST.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<EggIncubatorBlockEntity>> EGG_INCUBATOR =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EggIncubatorBlockEntity>> EGG_INCUBATOR =
         BlockEntityRegistry.BLOCK_ENTITIES.register("egg_incubator", () -> BlockEntityType.Builder
             .of(EggIncubatorBlockEntity::new, CoreContent.EGG_INCUBATOR.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<FurnitureBlockEntity.Cabinet>> CABINET =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FurnitureBlockEntity.Cabinet>> CABINET =
         BlockEntityRegistry.BLOCK_ENTITIES.register("cabinet", () -> BlockEntityType.Builder
             .of(FurnitureBlockEntity.Cabinet::new, FurnitureContent.cabinets()).build(null));
-    public static final RegistryObject<BlockEntityType<FurnitureBlockEntity.Drawer>> DRAWER =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FurnitureBlockEntity.Drawer>> DRAWER =
         BlockEntityRegistry.BLOCK_ENTITIES.register("drawer", () -> BlockEntityType.Builder
             .of(FurnitureBlockEntity.Drawer::new, FurnitureContent.drawers()).build(null));
 
-    public static final RegistryObject<BlockEntityType<ModSignBlockEntity>> SIGN =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ModSignBlockEntity>> SIGN =
         BlockEntityRegistry.BLOCK_ENTITIES.register("sign", () -> BlockEntityType.Builder
             .of(ModSignBlockEntity::new, signBlocks(false))
             .build(null));
 
-    public static final RegistryObject<BlockEntityType<ModHangingSignBlockEntity>> HANGING_SIGN =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ModHangingSignBlockEntity>> HANGING_SIGN =
         BlockEntityRegistry.BLOCK_ENTITIES.register("hanging_sign", () -> BlockEntityType.Builder
             .of(ModHangingSignBlockEntity::new, signBlocks(true))
             .build(null));
 
-    public static final RegistryObject<BlockEntityType<YoungCoconutsBlockEntity>> YOUNG_COCONUTS =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<YoungCoconutsBlockEntity>> YOUNG_COCONUTS =
         BlockEntityRegistry.BLOCK_ENTITIES.register("young_coconuts", () -> BlockEntityType.Builder
             .of(YoungCoconutsBlockEntity::new, Coconuts.YOUNG_COCONUTS.get())
             .build(null));
 
-    public static final RegistryObject<BlockEntityType<HalfOfCoconutBlockEntity>> HALF_OF_COCONUT_BLOCK =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HalfOfCoconutBlockEntity>> HALF_OF_COCONUT_BLOCK =
         BlockEntityRegistry.BLOCK_ENTITIES.register("half_of_coconut_block", () -> BlockEntityType.Builder
             .of(HalfOfCoconutBlockEntity::new, Coconuts.HALF_OF_COCONUT_BLOCK.get())
             .build(null));
 
-    private static final Map<Block, RegistryObject<BlockEntityType<BananaBlockEntity>>> BANANA_TYPES =
+    private static final Map<Block, DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>>> BANANA_TYPES =
         new LinkedHashMap<>();
 
-    public static final RegistryObject<BlockEntityType<BananaBlockEntity>> BANANA_FROND =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>> BANANA_FROND =
         banana("banana_frond", Bananas.FROND);
 
-    public static final RegistryObject<BlockEntityType<BananaBlockEntity>> BANANA_CROWN =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>> BANANA_CROWN =
         banana("banana_crown", Bananas.CROWN);
 
-    public static final RegistryObject<BlockEntityType<BananaBlockEntity>> BANANA_SAPLING =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>> BANANA_SAPLING =
         banana("banana_frond_sapling", Bananas.SAPLING);
 
-    public static final RegistryObject<BlockEntityType<BananaBlockEntity>> BANANA_TREE_BUNCH =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>> BANANA_TREE_BUNCH =
         banana("banana_tree_bunch", Bananas.TREE_BUNCH);
 
-    public static final RegistryObject<BlockEntityType<BananaBlockEntity>> BANANA_BUNCH =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>> BANANA_BUNCH =
         banana("banana_bunch", Bananas.BUNCH);
 
     private BlockEntityContent() {
     }
 
     public static BlockEntityType<? extends BananaBlockEntity> bananaType(Block block) {
-        RegistryObject<BlockEntityType<BananaBlockEntity>> type = BANANA_TYPES.get(block);
+        DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>> type = BANANA_TYPES.get(block);
         if (type == null) {
             throw new IllegalStateException("没有登记方块实体类型的香蕉方块：" + block);
         }
         return type.get();
     }
 
-    private static RegistryObject<BlockEntityType<BananaBlockEntity>> banana(String name,
+    private static DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>> banana(String name,
                                                                              Supplier<? extends Block> block) {
 
-        List<RegistryObject<BlockEntityType<BananaBlockEntity>>> holder = new ArrayList<>(1);
+        List<DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaBlockEntity>>> holder = new ArrayList<>(1);
         holder.add(BlockEntityRegistry.BLOCK_ENTITIES.register(name, () -> {
             Block value = block.get();
             BANANA_TYPES.put(value, holder.get(0));

@@ -61,7 +61,7 @@ public class StructureTemplateFeature extends Feature<StructureTemplateFeatureCo
             .setRandom(random)
             .setIgnoreEntities(false)
             .addProcessor(new BlockIgnoreProcessor(
-                config.ignoredBlocks().stream().map(Holder::get).toList()))
+                config.ignoredBlocks().stream().map(Holder::value).toList()))
             .addProcessor(KEEP_EXISTING_BLOCKS);
 
         StructureTemplateManager templates = level.getLevel().getServer().getStructureManager();

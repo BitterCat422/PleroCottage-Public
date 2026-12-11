@@ -1,8 +1,0 @@
-{
-  "parent": "plerocottage:custom/banana_shake_content",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "0": "plerocottage:block/banana_shake",
-    "particle": "plerocottage:block/banana_shake"
-  }
-}

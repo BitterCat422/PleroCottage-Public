@@ -12,8 +12,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.StockPotBlockEntity;
 import net.bittercat.plerocottage.machine.menus.StockPotMenu;
@@ -73,8 +73,8 @@ public class StockPotScreen extends BaseMachineScreen<StockPotMenu> implements R
     );
     private boolean widthTooNarrow;
     private ImageButton recipeBookButton;
-    private ImageButton startButton;
-    private ImageButton stopButton;
+    private SpriteButton startButton;
+    private SpriteButton stopButton;
     private Rect2i recipeBookRect;
     private Rect2i containerRect;
     private Rect2i outputRect;
@@ -97,10 +97,7 @@ public class StockPotScreen extends BaseMachineScreen<StockPotMenu> implements R
                 this.height / 2 - 49,
                 20,
                 18,
-                0,
-                0,
-                19,
-                new ResourceLocation("textures/gui/recipe_button.png"),
+                RecipeBookComponent.RECIPE_BUTTON_SPRITES,
                 button -> {
                     this.recipeBookComponent.toggleVisibility();
                     this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
@@ -110,15 +107,18 @@ public class StockPotScreen extends BaseMachineScreen<StockPotMenu> implements R
         this.addWidget(this.recipeBookComponent);
         this.setInitialFocus(this.recipeBookComponent);
         this.startButton =
-                new ImageButton(
+                new SpriteButton(
                         this.leftPos + 1,
                         this.topPos + 10,
                         BUTTON_WIDTH,
                         BUTTON_HEIGHT,
+                        STOCK_POT_GUI_WIDGET,
                         BUTTON_X_OFFSET,
                         BUTTON_Y_OFFSET,
-                        STOCK_POT_GUI_WIDGET,
-                        pButton -> {
+                        256,
+                        256,
+                        Component.empty(),
+                        () -> {
                             if (this.blockEntity.isOnStockPotHeatBlock()) {
                                 PleroCottageMachinePacket.sendToServer(new StockPotStartPacket(this.blockEntity.getBlockPos()));
                             } else {
@@ -170,15 +170,18 @@ public class StockPotScreen extends BaseMachineScreen<StockPotMenu> implements R
         );
         this.addRenderableOnly((gui, mouseX, mouseY, partialTick) -> this.renderInput(gui));
         this.stopButton =
-                new ImageButton(
+                new SpriteButton(
                         this.leftPos + 1,
                         this.topPos + 21,
                         RUNNING_WIDTH,
                         RUNNING_HEIGHT,
+                        STOCK_POT_GUI_WIDGET,
                         RUNNING_X_OFFSET,
                         RUNNING_Y_OFFSET,
-                        STOCK_POT_GUI_WIDGET,
-                        pButton -> {
+                        256,
+                        256,
+                        Component.empty(),
+                        () -> {
                             PleroCottageMachinePacket.sendToServer(new StockPotStopPacket(this.blockEntity.getBlockPos()));
                         }
                 ){
@@ -255,13 +258,13 @@ public class StockPotScreen extends BaseMachineScreen<StockPotMenu> implements R
     @Override
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         this.updateRecipeBookVisibility();
-        this.renderBackground(gui);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
+            this.renderBackground(gui, mouseX, mouseY, partialTick);
             this.renderBg(gui, partialTick, mouseX, mouseY);
             this.recipeBookComponent.render(gui, mouseX, mouseY, partialTick);
         } else {
-            this.recipeBookComponent.render(gui, mouseX, mouseY, partialTick);
             super.render(gui, mouseX, mouseY, partialTick);
+            this.recipeBookComponent.render(gui, mouseX, mouseY, partialTick);
             if (this.recipeBookButton.visible) {
                 this.recipeBookComponent.renderGhostRecipe(gui, this.leftPos, this.topPos, false, partialTick);
             }

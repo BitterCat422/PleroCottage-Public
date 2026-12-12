@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#minecraft:has_structure/end_city",
-  "features": "plerocottage:wild_blackcurrant_bush",
-  "step": "vegetal_decoration"
-}

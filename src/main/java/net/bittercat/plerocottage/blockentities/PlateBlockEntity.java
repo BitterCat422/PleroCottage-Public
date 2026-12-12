@@ -6,7 +6,6 @@ import net.bittercat.plerocottage.content.blockentities.BlockEntityContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -20,6 +19,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 
 public class PlateBlockEntity extends RandomizableContainerBlockEntity implements WorldlyContainer {
     private NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
@@ -33,16 +35,16 @@ public class PlateBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, registries);
+        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items);
     }
 
     @Override
@@ -51,8 +53,8 @@ public class PlateBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithFullMetadata(registries);
+    public CompoundTag getUpdateTag() {
+        return saveWithFullMetadata();
     }
 
     @Override
@@ -86,6 +88,11 @@ public class PlateBlockEntity extends RandomizableContainerBlockEntity implement
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return false; }
+
+    @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
+        return super.getCapability(capability, side);
+    }
 
     @Override
     public void setChanged() {

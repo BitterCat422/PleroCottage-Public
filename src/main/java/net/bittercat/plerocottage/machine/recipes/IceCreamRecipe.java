@@ -1,21 +1,19 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidStack;
 import net.bittercat.plerocottage.machine.blockentities.IceCreamMachineBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.init.RecipeRegistry;
+import org.jetbrains.annotations.Nullable;
 
 import static net.bittercat.plerocottage.machine.blockentities.IceCreamMachineBlockEntity.*;
 
@@ -25,16 +23,16 @@ public class IceCreamRecipe extends BaseRecipe<IceCreamMachineBlockEntity> imple
     public final Ingredient container;
     public final NonNullList<Ingredient> input;
 
-    public IceCreamRecipe(boolean isTowFlavor, FluidStack fluidStack, NonNullList<Ingredient> input, ItemStack output) {
-        this(isTowFlavor, fluidStack, Ingredient.EMPTY, input, output);
+    public IceCreamRecipe(ResourceLocation id, boolean isTowFlavor, FluidStack fluidStack, NonNullList<Ingredient> input, ItemStack output) {
+        this(id, isTowFlavor, fluidStack, Ingredient.EMPTY, input, output);
     }
 
-    public IceCreamRecipe(boolean isTowFlavor, FluidStack fluidStack, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
-        super(output);
+    public IceCreamRecipe(ResourceLocation id, boolean isTowFlavor, FluidStack fluidStack, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
+        super(id, output);
         this.isTowFlavor = isTowFlavor;
         this.fluidStack = fluidStack;
         this.container = container;
-        this.input = padIngredients(input, MATERIAL_SLOTS.length);
+        this.input = input;
     }
 
     @Override
@@ -87,30 +85,38 @@ public class IceCreamRecipe extends BaseRecipe<IceCreamMachineBlockEntity> imple
     }
 
     public static class Serializer extends BaseRecipeSerializer<IceCreamRecipe> {
-        private static final MapCodec<IceCreamRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.BOOL.fieldOf("two_flavor").forGetter(recipe -> recipe.isTowFlavor),
-            FluidStack.CODEC.fieldOf("fluid").forGetter(recipe -> recipe.fluidStack),
-            Ingredient.CODEC_NONEMPTY.fieldOf("container").forGetter(recipe -> recipe.container),
-            INGREDIENT_LIST_CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
-            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
-        ).apply(instance, IceCreamRecipe::new));
-
-        private static final StreamCodec<RegistryFriendlyByteBuf, IceCreamRecipe> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, recipe -> recipe.isTowFlavor,
-            FluidStack.STREAM_CODEC, recipe -> recipe.fluidStack,
-            Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.container,
-            INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.input,
-            ItemStack.STREAM_CODEC, recipe -> recipe.output,
-            IceCreamRecipe::new);
-
         @Override
-        public MapCodec<IceCreamRecipe> codec() {
-            return CODEC;
+        public IceCreamRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
+            NonNullList<Ingredient> input = this.getInput(pSerializedRecipe, MATERIAL_SLOTS.length);
+            return new IceCreamRecipe(
+                    pRecipeId,
+                    !input.get(1).isEmpty(),
+                    this.getFluidStack(pSerializedRecipe),
+                    this.getContainer(pSerializedRecipe),
+                    input,
+                    this.getOutput(pSerializedRecipe)
+            );
         }
 
         @Override
-        public StreamCodec<RegistryFriendlyByteBuf, IceCreamRecipe> streamCodec() {
-            return STREAM_CODEC;
+        public @Nullable IceCreamRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
+            return new IceCreamRecipe(
+                    pRecipeId,
+                    this.getBoolean(pBuffer),
+                    this.getFluidStack(pBuffer),
+                    this.getContainer(pBuffer),
+                    this.getInput(pBuffer, MATERIAL_SLOTS.length),
+                    this.getOutput(pBuffer)
+            );
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf pBuffer, IceCreamRecipe pRecipe) {
+            this.toBoolean(pBuffer, pRecipe.isTowFlavor);
+            this.toFluidStack(pBuffer, pRecipe.fluidStack);
+            this.toContainer(pBuffer, pRecipe.container);
+            this.toInput(pBuffer, pRecipe.input);
+            this.toOutput(pBuffer, pRecipe.output);
         }
     }
 }

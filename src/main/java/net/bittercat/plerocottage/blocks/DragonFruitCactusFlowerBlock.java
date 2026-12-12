@@ -66,7 +66,7 @@ public class DragonFruitCactusFlowerBlock extends Block implements BonemealableB
             l.setBlock(p, DragonFruits.CROP.get().defaultBlockState(), 3);
         }
     }
-    @Override public boolean isValidBonemealTarget(LevelReader l, BlockPos p, BlockState s) {
+    @Override public boolean isValidBonemealTarget(LevelReader l, BlockPos p, BlockState s, boolean c) {
         return !s.getValue(PERSISTENT) && onCactus(l, p);
     }
     @Override public boolean isBonemealSuccess(Level l, RandomSource r, BlockPos p, BlockState s) { return true; }

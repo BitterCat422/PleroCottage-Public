@@ -77,7 +77,7 @@ public record DisplayModelResources(ResourceLocation model, ResourceLocation ani
     }
 
     private static ResourceLocation resource(String path) {
-        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, path);
+        return new ResourceLocation(PleroCottage.MODID, path);
     }
 
     private static Composition composition(String modelName, DisplayModelResources bowl) {

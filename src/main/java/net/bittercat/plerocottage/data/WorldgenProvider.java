@@ -12,15 +12,13 @@ import net.minecraft.resources.RegistryOps;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.worldgen.WorldGenRegistry;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistrySetBuilder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
+import net.minecraftforge.common.data.DatapackBuiltinEntriesProvider;
 
 public final class WorldgenProvider extends DatapackBuiltinEntriesProvider {
 
@@ -42,12 +40,13 @@ public final class WorldgenProvider extends DatapackBuiltinEntriesProvider {
         List<CompletableFuture<?>> writes = new ArrayList<>();
         writes.add(super.run(cachedOutput));
 
-        var ops = RegistryOps.create(JsonOps.INSTANCE,
-            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        var ops = RegistryOps.create(JsonOps.INSTANCE, registries.join());
         WorldGenRegistry.registerAdditionalPlacements((name, placement) -> {
             var feature = WorldGenRegistry.configuredKey(name).location();
             JsonElement modifiers = PlacementModifier.CODEC.listOf().encodeStart(ops, placement)
-                .getOrThrow(error -> new IllegalStateException("无法编码放置特征 " + feature + "：" + error));
+                .getOrThrow(false, error -> {
+                    throw new IllegalStateException("无法编码放置特征 " + feature + "：" + error);
+                });
             JsonObject json = new JsonObject();
             json.addProperty("feature", feature.toString());
             json.add("placement", modifiers);

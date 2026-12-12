@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import java.util.Arrays;
 
 final class BakedQuadHelper {
-    private static final int INTS_PER_VERTEX = DefaultVertexFormat.BLOCK.getVertexSize() / 4;
+    private static final int INTS_PER_VERTEX = DefaultVertexFormat.BLOCK.getIntegerSize();
     private static final int UV_OFFSET = 4;
 
     private BakedQuadHelper() {

@@ -25,6 +25,6 @@ public class BananaFrondSaplingGeoModel extends GeoModel<BananaBlockEntity> {
     }
 
     private static ResourceLocation resource(String path) {
-        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, path);
+        return new ResourceLocation(PleroCottage.MODID, path);
     }
 }

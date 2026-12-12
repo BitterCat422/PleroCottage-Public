@@ -1,20 +1,19 @@
 package net.bittercat.plerocottage.init;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.bittercat.plerocottage.PleroCottage;
 import net.minecraft.core.particles.ParticleType;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 import net.minecraft.core.particles.SimpleParticleType;
 
 public final class ParticleTypeRegistry {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
-        DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, PleroCottage.MODID);
+        DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, PleroCottage.MODID);
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPE = PARTICLE_TYPES;
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> COSY_STEAM =
+    public static final RegistryObject<SimpleParticleType> COSY_STEAM =
         PARTICLE_TYPES.register("cosy_steam", () -> new SimpleParticleType(true));
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> OIL_SPLASH =
+    public static final RegistryObject<SimpleParticleType> OIL_SPLASH =
         PARTICLE_TYPES.register("oil_splash", () -> new SimpleParticleType(false));
 
     private ParticleTypeRegistry() {

@@ -23,8 +23,6 @@ import net.bittercat.plerocottage.content.building.BuildingBlockContent;
 import net.bittercat.plerocottage.content.building.ColoredDecorationContent;
 import net.bittercat.plerocottage.content.equipment.EquipmentContent;
 import net.bittercat.plerocottage.content.items.OrdinaryItemContent;
-import net.bittercat.plerocottage.content.food.FoodContent;
-import net.bittercat.plerocottage.content.food.FoodDefinition;
 import net.bittercat.plerocottage.wood.WoodSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.HolderLookup;
@@ -37,7 +35,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraftforge.common.data.ExistingFileHelper;
 
 public final class ItemTagProvider extends ItemTagsProvider {
 
@@ -51,24 +49,24 @@ public final class ItemTagProvider extends ItemTagsProvider {
     public static final TagKey<Item> SAND_SEEDS = seedTip("sand_seeds");
 
     public static final TagKey<Item> STRIPPED_WOOD =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "stripped_woods"));
+        ItemTags.create(new ResourceLocation("forge", "stripped_wood"));
 
     public static final TagKey<Item> MOD_STRIPPED_WOOD =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "stripped_wood"));
+        ItemTags.create(new ResourceLocation(PleroCottage.MODID, "stripped_wood"));
     public static final TagKey<Item> WALLPAPER_BLOCK =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "wallpaper_block"));
+        ItemTags.create(new ResourceLocation(PleroCottage.MODID, "wallpaper_block"));
     public static final TagKey<Item> PANELLED_WALLPAPER_BLOCK =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "panelled_wallpaper_block"));
+        ItemTags.create(new ResourceLocation(PleroCottage.MODID, "panelled_wallpaper_block"));
     public static final TagKey<Item> ALL_WALLPAPER_BLOCK =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "all_wallpaper_block"));
+        ItemTags.create(new ResourceLocation(PleroCottage.MODID, "all_wallpaper_block"));
     public static final TagKey<Item> SHULKER_BOXES =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "shulker_boxes"));
+        ItemTags.create(new ResourceLocation(PleroCottage.MODID, "shulker_boxes"));
     private static final TagKey<Item> SICKLES =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "tools/sickles"));
+        ItemTags.create(new ResourceLocation(PleroCottage.MODID, "tools/sickles"));
     private static final TagKey<Item> SICKLES_3X =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "tools/sickles_3x"));
+        ItemTags.create(new ResourceLocation(PleroCottage.MODID, "tools/sickles_3x"));
     private static final TagKey<Item> SICKLES_5X =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "tools/sickles_5x"));
+        ItemTags.create(new ResourceLocation(PleroCottage.MODID, "tools/sickles_5x"));
 
     public ItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
                                CompletableFuture<TagsProvider.TagLookup<Block>> blockTags,
@@ -77,7 +75,7 @@ public final class ItemTagProvider extends ItemTagsProvider {
     }
 
     private static TagKey<Item> seedTip(String name) {
-        return ItemTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "seeds/" + name));
+        return ItemTags.create(new ResourceLocation(PleroCottage.MODID, "seeds/" + name));
     }
 
     @Override
@@ -90,11 +88,6 @@ public final class ItemTagProvider extends ItemTagsProvider {
             }
         }
         var wallpaperTag = tag(WALLPAPER_BLOCK);
-        for (FoodDefinition definition : FoodDefinition.all()) {
-            if (definition.meat()) {
-                tag(ItemTags.WOLF_FOOD).add(FoodContent.item(definition.name()).get());
-            }
-        }
         var panelledTag = tag(PANELLED_WALLPAPER_BLOCK);
         for (var family : BuildingBlockContent.all().values()) {
             for (var block : family.entrySet()) {
@@ -133,8 +126,8 @@ public final class ItemTagProvider extends ItemTagsProvider {
             Item fruit = plant.fruitItem();
             String fruitTag = plant.fruitTagName();
             if (fruitTag != null) {
-                tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/fruit"))).add(fruit);
-                addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/" + fruitTag), fruit);
+                tag(ItemTags.create(new ResourceLocation("forge", "fruits"))).add(fruit);
+                addClassifiedItem(new ResourceLocation("forge", "fruits/" + fruitTag), fruit);
             }
             Item sapling = plant.saplingItem();
             if (sapling != null && plant != Trees.ELDERBERRY_TREE) {
@@ -152,8 +145,8 @@ public final class ItemTagProvider extends ItemTagsProvider {
             if (bush.settings().rareDrop() != null) {
                 Item rareFruit = bush.settings().rareDrop().get();
                 ResourceLocation rareName = BuiltInRegistries.ITEM.getKey(rareFruit);
-                tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/fruit"))).add(rareFruit);
-                addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/" + rareName.getPath()), rareFruit);
+                tag(ItemTags.create(new ResourceLocation("forge", "fruits"))).add(rareFruit);
+                addClassifiedItem(new ResourceLocation("forge", "fruits/" + rareName.getPath()), rareFruit);
             }
             
             Item planting = bush.plantingItem().get();
@@ -162,9 +155,9 @@ public final class ItemTagProvider extends ItemTagsProvider {
             }
         }
         if (!bushSeeds.isEmpty()) {
-            tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"))).add(bushSeeds.toArray(Item[]::new));
+            tag(ItemTags.create(new ResourceLocation("forge", "seeds"))).add(bushSeeds.toArray(Item[]::new));
         }
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"))).add(
+        tag(ItemTags.create(new ResourceLocation("forge", "seeds"))).add(
             Trees.FIG_TREE.saplingItem(),
             Trees.APPLE_TREE.saplingItem(),
             Trees.ORANGE_TREE.saplingItem(),
@@ -183,10 +176,10 @@ public final class ItemTagProvider extends ItemTagsProvider {
             Trees.APRICOT_TREE.saplingItem(),
             Trees.DURIAN_TREE.saplingItem());
 
-        ResourceLocation bellPepper = ResourceLocation.fromNamespaceAndPath("c", "vegetables/bell_pepper");
-        addClassifiedTag(bellPepper, ResourceLocation.fromNamespaceAndPath("c", "vegetables/green_bell_pepper"));
-        addClassifiedTag(bellPepper, ResourceLocation.fromNamespaceAndPath("c", "vegetables/red_bell_pepper"));
-        addClassifiedTag(bellPepper, ResourceLocation.fromNamespaceAndPath("c", "vegetables/yellow_bell_pepper"));
+        ResourceLocation bellPepper = new ResourceLocation("forge", "vegetables/bell_pepper");
+        addClassifiedTag(bellPepper, new ResourceLocation("forge", "vegetables/green_bell_pepper"));
+        addClassifiedTag(bellPepper, new ResourceLocation("forge", "vegetables/red_bell_pepper"));
+        addClassifiedTag(bellPepper, new ResourceLocation("forge", "vegetables/yellow_bell_pepper"));
 
         for (Crops.Crop crop : Crops.entries()) {
             for (TagKey<Item> harvestTag : crop.harvestTags()) {
@@ -196,15 +189,15 @@ public final class ItemTagProvider extends ItemTagsProvider {
                 tag(seedTag).add(crop.seed().get());
             }
         }
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"))).add(Corns.CORN_SEED.get());
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable"))).add(Corns.CORN.get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "vegetables/corn"), Corns.CORN.get());
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "tea_leaves")))
+        tag(ItemTags.create(new ResourceLocation("forge", "seeds"))).add(Corns.CORN_SEED.get());
+        tag(ItemTags.create(new ResourceLocation("forge", "vegetables"))).add(Corns.CORN.get());
+        addClassifiedItem(new ResourceLocation("forge", "vegetables/corn"), Corns.CORN.get());
+        tag(ItemTags.create(new ResourceLocation("forge", "tea_leaves")))
             .add(Bushes.TEA_TREE.fruitItem(), OrdinaryItemContent.GREEN_TEA_LEAVES.get(),
                 OrdinaryItemContent.BLACK_TEA_LEAVES.get());
         addClassifiedItem(Melons.FRUIT_TAG.location(), Melons.HAMIMELON_ITEM.get());
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/fruit"))).add(Melons.HAMIMELON_ITEM.get());
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"))).add(Melons.HAMIMELON_SEED.get());
+        tag(ItemTags.create(new ResourceLocation("forge", "fruits"))).add(Melons.HAMIMELON_ITEM.get());
+        tag(ItemTags.create(new ResourceLocation("forge", "seeds"))).add(Melons.HAMIMELON_SEED.get());
         tag(Melons.SEED_TAG).add(Melons.HAMIMELON_SEED.get());
 
         for (DoubleCrops.Entry crop : DoubleCrops.entries()) {
@@ -239,7 +232,7 @@ public final class ItemTagProvider extends ItemTagsProvider {
 
         for (WoodSet wood : WoodSetContent.all()) {
             var logs = tag(ItemTags.create(
-                ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, wood.name() + "_logs")));
+                new ResourceLocation(PleroCottage.MODID, wood.name() + "_logs")));
             if (wood.stalkStyle()) {
                 logs.add(wood.log().get().asItem(), wood.strippedLog().get().asItem());
                 tag(MOD_STRIPPED_WOOD).add(wood.strippedLog().get().asItem());
@@ -254,15 +247,7 @@ public final class ItemTagProvider extends ItemTagsProvider {
             tag(ItemTags.CHEST_BOATS).add(wood.chestVehicleItem().get());
         }
         tag(STRIPPED_WOOD).addTag(MOD_STRIPPED_WOOD);
-        tag(NORMAL_DIRT_SEEDS);
-        tag(NORMAL_FARMLAND_SEEDS);
-        tag(SPECIAL_SEEDS);
-        tag(VINE_SEEDS);
-        tag(BLACK_FARMLAND_SEEDS);
-        tag(WATER_DIRT_SEEDS);
-        tag(END_SEEDS);
-        tag(SAND_SEEDS);
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds")))
+        tag(ItemTags.create(new ResourceLocation("forge", "seeds")))
             .addTag(NORMAL_DIRT_SEEDS)
             .addTag(NORMAL_FARMLAND_SEEDS)
             .addTag(SPECIAL_SEEDS)
@@ -280,42 +265,42 @@ public final class ItemTagProvider extends ItemTagsProvider {
         tag(SICKLES_5X).add(EquipmentContent.GOLDEN_SICKLE.get(),
             EquipmentContent.DIAMOND_SICKLE.get(), EquipmentContent.NETHERITE_SICKLE.get());
 
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/green_apple"), Trees.GREEN_APPLE.get());
-        addClassifiedTag(ResourceLocation.fromNamespaceAndPath("c", "fruits/apple"),
-            ResourceLocation.fromNamespaceAndPath("c", "fruits/green_apple"));
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/olive"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/green_apple"), Trees.GREEN_APPLE.get());
+        addClassifiedTag(new ResourceLocation("forge", "fruits/apple"),
+            new ResourceLocation("forge", "fruits/green_apple"));
+        addClassifiedItem(new ResourceLocation("forge", "fruits/olive"),
             Trees.OLIVE_TREE.harvest().rareFruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/black_olive"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/black_olive"),
             Trees.OLIVE_TREE.harvest().rareFruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/cherry"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/cherry"),
             Trees.CHERRIES_TREE.harvest().fruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/dragonfruit"), DragonFruits.FRUIT.get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/gold_kiwi"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/dragonfruit"), DragonFruits.FRUIT.get());
+        addClassifiedItem(new ResourceLocation("forge", "fruits/gold_kiwi"),
             Trees.KIWIFRUIT_TREE.harvest().rareFruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/grapefruit"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/grapefruit"),
             Trees.ORANGE_TREE.harvest().rareFruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/green_kiwi"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/green_kiwi"),
             Trees.KIWIFRUIT_TREE.harvest().fruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/green_olive"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/green_olive"),
             Trees.OLIVE_TREE.harvest().fruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/green_plum"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/green_plum"),
             Trees.APRICOT_TREE.harvest().rareFruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/lime"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/lime"),
             Trees.LEMON_TREE.harvest().rareFruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/plum"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/plum"),
             Trees.PEACH_TREE.harvest().rareFruit().get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/pomelo"),
+        addClassifiedItem(new ResourceLocation("forge", "fruits/pomelo"),
             Trees.YUZUMELO_TREE.harvest().fruit().get());
-        addClassifiedTag(ResourceLocation.fromNamespaceAndPath("c", "fruits/kiwi"),
-            ResourceLocation.fromNamespaceAndPath("c", "fruits/gold_kiwi"));
-        addClassifiedTag(ResourceLocation.fromNamespaceAndPath("c", "fruits/kiwi"),
-            ResourceLocation.fromNamespaceAndPath("c", "fruits/green_kiwi"));
+        addClassifiedTag(new ResourceLocation("forge", "fruits/kiwi"),
+            new ResourceLocation("forge", "fruits/gold_kiwi"));
+        addClassifiedTag(new ResourceLocation("forge", "fruits/kiwi"),
+            new ResourceLocation("forge", "fruits/green_kiwi"));
 
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/fruit"))).add(Coconuts.COCONUT_ITEM.get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/coconut"), Coconuts.COCONUT_ITEM.get());
+        tag(ItemTags.create(new ResourceLocation("forge", "fruits"))).add(Coconuts.COCONUT_ITEM.get());
+        addClassifiedItem(new ResourceLocation("forge", "fruits/coconut"), Coconuts.COCONUT_ITEM.get());
 
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/fruit"))).add(Bananas.BANANA.get());
-        addClassifiedItem(ResourceLocation.fromNamespaceAndPath("c", "fruits/banana"), Bananas.BANANA.get());
+        tag(ItemTags.create(new ResourceLocation("forge", "fruits"))).add(Bananas.BANANA.get());
+        addClassifiedItem(new ResourceLocation("forge", "fruits/banana"), Bananas.BANANA.get());
     }
 
     private void addClassifiedItem(ResourceLocation tagId, Item item) {
@@ -336,12 +321,12 @@ public final class ItemTagProvider extends ItemTagsProvider {
     }
 
     private static ResourceLocation cropsTag(ResourceLocation tagId) {
-        if (!tagId.getNamespace().equals("c")) {
+        if (!tagId.getNamespace().equals("forge")) {
             return null;
         }
         String path = tagId.getPath();
         if (path.startsWith("fruits/") || path.startsWith("vegetables/")) {
-            return ResourceLocation.fromNamespaceAndPath("c", "crops/" + path.substring(path.indexOf('/') + 1));
+            return new ResourceLocation("forge", "crops/" + path.substring(path.indexOf('/') + 1));
         }
         return null;
     }

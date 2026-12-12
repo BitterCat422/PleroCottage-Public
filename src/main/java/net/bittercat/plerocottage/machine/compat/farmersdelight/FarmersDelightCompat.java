@@ -1,6 +1,6 @@
 package net.bittercat.plerocottage.machine.compat.farmersdelight;
 
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 import net.bittercat.plerocottage.machine.PleroCottageMachineConfig;
 
 public class FarmersDelightCompat {

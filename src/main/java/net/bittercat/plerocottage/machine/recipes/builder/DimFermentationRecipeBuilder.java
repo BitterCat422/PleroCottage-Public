@@ -2,10 +2,9 @@ package net.bittercat.plerocottage.machine.recipes.builder;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.bittercat.plerocottage.machine.recipes.DimFermentationRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.bittercat.plerocottage.init.RecipeRegistry;
 
 public class DimFermentationRecipeBuilder extends BaseFermentationRecipeBuilder {
     public DimFermentationRecipeBuilder(int cookingTime, NonNullList<Ingredient> input, Item output) {
@@ -17,12 +16,12 @@ public class DimFermentationRecipeBuilder extends BaseFermentationRecipeBuilder 
     }
 
     @Override
-    public String getRecipePath() {
-        return "dim_fermentation/";
+    public RecipeSerializer<?> getRecipeSerializer() {
+        return RecipeRegistry.DIM_FERMENTATION_RECIPE_SERIALIZER.get();
     }
 
     @Override
-    public Recipe<?> createResult() {
-        return new DimFermentationRecipe(this.maxCookingTime, this.container, this.input, new ItemStack(this.output));
+    public String getRecipePath() {
+        return "dim_fermentation/";
     }
 }

@@ -20,7 +20,7 @@ import net.bittercat.plerocottage.init.ItemRegistry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class BuildingBlockContent {
     private static final List<String> COLORS = List.of(
@@ -28,7 +28,7 @@ public final class BuildingBlockContent {
         "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink",
         "snow", "lavender", "turquoise");
     private static final List<String> DYED_COLORS = List.of("snow", "lavender", "turquoise");
-    private static final Map<String, Map<String, DeferredHolder<Block, Block>>> BLOCKS = new LinkedHashMap<>();
+    private static final Map<String, Map<String, RegistryObject<Block>>> BLOCKS = new LinkedHashMap<>();
     private static boolean bootstrapped;
 
     private BuildingBlockContent() {
@@ -43,21 +43,21 @@ public final class BuildingBlockContent {
         registerWallpaperBlocks();
     }
 
-    public static DeferredHolder<Block, Block> block(String id) {
+    public static RegistryObject<Block> block(String id) {
         return BLOCKS.values().stream().map(map -> map.get(id)).filter(java.util.Objects::nonNull)
             .findFirst().orElseThrow(() -> new IllegalArgumentException("未知建筑方块：" + id));
     }
 
-    public static Map<String, Map<String, DeferredHolder<Block, Block>>> all() {
+    public static Map<String, Map<String, RegistryObject<Block>>> all() {
         return Map.copyOf(BLOCKS);
     }
 
     private static void registerDyeBlocks() {
         for (String color : DYED_COLORS) {
-            Map<String, DeferredHolder<Block, Block>> entries = new LinkedHashMap<>();
+            Map<String, RegistryObject<Block>> entries = new LinkedHashMap<>();
             registerDye(entries, color, "terracotta", ColoredTerracottaBlock::new);
             registerDye(entries, color, "glazed_terracotta", ColoredGlazedTerracottaBlock::new);
-            DeferredHolder<Block, Block> concrete = registerDye(entries, color, "concrete", ColoredConcreteBlock::new);
+            RegistryObject<Block> concrete = registerDye(entries, color, "concrete", ColoredConcreteBlock::new);
             registerDye(entries, color, "concrete_powder", () -> new ColoredConcretePowderBlock(concrete.get()));
             registerDye(entries, color, "glass", () -> new ColoredGlassBlock(mapColor(color)));
             registerDye(entries, color, color.equals("turquoise") ? "glasspane" : "glass_pane",
@@ -70,21 +70,21 @@ public final class BuildingBlockContent {
 
     private static void registerWallpaperBlocks() {
         for (String color : COLORS) {
-            Map<String, DeferredHolder<Block, Block>> entries = BLOCKS.computeIfAbsent(color,
+            Map<String, RegistryObject<Block>> entries = BLOCKS.computeIfAbsent(color,
                 ignored -> new LinkedHashMap<>());
             registerDye(entries, color, "wallpaper_block", WallpaperBlock::new);
             registerDye(entries, color, "panelled_wallpaper_block", WallpaperBlock::new);
         }
-        Map<String, DeferredHolder<Block, Block>> base = BLOCKS.computeIfAbsent("base",
+        Map<String, RegistryObject<Block>> base = BLOCKS.computeIfAbsent("base",
             ignored -> new LinkedHashMap<>());
         registerDye(base, "", "wallpaper_block", WallpaperBlock::new);
         registerDye(base, "", "panelled_wallpaper_block", WallpaperBlock::new);
     }
 
-    private static DeferredHolder<Block, Block> registerDye(Map<String, DeferredHolder<Block, Block>> entries, String color,
+    private static RegistryObject<Block> registerDye(Map<String, RegistryObject<Block>> entries, String color,
                                                       String suffix, java.util.function.Supplier<Block> factory) {
         String id = color.isEmpty() ? suffix : color + "_" + suffix;
-        DeferredHolder<Block, Block> block = BlockRegistry.register(id, factory);
+        RegistryObject<Block> block = BlockRegistry.register(id, factory);
         ItemRegistry.registerBlockItem(id, block);
         entries.put(id, block);
         

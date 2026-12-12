@@ -1,18 +1,16 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.bittercat.plerocottage.machine.blockentities.FermenterBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
+import org.jetbrains.annotations.Nullable;
 
 import static net.bittercat.plerocottage.machine.blockentities.FermenterBlockEntity.*;
 
@@ -22,12 +20,12 @@ public abstract class BaseFermentationRecipe extends BaseRecipe<FermenterBlockEn
     public final Ingredient container;
     public final NonNullList<Ingredient> input;
 
-    public BaseFermentationRecipe(FermenterBlockEntity.LightState lightState, int maxCookingTime, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
-        super(output);
+    public BaseFermentationRecipe(ResourceLocation id, FermenterBlockEntity.LightState lightState, int maxCookingTime, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
+        super(id, output);
         this.lightState = lightState;
         this.maxCookingTime = maxCookingTime;
         this.container = container;
-        this.input = padIngredients(input, MATERIAL_SLOTS.length);
+        this.input = input;
     }
 
     @Override
@@ -38,7 +36,7 @@ public abstract class BaseFermentationRecipe extends BaseRecipe<FermenterBlockEn
     }
 
     @Override
-    public ItemStack assemble(FermenterBlockEntity pContainer, HolderLookup.Provider pRegistryAccess) {
+    public ItemStack assemble(FermenterBlockEntity pContainer, RegistryAccess pRegistryAccess) {
         ItemStack output = this.output.copy();
         int count = output.getCount();
         int multiple = Math.min(pContainer.getMaxStackSize(), output.getMaxStackSize()) / count;
@@ -96,28 +94,37 @@ public abstract class BaseFermentationRecipe extends BaseRecipe<FermenterBlockEn
                 || (this.hasContainer() && this.container.getItems().length == 0);
     }
 
-    public static abstract class BaseFermentationRecipeSerializer<T extends BaseFermentationRecipe>
-            extends BaseRecipeSerializer<T> {
-        public abstract T createRecipe(int cookingTime, Ingredient container, NonNullList<Ingredient> input,
-                                       ItemStack output);
+    public static abstract class BaseFermentationRecipeSerializer<T extends BaseFermentationRecipe> extends BaseRecipeSerializer<T> {
+        public abstract T createRecipe(ResourceLocation id, int cookingTime, Ingredient container, NonNullList<Ingredient> input, ItemStack output);
 
-        protected MapCodec<T> mapCodec() {
-            return RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Codec.INT.fieldOf("cookingTime").forGetter(recipe -> recipe.maxCookingTime),
-                OPTIONAL_INGREDIENT_CODEC.optionalFieldOf("container", Ingredient.EMPTY)
-                    .forGetter(recipe -> recipe.container),
-                INGREDIENT_LIST_CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
-                ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
-            ).apply(instance, this::createRecipe));
+        @Override
+        public T fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
+            return this.createRecipe(
+                    pRecipeId,
+                    this.getCookingTime(pSerializedRecipe),
+                    this.getContainer(pSerializedRecipe),
+                    this.getInput(pSerializedRecipe, MATERIAL_SLOTS.length),
+                    this.getOutput(pSerializedRecipe)
+            );
         }
 
-        protected StreamCodec<RegistryFriendlyByteBuf, T> networkCodec() {
-            return StreamCodec.composite(
-                ByteBufCodecs.INT, recipe -> recipe.maxCookingTime,
-                Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.container,
-                INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.input,
-                ItemStack.STREAM_CODEC, recipe -> recipe.output,
-                this::createRecipe);
+        @Override
+        public @Nullable T fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
+            return this.createRecipe(
+                    pRecipeId,
+                    this.getCookingTime(pBuffer),
+                    this.getContainer(pBuffer),
+                    this.getInput(pBuffer, MATERIAL_SLOTS.length),
+                    this.getOutput(pBuffer)
+            );
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf pBuffer, T pRecipe) {
+            this.toCookingTime(pBuffer, pRecipe.maxCookingTime);
+            this.toContainer(pBuffer, pRecipe.container);
+            this.toInput(pBuffer, pRecipe.input);
+            this.toItem(pBuffer, pRecipe.output);
         }
     }
 }

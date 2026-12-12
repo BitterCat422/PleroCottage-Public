@@ -2,7 +2,6 @@ package net.bittercat.plerocottage.blocks;
 
 import java.util.function.Supplier;
 
-import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -31,8 +30,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.common.CommonHooks;
+import net.minecraftforge.common.PlantType;
+import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.common.ForgeHooks;
 
 public class StackableCropBlock extends BushBlock implements BonemealableBlock {
 
@@ -64,13 +64,13 @@ public class StackableCropBlock extends BushBlock implements BonemealableBlock {
         return settings;
     }
 
-    @Override
-    protected MapCodec<? extends BushBlock> codec() {
-        return MapCodec.unit(this);
-    }
-
     public IntegerProperty ageProperty() {
         return AGE;
+    }
+
+    @Override
+    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
+        return PlantType.CROP;
     }
 
     @Override
@@ -86,7 +86,7 @@ public class StackableCropBlock extends BushBlock implements BonemealableBlock {
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());
-        return below.is(this) || below.canSustainPlant(level, pos.below(), Direction.UP, state).isTrue();
+        return below.is(this) || below.canSustainPlant(level, pos.below(), Direction.UP, this);
     }
 
     @Override
@@ -109,7 +109,7 @@ public class StackableCropBlock extends BushBlock implements BonemealableBlock {
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (entity instanceof Ravager && EventHooks.canEntityGrief(level, entity)) {
+        if (entity instanceof Ravager && ForgeEventFactory.getMobGriefingEvent(level, entity)) {
             level.destroyBlock(pos, true, entity);
         }
         super.entityInside(state, level, pos, entity);
@@ -128,12 +128,12 @@ public class StackableCropBlock extends BushBlock implements BonemealableBlock {
         if (!state.getValue(TOP) || state.getValue(AGE) >= settings.maxAge()) {
             return;
         }
-        if (!CommonHooks.canCropGrow(level, pos, state,
+        if (!ForgeHooks.onCropsGrowPre(level, pos, state,
                 random.nextFloat() < settings.growthChance().chance(state, level, pos, random))) {
             return;
         }
         grow(level, state, pos);
-        CommonHooks.fireCropGrowPost(level, pos, state);
+        ForgeHooks.onCropsGrowPost(level, pos, state);
     }
 
     protected void grow(ServerLevel level, BlockState state, BlockPos pos) {
@@ -164,7 +164,7 @@ public class StackableCropBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         BlockPos top = findTop(level, pos);
         return top != null && level.getBlockState(top.above()).canBeReplaced();
     }
@@ -193,7 +193,7 @@ public class StackableCropBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         return new ItemStack(settings.seed().get());
     }
 

@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.client;
 
-import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -15,7 +14,6 @@ import net.bittercat.plerocottage.network.NetworkHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -27,20 +25,19 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 
-@EventBusSubscriber(modid = PleroCottage.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = PleroCottage.MODID, value = Dist.CLIENT)
 public final class GemExcavationRenderEvents {
     private static final int SCAN_INTERVAL_TICKS = 100;
     private static final int BASE_SCAN_RADIUS = 7;
     private static final int MAX_SCAN_RADIUS = 10;
     private static final TagKey<Block> RENDER_ORES =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "render_ores"));
+        BlockTags.create(new ResourceLocation(PleroCottage.MODID, "render_ores"));
     private static final Map<BlockPos, RevealedDisplay> DISPLAYS = new HashMap<>();
     private static ClientLevel trackedLevel;
     private static LocalPlayer trackedPlayer;
@@ -66,7 +63,10 @@ public final class GemExcavationRenderEvents {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (trackedLevel != minecraft.level || trackedPlayer != minecraft.player) {
             clearDisplays();
@@ -81,7 +81,7 @@ public final class GemExcavationRenderEvents {
         if (minecraft.isPaused()) {
             return;
         }
-        var effect = trackedPlayer.getEffect(MobEffectContent.GEM_EXCAVATION);
+        var effect = trackedPlayer.getEffect(MobEffectContent.GEM_EXCAVATION.get());
         if (effect == null) {
             clearDisplays();
             ticksUntilScan = 0;
@@ -91,7 +91,7 @@ public final class GemExcavationRenderEvents {
         if (!wasEffectActive || --ticksUntilScan <= 0) {
             int radius = Math.min(MAX_SCAN_RADIUS, BASE_SCAN_RADIUS + (effect.getAmplifier() + 1) / 3);
             scan(trackedLevel, trackedPlayer.blockPosition(), radius);
-            PacketDistributor.sendToServer(new NetworkHandler.GemExcavationParticlesMessage());
+            NetworkHandler.CHANNEL.sendToServer(new NetworkHandler.GemExcavationParticlesMessage());
             ticksUntilScan = SCAN_INTERVAL_TICKS;
         } else if (scanRefreshRequested) {
             int radius = Math.min(MAX_SCAN_RADIUS, BASE_SCAN_RADIUS + (effect.getAmplifier() + 1) / 3);
@@ -136,7 +136,7 @@ public final class GemExcavationRenderEvents {
     }
 
     private static boolean isScanTarget(BlockState state) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        ResourceLocation id = ForgeRegistries.BLOCKS.getKey(state.getBlock());
         if (id == null) {
             return false;
         }
@@ -161,7 +161,7 @@ public final class GemExcavationRenderEvents {
             nextEntityId++;
         }
         display.setId(nextEntityId++);
-        level.addEntity(display);
+        level.putNonPlayerEntity(display.getId(), display);
         BlockPos immutablePosition = position.immutable();
         DISPLAYS.put(immutablePosition, new RevealedDisplay(display, immutablePosition));
     }

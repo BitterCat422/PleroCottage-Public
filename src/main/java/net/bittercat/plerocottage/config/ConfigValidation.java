@@ -1,12 +1,11 @@
 package net.bittercat.plerocottage.config;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import net.bittercat.plerocottage.PleroCottage;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.registries.ForgeRegistries;
 
 public final class ConfigValidation {
     public static final int MAX_LIST_ENTRIES = 4096;
@@ -89,9 +88,9 @@ public final class ConfigValidation {
             String[] ids = mapping.split("=", 2);
             ResourceLocation itemId = ResourceLocation.tryParse(ids[0].trim());
             ResourceLocation entityId = ResourceLocation.tryParse(ids[1].trim());
-            if (!BuiltInRegistries.ITEM.containsKey(itemId)
-                || BuiltInRegistries.ITEM.get(itemId) == Items.AIR
-                || !BuiltInRegistries.ENTITY_TYPE.containsKey(entityId)) {
+            if (!ForgeRegistries.ITEMS.containsKey(itemId)
+                || ForgeRegistries.ITEMS.getValue(itemId) == Items.AIR
+                || !ForgeRegistries.ENTITY_TYPES.containsKey(entityId)) {
                 PleroCottage.LOGGER.warn("孵化映射 {} 被忽略：物品或实体类型不存在，或物品为空气", mapping);
             }
         }

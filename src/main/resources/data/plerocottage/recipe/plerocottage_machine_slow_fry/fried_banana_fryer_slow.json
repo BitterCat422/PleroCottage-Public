@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:slow_fry",
-  "input": {
-    "item": "plerocottage:banana"
-  },
-  "output": {
-    "id": "plerocottage:fried_banana"
-  }
-}

@@ -1,7 +1,6 @@
 package net.bittercat.plerocottage.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.bittercat.plerocottage.blockentities.BowlBlockEntity;
 import net.bittercat.plerocottage.client.renderer.model.BowlGeoModel;
@@ -114,7 +113,7 @@ public final class BowlRenderer extends GeoBlockRenderer<BowlBlockEntity> {
 
             pose.pushPose();
             pose.translate(0.5F, positions[rendered][1], 0.5F);
-            pose.mulPose(Axis.YP.rotationDegrees(facingAngle));
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(facingAngle));
             pose.translate(positions[rendered][0] - 0.5F, 0, positions[rendered][2] - 0.5F);
             pose.mulPose(new Quaternionf(rotations[rendered][0], rotations[rendered][1],
                 rotations[rendered][2], rotations[rendered][3]));

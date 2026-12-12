@@ -1,8 +1,5 @@
 package net.bittercat.plerocottage.machine.items;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -16,13 +13,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.recipes.ShakerRecipe;
@@ -45,18 +41,15 @@ public class ShakerItem extends Item {
         super(new Properties().stacksTo(1));
     }
 
-    public static ItemStackHandler contents(ItemStack stack, HolderLookup.Provider registries) {
-        return new ShakerContents(stack, registries);
+    public static ItemStackHandler contents(ItemStack stack) {
+        return new ShakerContents(stack);
     }
 
     public static int nextExtractionSlot(ItemStack shaker, ItemStackHandler contents) {
-        CustomData data = shaker.get(DataComponents.CUSTOM_DATA);
-        if (data != null) {
-            CompoundTag tag = data.copyTag();
-            if (tag.contains(SELECTED_SLOT_TAG)) {
-                int selected = tag.getInt(SELECTED_SLOT_TAG);
-                if (isOccupiedSlot(contents, selected)) return selected;
-            }
+        CompoundTag tag = shaker.getTag();
+        if (tag != null && tag.contains(SELECTED_SLOT_TAG)) {
+            int selected = tag.getInt(SELECTED_SLOT_TAG);
+            if (isOccupiedSlot(contents, selected)) return selected;
         }
         for (int slot = contents.getSlots() - 1; slot >= 0; slot--) {
             if (!contents.getStackInSlot(slot).isEmpty()) return slot;
@@ -80,7 +73,7 @@ public class ShakerItem extends Item {
 
     public static boolean selectExtractionSlot(ItemStack shaker, ItemStackHandler contents, int slot) {
         if (!isOccupiedSlot(contents, slot) || nextExtractionSlot(shaker, contents) == slot) return false;
-        CustomData.update(DataComponents.CUSTOM_DATA, shaker, tag -> tag.putInt(SELECTED_SLOT_TAG, slot));
+        shaker.getOrCreateTag().putInt(SELECTED_SLOT_TAG, slot);
         return true;
     }
 
@@ -88,7 +81,7 @@ public class ShakerItem extends Item {
         for (int slot = 0; slot < contents.getSlots(); slot++) {
             ItemStack existing = contents.getStackInSlot(slot);
             if (!existing.isEmpty() && contents.isItemValid(slot, incoming)
-                    && ItemStack.isSameItemSameComponents(existing, incoming)
+                    && ItemHandlerHelper.canItemStacksStack(existing, incoming)
                     && existing.getCount() < Math.min(contents.getSlotLimit(slot), existing.getMaxStackSize())) {
                 return slot;
             }
@@ -102,7 +95,7 @@ public class ShakerItem extends Item {
     @Override
     public boolean overrideStackedOnOther(ItemStack shaker, Slot slot, ClickAction action, Player player) {
         if (action != ClickAction.SECONDARY || !slot.allowModification(player) || !slot.hasItem()) return false;
-        ItemStackHandler contents = contents(shaker, player.level().registryAccess());
+        ItemStackHandler contents = contents(shaker);
         int target = nextInsertionSlot(contents, slot.getItem());
         if (target < 0) return false;
 
@@ -121,12 +114,12 @@ public class ShakerItem extends Item {
     public boolean overrideOtherStackedOnMe(ItemStack shaker, ItemStack carried, Slot slot, ClickAction action,
                                              Player player, SlotAccess cursor) {
         if (action != ClickAction.SECONDARY || !slot.allowModification(player)) return false;
-        ItemStackHandler contents = contents(shaker, player.level().registryAccess());
+        ItemStackHandler contents = contents(shaker);
         if (carried.isEmpty()) {
             int source = nextExtractionSlot(shaker, contents);
             if (source < 0 || !cursor.set(contents.getStackInSlot(source).copy())) return false;
             contents.setStackInSlot(source, ItemStack.EMPTY);
-            CustomData.update(DataComponents.CUSTOM_DATA, shaker, tag -> tag.remove(SELECTED_SLOT_TAG));
+            shaker.removeTagKey(SELECTED_SLOT_TAG);
             syncClick(player, slot, SoundEvents.BUNDLE_REMOVE_ONE);
         } else {
             int target = nextInsertionSlot(contents, carried);
@@ -155,7 +148,7 @@ public class ShakerItem extends Item {
     }
 
     private static Optional<ShakerRecipe> findRecipe(Level level, ShakerRecipe.Input input) {
-        return level.getRecipeManager().getRecipeFor(RecipeRegistry.SHAKER_RECIPE_TYPE.get(), input, level).map(RecipeHolder::value);
+        return level.getRecipeManager().getRecipeFor(RecipeRegistry.SHAKER_RECIPE_TYPE.get(), input, level);
     }
 
     private static void craft(ServerPlayer player, Level level, ItemStack shaker, ItemStackHandler contents) {
@@ -176,7 +169,7 @@ public class ShakerItem extends Item {
         ItemStack output = recipe.assemble(input, level.registryAccess());
         output.setCount(output.getCount() * batches);
         List<ItemStack> toReturn = new ArrayList<>();
-        for (int slot = 0; slot < input.size(); slot++) {
+        for (int slot = 0; slot < input.getContainerSize(); slot++) {
             int used = plan.used()[slot];
             if (used == 0) continue;
             ItemStack material = input.getItem(slot).copy();
@@ -208,7 +201,7 @@ public class ShakerItem extends Item {
 
     private static void syncFailedUse(ServerPlayer player, ItemStack shaker, String reason) {
         PleroCottage.LOGGER.debug("雪克壶调制失败（{}），配料 NBT：{}，副手：{}",
-                reason, shaker.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().get(CONTENTS_TAG), player.getOffhandItem());
+                reason, shaker.getTagElement(CONTENTS_TAG), player.getOffhandItem());
         player.inventoryMenu.sendAllDataToRemote();
         if (player.containerMenu != player.inventoryMenu) player.containerMenu.sendAllDataToRemote();
     }
@@ -224,7 +217,7 @@ public class ShakerItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack pStack, LivingEntity pEntity) {
+    public int getUseDuration(ItemStack pStack) {
         return SHAKE_DURATION;
     }
 
@@ -236,7 +229,7 @@ public class ShakerItem extends Item {
             
             return InteractionResultHolder.consume(itemStack);
         }
-        ShakerRecipe.Input input = new ShakerRecipe.Input(contents(itemStack, pPlayer.level().registryAccess()), pPlayer.getOffhandItem());
+        ShakerRecipe.Input input = new ShakerRecipe.Input(contents(itemStack), pPlayer.getOffhandItem());
         if (findRecipe(pLevel, input).isEmpty()) {
             if (pPlayer instanceof ServerPlayer serverPlayer) {
                 syncFailedUse(serverPlayer, itemStack, "起手时无匹配配方");
@@ -258,7 +251,7 @@ public class ShakerItem extends Item {
     public ItemStack finishUsingItem(ItemStack pStack, Level pLevel, LivingEntity pLivingEntity) {
         if (pLivingEntity instanceof ServerPlayer player
                 && player.getUsedItemHand() == InteractionHand.MAIN_HAND && player.getMainHandItem() == pStack) {
-            craft(player, pLevel, pStack, contents(pStack, pLevel.registryAccess()));
+            craft(player, pLevel, pStack, contents(pStack));
         }
         return pStack;
     }
@@ -270,15 +263,12 @@ public class ShakerItem extends Item {
 
     private static final class ShakerContents extends ItemStackHandler {
         private final ItemStack owner;
-        private final HolderLookup.Provider registries;
 
-        private ShakerContents(ItemStack owner, HolderLookup.Provider registries) {
+        private ShakerContents(ItemStack owner) {
             super(ITEMS_SIZE);
             this.owner = owner;
-            this.registries = registries;
-            CompoundTag tag = owner.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
-                .copyTag().getCompound(CONTENTS_TAG);
-            if (!tag.isEmpty()) deserializeNBT(registries, tag);
+            CompoundTag tag = owner.getTagElement(CONTENTS_TAG);
+            if (tag != null) deserializeNBT(tag);
         }
 
         @Override
@@ -299,9 +289,9 @@ public class ShakerItem extends Item {
         @Override
         protected void onContentsChanged(int slot) {
             if (isEmpty()) {
-                CustomData.update(DataComponents.CUSTOM_DATA, owner, tag -> tag.remove(CONTENTS_TAG));
+                owner.removeTagKey(CONTENTS_TAG);
             } else {
-                CustomData.update(DataComponents.CUSTOM_DATA, owner, tag -> tag.put(CONTENTS_TAG, serializeNBT(registries)));
+                owner.getOrCreateTag().put(CONTENTS_TAG, serializeNBT());
             }
         }
 

@@ -5,8 +5,8 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -17,15 +17,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class BaseHasItemBlockEntity extends BlockEntity implements Container,
-        ICapabilityProvider<BaseHasItemBlockEntity, Direction, IItemHandler> {
-    public IItemHandler itemHandler = null;
+public abstract class BaseHasItemBlockEntity extends BlockEntity implements Container {
+    public LazyOptional<IItemHandler> itemHandler = LazyOptional.empty();
 
     public BaseHasItemBlockEntity(BlockEntityType<?> pType, BlockPos pPos, BlockState pBlockState) {
         super(pType, pPos, pBlockState);
@@ -37,12 +38,15 @@ public abstract class BaseHasItemBlockEntity extends BlockEntity implements Cont
     public abstract IItemHandler getItemHandler();
 
     @Override
-    public @Nullable IItemHandler getCapability(BaseHasItemBlockEntity holder, Direction side) {
-        return this.itemHandler;
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return this.itemHandler.cast();
+        }
+        return super.getCapability(cap, side);
     }
 
     public void loadAndRevive() {
-        this.itemHandler = new InvWrapper(this) {
+        this.itemHandler = LazyOptional.of(() -> new InvWrapper(this) {
             // 漏斗和管道只能取走成品：原料、容器等槽位被抽走会让进行中的配方按失败结算
             @Override
             public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
@@ -53,7 +57,7 @@ public abstract class BaseHasItemBlockEntity extends BlockEntity implements Cont
             public int getSlotLimit(int slot) {
                 return automationSlotLimit(slot);
             }
-        };
+        });
     }
 
     /** 自动化能否把物品放进这个槽位，规则要和界面里手动放入的一致。默认不能。 */
@@ -75,6 +79,18 @@ public abstract class BaseHasItemBlockEntity extends BlockEntity implements Cont
         return false;
     }
 
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        this.itemHandler.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        this.loadAndRevive();
+    }
+
     @Nullable
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
@@ -82,23 +98,28 @@ public abstract class BaseHasItemBlockEntity extends BlockEntity implements Cont
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = super.getUpdateTag(registries);
-        this.saveAdditional(tag, registries);
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = super.getUpdateTag();
+        this.saveAdditional(tag);
         return tag;
     }
 
     @Override
-    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
-        super.loadAdditional(pTag, registries);
-        this.getItems().clear();
-        ContainerHelper.loadAllItems(pTag, this.getItems(), registries);
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
+        this.load(pkt.getTag());
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
-        super.saveAdditional(pTag, registries);
-        ContainerHelper.saveAllItems(pTag, this.getItems(), registries);
+    public void load(CompoundTag pTag) {
+        super.load(pTag);
+        this.getItems().clear();
+        ContainerHelper.loadAllItems(pTag, this.getItems());
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag pTag) {
+        super.saveAdditional(pTag);
+        ContainerHelper.saveAllItems(pTag, this.getItems());
     }
 
     @Override

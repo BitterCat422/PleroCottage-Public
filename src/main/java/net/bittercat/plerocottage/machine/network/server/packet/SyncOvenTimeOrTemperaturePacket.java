@@ -1,33 +1,37 @@
 package net.bittercat.plerocottage.machine.network.server.packet;
 
-import net.bittercat.plerocottage.PleroCottage;
-import net.bittercat.plerocottage.machine.network.server.ServerPacketHandler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.network.NetworkEvent;
+import net.bittercat.plerocottage.machine.network.server.ServerPacketHandler;
 
-public record SyncOvenTimeOrTemperaturePacket(BlockPos blockPos, int button, int value)
-        implements CustomPacketPayload {
-    public static final Type<SyncOvenTimeOrTemperaturePacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "sync_oven_time_or_temperature"));
+import java.util.function.Supplier;
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, SyncOvenTimeOrTemperaturePacket> STREAM_CODEC =
-        StreamCodec.composite(
-            BlockPos.STREAM_CODEC, SyncOvenTimeOrTemperaturePacket::blockPos,
-            ByteBufCodecs.INT, SyncOvenTimeOrTemperaturePacket::button,
-            ByteBufCodecs.INT, SyncOvenTimeOrTemperaturePacket::value,
-            SyncOvenTimeOrTemperaturePacket::new);
+public class SyncOvenTimeOrTemperaturePacket {
+    public NetworkEvent.Context context;
+    public BlockPos blockPos;
+    public int button;
+    public int value;
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public SyncOvenTimeOrTemperaturePacket(BlockPos blockPos, int button, int value) {
+        this.blockPos = blockPos;
+        this.button = button;
+        this.value = value;
     }
 
-    public static void handle(SyncOvenTimeOrTemperaturePacket payload, IPayloadContext context) {
-        context.enqueueWork(() -> ServerPacketHandler.handlerSyncOvenTimeOrTemperature(payload, context));
+    public static SyncOvenTimeOrTemperaturePacket decode(FriendlyByteBuf buf) {
+        return new SyncOvenTimeOrTemperaturePacket(buf.readBlockPos(), buf.readInt(), buf.readInt());
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeBlockPos(this.blockPos);
+        buf.writeInt(this.button);
+        buf.writeInt(this.value);
+    }
+
+    public void handle(Supplier<NetworkEvent.Context> supplier) {
+        this.context = supplier.get();
+        this.context.enqueueWork(() -> ServerPacketHandler.handlerSyncOvenTimeOrTemperature(this));
+        this.context.setPacketHandled(true);
     }
 }

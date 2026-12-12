@@ -5,8 +5,8 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.blocks.CuttingBoardBlock;
 import net.bittercat.plerocottage.machine.blockentities.CuttingBoardBlockEntity;
 

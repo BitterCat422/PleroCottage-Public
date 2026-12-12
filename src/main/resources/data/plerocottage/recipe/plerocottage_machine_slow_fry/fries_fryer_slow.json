@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:slow_fry",
-  "input": {
-    "item": "minecraft:potato"
-  },
-  "output": {
-    "id": "plerocottage:fries"
-  }
-}

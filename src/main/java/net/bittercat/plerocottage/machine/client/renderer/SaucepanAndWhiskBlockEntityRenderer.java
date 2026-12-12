@@ -1,8 +1,8 @@
 package net.bittercat.plerocottage.machine.client.renderer;
 
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.blockentities.SaucepanAndWhiskBlockEntity;
 import net.bittercat.plerocottage.machine.client.renderer.model.SaucepanAndWhiskBlockEntityModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;

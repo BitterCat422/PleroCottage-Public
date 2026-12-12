@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "plerocottage:block/snow_wallpaper_block",
+    "side": "plerocottage:block/snow_panelled_wallpaper_block",
+    "top": "plerocottage:block/snow_wallpaper_block"
+  }
+}

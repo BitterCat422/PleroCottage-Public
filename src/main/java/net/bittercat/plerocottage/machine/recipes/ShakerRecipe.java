@@ -1,17 +1,17 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import net.minecraftforge.items.IItemHandlerModifiable;
+import net.minecraftforge.items.wrapper.RecipeWrapper;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.init.RecipeRegistry;
 import org.jetbrains.annotations.Nullable;
@@ -27,8 +27,8 @@ public class ShakerRecipe extends BaseRecipe<ShakerRecipe.Input> implements HasC
     public final Ingredient container;
     public final NonNullList<Ingredient> input;
 
-    public ShakerRecipe(Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
-        super(output);
+    public ShakerRecipe(ResourceLocation id, Ingredient container, NonNullList<Ingredient> input, ItemStack output) {
+        super(id, output);
         this.container = container;
         this.input = NonNullList.withSize(ITEMS_SIZE, Ingredient.EMPTY);
         for (int i = 0; i < input.size(); i++) {
@@ -81,7 +81,7 @@ public class ShakerRecipe extends BaseRecipe<ShakerRecipe.Input> implements HasC
             for (int batch = 0; batch < batches; batch++) demands.add(ingredient);
         }
 
-        int slots = contents.size();
+        int slots = contents.getContainerSize();
         List<Integer> unitSlots = new ArrayList<>();
         for (int slot = 0; slot < slots; slot++) {
             ItemStack stack = contents.getItem(slot);
@@ -136,26 +136,32 @@ public class ShakerRecipe extends BaseRecipe<ShakerRecipe.Input> implements HasC
     }
 
     public static class Serializer extends BaseRecipeSerializer<ShakerRecipe> {
-        private static final MapCodec<ShakerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            OPTIONAL_INGREDIENT_CODEC.optionalFieldOf("container", Ingredient.EMPTY).forGetter(recipe -> recipe.container),
-            INGREDIENT_LIST_CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
-            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
-        ).apply(instance, ShakerRecipe::new));
-
-        private static final StreamCodec<RegistryFriendlyByteBuf, ShakerRecipe> STREAM_CODEC = StreamCodec.composite(
-            Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.container,
-            INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.input,
-            ItemStack.STREAM_CODEC, recipe -> recipe.output,
-            ShakerRecipe::new);
-
         @Override
-        public MapCodec<ShakerRecipe> codec() {
-            return CODEC;
+        public ShakerRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
+            JsonElement container = pSerializedRecipe.get("container");
+            return new ShakerRecipe(
+                    pRecipeId,
+                    container == null || container.isJsonNull() ? Ingredient.EMPTY : Ingredient.fromJson(container),
+                    this.getInput(pSerializedRecipe, ITEMS_SIZE),
+                    this.getOutput(pSerializedRecipe)
+            );
         }
 
         @Override
-        public StreamCodec<RegistryFriendlyByteBuf, ShakerRecipe> streamCodec() {
-            return STREAM_CODEC;
+        public @Nullable ShakerRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
+            return new ShakerRecipe(
+                    pRecipeId,
+                    this.getContainer(pBuffer),
+                    this.getInput(pBuffer, ITEMS_SIZE),
+                    this.getOutput(pBuffer)
+            );
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf pBuffer, ShakerRecipe pRecipe) {
+            this.toContainer(pBuffer, pRecipe.container);
+            this.toInput(pBuffer, pRecipe.input);
+            this.toOutput(pBuffer, pRecipe.output);
         }
     }
 }

@@ -1,25 +1,25 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
+import com.google.gson.JsonObject;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.bittercat.plerocottage.init.RecipeRegistry;
+import org.jetbrains.annotations.Nullable;
 
 import static net.bittercat.plerocottage.machine.blockentities.FryerBlockEntity.*;
 
 public class SlowFryRecipe extends BaseRecipe<FryerCraftContainer> implements SingleInputRecipe {
     public final Ingredient input;
 
-    public SlowFryRecipe(Ingredient input, ItemStack output) {
-        super(output);
+    public SlowFryRecipe(ResourceLocation id, Ingredient input, ItemStack output) {
+        super(id, output);
         this.input = input;
     }
 
@@ -33,7 +33,7 @@ public class SlowFryRecipe extends BaseRecipe<FryerCraftContainer> implements Si
     }
 
     @Override
-    public ItemStack assemble(FryerCraftContainer pContainer, HolderLookup.Provider pRegistryAccess) {
+    public ItemStack assemble(FryerCraftContainer pContainer, RegistryAccess pRegistryAccess) {
         return this.output.copyWithCount(pContainer.getItem().getCount());
     }
 
@@ -63,24 +63,28 @@ public class SlowFryRecipe extends BaseRecipe<FryerCraftContainer> implements Si
     }
 
     public static class Serializer extends BaseRecipeSerializer<SlowFryRecipe> {
-        private static final MapCodec<SlowFryRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(recipe -> recipe.input),
-            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
-        ).apply(instance, SlowFryRecipe::new));
-
-        private static final StreamCodec<RegistryFriendlyByteBuf, SlowFryRecipe> STREAM_CODEC = StreamCodec.composite(
-            Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.input,
-            ItemStack.STREAM_CODEC, recipe -> recipe.output,
-            SlowFryRecipe::new);
-
         @Override
-        public MapCodec<SlowFryRecipe> codec() {
-            return CODEC;
+        public SlowFryRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
+            return new SlowFryRecipe(
+                    pRecipeId,
+                    this.getInput(pSerializedRecipe),
+                    this.getOutput(pSerializedRecipe)
+            );
         }
 
         @Override
-        public StreamCodec<RegistryFriendlyByteBuf, SlowFryRecipe> streamCodec() {
-            return STREAM_CODEC;
+        public @Nullable SlowFryRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
+            return new SlowFryRecipe(
+                    pRecipeId,
+                    this.getInput(pBuffer),
+                    this.getOutput(pBuffer)
+            );
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf pBuffer, SlowFryRecipe pRecipe) {
+            this.toInput(pBuffer, pRecipe.input);
+            this.toOutput(pBuffer, pRecipe.output);
         }
     }
 }

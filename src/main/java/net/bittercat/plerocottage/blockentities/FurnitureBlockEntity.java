@@ -11,7 +11,6 @@ import net.bittercat.plerocottage.menus.FurnitureMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -29,38 +28,37 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
 
 public abstract class FurnitureBlockEntity extends RandomizableContainerBlockEntity
-    implements MenuProvider, WorldlyContainer,
-        ICapabilityProvider<FurnitureBlockEntity, Direction, IItemHandler> {
+    implements MenuProvider, WorldlyContainer {
     private NonNullList<ItemStack> items = NonNullList.withSize(36, ItemStack.EMPTY);
-    private final IItemHandler[] handlers = new IItemHandler[Direction.values().length];
+    private final LazyOptional<? extends IItemHandler>[] handlers =
+        SidedInvWrapper.create(this, Direction.values());
     private int viewers;
 
     protected FurnitureBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        for (Direction side : Direction.values()) {
-            handlers[side.ordinal()] = new SidedInvWrapper(this, side);
-        }
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) {
-            ContainerHelper.loadAllItems(tag, items, registries);
+            ContainerHelper.loadAllItems(tag, items);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (!trySaveLootTable(tag)) {
-            ContainerHelper.saveAllItems(tag, items, registries);
+            ContainerHelper.saveAllItems(tag, items);
         }
     }
 
@@ -142,7 +140,7 @@ public abstract class FurnitureBlockEntity extends RandomizableContainerBlockEnt
     @Override
     public Component getDefaultName() {
         return Component.translatable("block.plerocottage." +
-            BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).getPath());
+            net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).getPath());
     }
 
     @Override
@@ -211,15 +209,23 @@ public abstract class FurnitureBlockEntity extends RandomizableContainerBlockEnt
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithFullMetadata(registries);
+    public net.minecraft.nbt.CompoundTag getUpdateTag() {
+        return saveWithFullMetadata();
     }
 
     @Override
-    public IItemHandler getCapability(FurnitureBlockEntity object, Direction facing) {
-        if (object.isRemoved() || facing == null) {
-            return null;
+    public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction facing) {
+        if (!isRemoved() && facing != null && capability == ForgeCapabilities.ITEM_HANDLER) {
+            return handlers[facing.ordinal()].cast();
         }
-        return object.handlers[facing.ordinal()];
+        return super.getCapability(capability, facing);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        for (LazyOptional<? extends IItemHandler> handler : handlers) {
+            handler.invalidate();
+        }
     }
 }

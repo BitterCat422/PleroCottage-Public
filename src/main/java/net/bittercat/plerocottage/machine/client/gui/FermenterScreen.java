@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.FermenterBlockEntity;
 import net.bittercat.plerocottage.machine.menus.FermenterMenu;
@@ -75,8 +75,8 @@ public class FermenterScreen extends BaseMachineScreen<FermenterMenu> implements
             4 * 26
     );
     private ImageButton recipeBookButton;
-    private SpriteButton startButton;
-    private SpriteButton stopButton;
+    private ImageButton startButton;
+    private ImageButton stopButton;
     private boolean widthTooNarrow;
 
     public FermenterScreen(FermenterMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
@@ -90,7 +90,8 @@ public class FermenterScreen extends BaseMachineScreen<FermenterMenu> implements
         this.widthTooNarrow = this.width < 379;
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-        this.recipeBookButton = new ImageButton(this.leftPos + 5, this.topPos + 62, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+        this.recipeBookButton = new ImageButton(this.leftPos + 5, this.topPos + 62, 20, 18, 0, 0, 19,
+                new ResourceLocation("textures/gui/recipe_button.png"), button -> {
                     this.recipeBookComponent.toggleVisibility();
                     this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
                     this.updateWidgetPositions();
@@ -99,23 +100,20 @@ public class FermenterScreen extends BaseMachineScreen<FermenterMenu> implements
         this.addWidget(this.recipeBookComponent);
         this.setInitialFocus(this.recipeBookComponent);
         this.addRenderableWidget(
-                this.startButton = new SpriteButton(
+                this.startButton = new ImageButton(
                         this.leftPos + 142,
                         this.topPos + 115,
                         START_BUTTON_WIDTH,
                         START_BUTTON_HEIGHT,
-                        FERMENTER_GUI_WIDGET,
                         START_BUTTON_X_OFFSET,
                         START_BUTTON_Y_OFFSET,
-                        256,
-                        256,
-                        Component.empty(),
-                        () -> {
+                        FERMENTER_GUI_WIDGET,
+                        pButton -> {
                             PleroCottageMachinePacket.sendToServer(new FermentationStartPacket(this.blockEntity.getBlockPos()));
                         }
                 ) {
                     @Override
-                    protected void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
+                    public void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
                         if (!this.isActive()) return;
                         RenderSystem.enableDepthTest();
                         pGuiGraphics.blit(pTexture, pX, pY, pUOffset, pVOffset + (this.isHovered() ? pTextureDifference : 0), pWidth, pHeight, pTextureWidth, pTextureHeight);
@@ -134,23 +132,20 @@ public class FermenterScreen extends BaseMachineScreen<FermenterMenu> implements
         );
 
         this.addRenderableWidget(
-                this.stopButton = new SpriteButton(
+                this.stopButton = new ImageButton(
                         this.leftPos + 139,
                         this.topPos + 114,
                         STOP_BUTTON_WIDTH,
                         STOP_BUTTON_HEIGHT,
-                        FERMENTER_GUI_WIDGET,
                         STOP_BUTTON_X_OFFSET,
                         STOP_BUTTON_Y_OFFSET,
-                        256,
-                        256,
-                        Component.empty(),
-                        () -> {
+                        FERMENTER_GUI_WIDGET,
+                        pButton -> {
                             PleroCottageMachinePacket.sendToServer(new FermentationStopPacket(this.blockEntity.getBlockPos()));
                         }
                 ) {
                     @Override
-                    protected void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
+                    public void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
                         if (!this.isActive()) return;
                         RenderSystem.enableDepthTest();
                         pGuiGraphics.blit(pTexture, pX, pY, pUOffset, pVOffset + (this.isHovered() ? pTextureDifference : 0), pWidth, pHeight, pTextureWidth, pTextureHeight);
@@ -204,13 +199,13 @@ public class FermenterScreen extends BaseMachineScreen<FermenterMenu> implements
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.updateRecipeBookVisibility();
+        this.renderBackground(graphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBackground(graphics, mouseX, mouseY, partialTick);
             this.renderBg(graphics, partialTick, mouseX, mouseY);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
         } else {
-            super.render(graphics, mouseX, mouseY, partialTick);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
+            super.render(graphics, mouseX, mouseY, partialTick);
             if (this.recipeBookButton.visible) {
                 this.recipeBookComponent.renderGhostRecipe(graphics, this.leftPos, this.topPos, false, partialTick);
             }

@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#c:is_coniferous",
-  "features": "plerocottage:wild_blueberry_bush",
-  "step": "vegetal_decoration"
-}

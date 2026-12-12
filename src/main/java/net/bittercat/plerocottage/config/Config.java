@@ -1,32 +1,32 @@
 package net.bittercat.plerocottage.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.List;
 
 public final class Config {
 
-    public static final ModConfigSpec COMMON_CONFIG;
+    public static final ForgeConfigSpec COMMON_CONFIG;
 
-    public static final ModConfigSpec.DoubleValue RARE_VARIANT_CHANCE;
-    public static final ModConfigSpec.DoubleValue LEAVES_CAN_FRUIT_CHANCE;
-    public static final ModConfigSpec.DoubleValue LEAVES_BLOSSOM_CHANCE;
-    public static final ModConfigSpec.DoubleValue LEAVES_FRUIT_CHANCE;
-    public static final ModConfigSpec.DoubleValue LEAVES_DROP_CHANCE;
-    public static final ModConfigSpec.DoubleValue LEAVES_FLOWER_DECAY_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue RARE_VARIANT_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue LEAVES_CAN_FRUIT_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue LEAVES_BLOSSOM_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue LEAVES_FRUIT_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue LEAVES_DROP_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue LEAVES_FLOWER_DECAY_CHANCE;
 
-    public static final ModConfigSpec.DoubleValue BLACK_DIRT_GROW_TRUFFLE_CHANCE;
-    public static final ModConfigSpec.BooleanValue ENABLE_MEDITERRANEAN_PLAIN;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> INCUBATOR_HATCHING_MAPPINGS;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> MENTHOL_AWAKENING_BLACKLIST;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> MENTHOL_AWAKENING_WHITELIST;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> GEM_EXCAVATION_BLACKLIST;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> GEM_EXCAVATION_WHITELIST;
-    public static final ModConfigSpec.BooleanValue FARMERS_DELIGHT_CUTTING_BOARD_COMPAT;
-    public static final ModConfigSpec.BooleanValue FARMERS_DELIGHT_COOKING_POT_COMPAT;
+    public static final ForgeConfigSpec.DoubleValue BLACK_DIRT_GROW_TRUFFLE_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_MEDITERRANEAN_PLAIN;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> INCUBATOR_HATCHING_MAPPINGS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MENTHOL_AWAKENING_BLACKLIST;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MENTHOL_AWAKENING_WHITELIST;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GEM_EXCAVATION_BLACKLIST;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GEM_EXCAVATION_WHITELIST;
+    public static final ForgeConfigSpec.BooleanValue FARMERS_DELIGHT_CUTTING_BOARD_COMPAT;
+    public static final ForgeConfigSpec.BooleanValue FARMERS_DELIGHT_COOKING_POT_COMPAT;
 
     static {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
         builder.comment("模组中所有树木共用的结果行为",
             "Fruiting behaviour shared by every tree in the mod.")

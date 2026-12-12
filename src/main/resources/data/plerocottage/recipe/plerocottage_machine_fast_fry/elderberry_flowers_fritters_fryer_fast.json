@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:fast_fry",
-  "input": {
-    "item": "plerocottage:elderberry_flowers"
-  },
-  "output": {
-    "id": "plerocottage:elderberry_flowers_fritters"
-  }
-}

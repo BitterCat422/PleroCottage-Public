@@ -4,9 +4,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.common.data.BlockTagsProvider;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.registries.RegistryObject;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.init.BlockRegistry;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +23,7 @@ public class BlockTagProvider extends BlockTagsProvider {
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(
                         BlockRegistry.MACHINE_BLOCKS.stream()
-                                .map(DeferredHolder::get)
+                                .map(RegistryObject::get)
                                 .filter(block -> block != BlockRegistry.CUTTING_BOARD.get())
                                 .toArray(Block[]::new)
                 );

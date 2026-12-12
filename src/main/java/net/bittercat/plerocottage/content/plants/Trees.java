@@ -48,14 +48,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class Trees {
 
@@ -63,57 +62,57 @@ public final class Trees {
 
     private static final List<PlainEntry> PLAIN_ENTRIES = new ArrayList<>();
 
-    private static DeferredHolder<Block, ElderberryFlowerBlock> elderberryFlower;
+    private static RegistryObject<ElderberryFlowerBlock> elderberryFlower;
 
-    private static DeferredHolder<Item, Item> elderberryFlowerItem;
+    private static RegistryObject<Item> elderberryFlowerItem;
 
-    public static final DeferredHolder<Item, Item> APPLE_SLICE = food("apple_slice");
-    public static final DeferredHolder<Item, Item> GREEN_APPLE = food("green_apple");
-    public static final DeferredHolder<Item, Item> GREEN_APPLE_SLICE = food("green_apple_slice");
+    public static final RegistryObject<Item> APPLE_SLICE = food("apple_slice");
+    public static final RegistryObject<Item> GREEN_APPLE = food("green_apple");
+    public static final RegistryObject<Item> GREEN_APPLE_SLICE = food("green_apple_slice");
 
-    private static final DeferredHolder<Item, Item> APRICOT = food("apricots");
-    private static final DeferredHolder<Item, Item> UME = food("ume");
-    private static final DeferredHolder<Item, Item> AVOCADO = ingredient("avocado");
-    private static final DeferredHolder<Item, Item> AVOCADO_SLICE = food("avocado_slice");
-    private static final DeferredHolder<Item, Item> CHERRIES = food("cherries");
-    private static final DeferredHolder<Item, Item> FIG = food("fig");
-    private static final DeferredHolder<Item, Item> FIG_SLICE = food("fig_slice");
-    private static final DeferredHolder<Item, Item> HAWTHORN = food("hawthorns");
-    private static final DeferredHolder<Item, Item> KIWIFRUIT = ingredient("kiwifruit");
-    private static final DeferredHolder<Item, Item> KIWIFRUIT_SLICE = food("kiwifruit_slice");
-    private static final DeferredHolder<Item, Item> GOLD_KIWIFRUIT = ingredient("gold_kiwifruit", Rarity.EPIC);
-    private static final DeferredHolder<Item, Item> GOLD_KIWIFRUIT_SLICE = food("gold_kiwifruit_slice");
-    private static final DeferredHolder<Item, Item> LEMON = food("lemon");
-    private static final DeferredHolder<Item, Item> LEMON_SLICE = food("lemon_slice");
-    private static final DeferredHolder<Item, Item> LIME = food("lime");
-    private static final DeferredHolder<Item, Item> LIME_SLICE = food("lime_slice");
-    private static final DeferredHolder<Item, Item> MANGO = food("mango");
-    private static final DeferredHolder<Item, Item> MANGO_SLICE = food("mango_slice");
-    private static final DeferredHolder<Item, Item> OLIVE_FRUIT = food("olive_fruits");
-    private static final DeferredHolder<Item, Item> BLACK_OLIVE_FRUIT = food("black_olive_fruits");
-    private static final DeferredHolder<Item, Item> ORANGE = food("orange");
-    private static final DeferredHolder<Item, Item> ORANGE_SEGMENT = food("orange_segment");
-    private static final DeferredHolder<Item, Item> GRAPEFRUIT = food("grapefruit");
-    private static final DeferredHolder<Item, Item> GRAPEFRUIT_SLICE = food("grapefruit_slice");
-    private static final DeferredHolder<Item, Item> PEACH = food("peach");
-    private static final DeferredHolder<Item, Item> PEACH_SLICE = food("peach_slice");
-    private static final DeferredHolder<Item, Item> PLUM = food("plum");
-    private static final DeferredHolder<Item, Item> PLUM_SLICE = food("plum_slice");
-    private static final DeferredHolder<Item, Item> PEAR = food("pear");
-    private static final DeferredHolder<Item, Item> PEAR_SLICE = food("pear_slice");
-    private static final DeferredHolder<Item, Item> POMEGRANATE = ingredient("pomegranate");
-    private static final DeferredHolder<Item, Item> POMEGRANATE_WEDGE = food("pomegranate_wedges");
-    private static final DeferredHolder<Item, Item> STARFRUIT = food("starfruit");
-    private static final DeferredHolder<Item, Item> STARFRUIT_SLICE = food("starfruit_slice");
-    private static final DeferredHolder<Item, Item> YUZUMELO_WEDGE = food("pomelo_wedge");
+    private static final RegistryObject<Item> APRICOT = food("apricots");
+    private static final RegistryObject<Item> UME = food("ume");
+    private static final RegistryObject<Item> AVOCADO = ingredient("avocado");
+    private static final RegistryObject<Item> AVOCADO_SLICE = food("avocado_slice");
+    private static final RegistryObject<Item> CHERRIES = food("cherries");
+    private static final RegistryObject<Item> FIG = food("fig");
+    private static final RegistryObject<Item> FIG_SLICE = food("fig_slice");
+    private static final RegistryObject<Item> HAWTHORN = food("hawthorns");
+    private static final RegistryObject<Item> KIWIFRUIT = ingredient("kiwifruit");
+    private static final RegistryObject<Item> KIWIFRUIT_SLICE = food("kiwifruit_slice");
+    private static final RegistryObject<Item> GOLD_KIWIFRUIT = ingredient("gold_kiwifruit", Rarity.EPIC);
+    private static final RegistryObject<Item> GOLD_KIWIFRUIT_SLICE = food("gold_kiwifruit_slice");
+    private static final RegistryObject<Item> LEMON = food("lemon");
+    private static final RegistryObject<Item> LEMON_SLICE = food("lemon_slice");
+    private static final RegistryObject<Item> LIME = food("lime");
+    private static final RegistryObject<Item> LIME_SLICE = food("lime_slice");
+    private static final RegistryObject<Item> MANGO = food("mango");
+    private static final RegistryObject<Item> MANGO_SLICE = food("mango_slice");
+    private static final RegistryObject<Item> OLIVE_FRUIT = food("olive_fruits");
+    private static final RegistryObject<Item> BLACK_OLIVE_FRUIT = food("black_olive_fruits");
+    private static final RegistryObject<Item> ORANGE = food("orange");
+    private static final RegistryObject<Item> ORANGE_SEGMENT = food("orange_segment");
+    private static final RegistryObject<Item> GRAPEFRUIT = food("grapefruit");
+    private static final RegistryObject<Item> GRAPEFRUIT_SLICE = food("grapefruit_slice");
+    private static final RegistryObject<Item> PEACH = food("peach");
+    private static final RegistryObject<Item> PEACH_SLICE = food("peach_slice");
+    private static final RegistryObject<Item> PLUM = food("plum");
+    private static final RegistryObject<Item> PLUM_SLICE = food("plum_slice");
+    private static final RegistryObject<Item> PEAR = food("pear");
+    private static final RegistryObject<Item> PEAR_SLICE = food("pear_slice");
+    private static final RegistryObject<Item> POMEGRANATE = ingredient("pomegranate");
+    private static final RegistryObject<Item> POMEGRANATE_WEDGE = food("pomegranate_wedges");
+    private static final RegistryObject<Item> STARFRUIT = food("starfruit");
+    private static final RegistryObject<Item> STARFRUIT_SLICE = food("starfruit_slice");
+    private static final RegistryObject<Item> YUZUMELO_WEDGE = food("pomelo_wedge");
 
-    public static final DeferredHolder<Item, Item> HALF_OF_DURIAN =
+    public static final RegistryObject<Item> HALF_OF_DURIAN =
         food("half_of_durian");
 
-    private static final DeferredHolder<Block, Block> DURIAN = harvestBlock("durian",
+    private static final RegistryObject<Block> DURIAN = harvestBlock("durian",
         MapColor.TERRACOTTA_LIGHT_GREEN,
         Shapes.or(Block.box(1, 0, 1, 15, 15, 15), Block.box(7, 14, 7, 9, 16, 9)));
-    private static final DeferredHolder<Block, Block> YUZUMELO = harvestBlock("pomelo", MapColor.STONE,
+    private static final RegistryObject<Block> YUZUMELO = harvestBlock("pomelo", MapColor.STONE,
         Shapes.or(Block.box(3, 0, 3, 13, 12, 13), Block.box(5, 12, 5, 11, 14, 11)));
 
     public static final Entry APPLE_TREE = register("apple", "apple_leaves",
@@ -321,15 +320,15 @@ public final class Trees {
         return List.copyOf(all);
     }
 
-    public static DeferredHolder<Block, ElderberryFlowerBlock> elderberryFlower() {
+    public static RegistryObject<ElderberryFlowerBlock> elderberryFlower() {
         return elderberryFlower;
     }
 
-    public static DeferredHolder<Block, Block> durian() {
+    public static RegistryObject<Block> durian() {
         return DURIAN;
     }
 
-    public static DeferredHolder<Block, Block> pomelo() {
+    public static RegistryObject<Block> pomelo() {
         return YUZUMELO;
     }
 
@@ -348,7 +347,7 @@ public final class Trees {
                                         String fruitName, HangingFruitBlock.Settings fruitSettings,
                                         String saplingName, String saplingItemName,
                                         String saplingTexture, String saplingItemTexture) {
-        DeferredHolder<Block, HangingFruitBlock> fruit = BlockRegistry.register(fruitName,
+        RegistryObject<HangingFruitBlock> fruit = BlockRegistry.register(fruitName,
             () -> new HangingFruitBlock(fruitSettings));
         return register(name, leavesName, trunk, mapColor, shape, wild, harvest, textures(stageTextures),
             settings -> new HangingFruitLeavesBlock(
@@ -359,16 +358,16 @@ public final class Trees {
     public static Entry registerElderberry(String name, String leavesName, Supplier<Block> trunk,
                                            @Nullable WildSpawn wild,
                                            Map<ElderberryLeavesBlock.Stage, String> stageTextures) {
-        DeferredHolder<Block, ElderberryFlowerBlock> flower = BlockRegistry.register("elderberry_flowers",
+        RegistryObject<ElderberryFlowerBlock> flower = BlockRegistry.register("elderberry_flowers",
             ElderberryFlowerBlock::new);
         elderberryFlower = flower;
-        DeferredHolder<Item, Item> flowerItem = ItemRegistry.register("elderberry_flowers",
+        RegistryObject<Item> flowerItem = ItemRegistry.register("elderberry_flowers",
             () -> new BlockItem(flower.get(), new Item.Properties()));
         elderberryFlowerItem = flowerItem;
 
-        DeferredHolder<Block, SaplingBlock> sapling = BlockRegistry.register("elderberry_tree_sapling",
-            () -> new ElderberrySaplingBlock(ModTreeGrower.create(WorldGenRegistry.treeKey(name)), saplingProperties()));
-        DeferredHolder<Item, Item> berry = ItemRegistry.register(name,
+        RegistryObject<SaplingBlock> sapling = BlockRegistry.register("elderberry_tree_sapling",
+            () -> new ElderberrySaplingBlock(new ModTreeGrower(WorldGenRegistry.treeKey(name)), saplingProperties()));
+        RegistryObject<Item> berry = ItemRegistry.register(name,
             () -> FoodDefinition.get(name).blockItem(sapling.get(), true));
         PlantCatalog.markFlatIcon(berry);
 
@@ -386,19 +385,19 @@ public final class Trees {
                                             @Nullable String fruitTag, float compostChance,
                                             @Nullable String processedName, Processed processedKind) {
         String texture = leavesTexture == null ? leavesName : leavesTexture;
-        DeferredHolder<Block, PlainLeavesBlock> leaves = BlockRegistry.register(leavesName,
+        RegistryObject<PlainLeavesBlock> leaves = BlockRegistry.register(leavesName,
             () -> new PlainLeavesBlock(leavesColor, leafSoundType(name), ParticleContent.leafParticleFor(name)));
-        DeferredHolder<Item, Item> leavesItem = ItemRegistry.register(leavesName,
+        RegistryObject<Item> leavesItem = ItemRegistry.register(leavesName,
             () -> new BlockItem(leaves.get(), new Item.Properties()));
 
-        DeferredHolder<Block, SaplingBlock> sapling = BlockRegistry.register(saplingName,
-            () -> sapling(wild, ModTreeGrower.create(WorldGenRegistry.treeKey(name))));
-        DeferredHolder<Item, Item> harvestItem = ItemRegistry.register(harvest.name(),
+        RegistryObject<SaplingBlock> sapling = BlockRegistry.register(saplingName,
+            () -> sapling(wild, new ModTreeGrower(WorldGenRegistry.treeKey(name))));
+        RegistryObject<Item> harvestItem = ItemRegistry.register(harvest.name(),
             () -> harvest.create(sapling.get(), !harvest.name().equals(saplingName)));
         
         PlantCatalog.markFlatIcon(harvestItem);
 
-        DeferredHolder<Item, Item> processed = null;
+        RegistryObject<Item> processed = null;
         if (processedName != null) {
             processed = ItemRegistry.register(processedName,
                 () -> FoodDefinition.get(processedName).consumable());
@@ -407,8 +406,8 @@ public final class Trees {
         TreeSpecies species = new TreeSpecies(name, trunk, leaves::get, shape, wild);
         ResourceKey<PlacedFeature> wildFeature = wild == null ? null : WorldGenRegistry.wildTreeKey(name);
         PlainEntry entry = new PlainEntry(name, species, sapling, harvestItem, processed, processedKind, leaves,
-            leavesItem, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "block/" + texture), fruitTag, compostChance,
-            ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "block/" + saplingTexture), wildFeature);
+            leavesItem, new ResourceLocation(PleroCottage.MODID, "block/" + texture), fruitTag, compostChance,
+            new ResourceLocation(PleroCottage.MODID, "block/" + saplingTexture), wildFeature);
         PLAIN_ENTRIES.add(entry);
         PlantCatalog.add(entry);
 
@@ -426,14 +425,14 @@ public final class Trees {
     private static Entry register(String name, String leavesName, Supplier<Block> trunk, MapColor mapColor,
                                   TreeShape shape, @Nullable WildSpawn wild, Harvest harvest,
                                   Map<String, ResourceLocation> stageTextures, LeavesFactory leavesFactory,
-                                  @Nullable DeferredHolder<Block, HangingFruitBlock> hangingFruit,
+                                  @Nullable RegistryObject<HangingFruitBlock> hangingFruit,
                                   String saplingName, String saplingItemName,
                                   String saplingTexture, String saplingItemTexture) {
-        DeferredHolder<Block, SaplingBlock> sapling = BlockRegistry.register(saplingName,
-            () -> new SaplingBlock(ModTreeGrower.create(WorldGenRegistry.treeKey(name)), saplingProperties()));
+        RegistryObject<SaplingBlock> sapling = BlockRegistry.register(saplingName,
+            () -> new SaplingBlock(new ModTreeGrower(WorldGenRegistry.treeKey(name)), saplingProperties()));
         // 种子形态的物品用自己的名字（"苹果种子"），种下去的方块叫"苹果树苗"，Jade 等显示方块名时才统一
         boolean seedItem = saplingItemName.endsWith("_seed") || saplingItemName.endsWith("_seeds");
-        DeferredHolder<Item, Item> saplingItem = ItemRegistry.register(saplingItemName,
+        RegistryObject<Item> saplingItem = ItemRegistry.register(saplingItemName,
             () -> seedItem ? new ItemNameBlockItem(sapling.get(), new Item.Properties())
                 : new BlockItem(sapling.get(), new Item.Properties()));
         if (!saplingItemName.equals(saplingName)) {
@@ -447,33 +446,33 @@ public final class Trees {
     private static Entry finish(String name, String leavesName, Supplier<Block> trunk, MapColor mapColor,
                                 @Nullable TreeShape shape, @Nullable WildSpawn wild, Harvest harvest,
                                 Map<String, ResourceLocation> stageTextures, LeavesFactory leavesFactory,
-                                @Nullable DeferredHolder<Block, HangingFruitBlock> hangingFruit,
-                                DeferredHolder<Block, SaplingBlock> sapling, DeferredHolder<Item, Item> saplingItem,
+                                @Nullable RegistryObject<HangingFruitBlock> hangingFruit,
+                                RegistryObject<SaplingBlock> sapling, RegistryObject<Item> saplingItem,
                                 String saplingTexture, String saplingItemTexture) {
         ResourceKey<ConfiguredFeature<?, ?>> tree = WorldGenRegistry.treeKey(name);
         ResourceKey<PlacedFeature> wildFeature = wild == null ? null : WorldGenRegistry.wildTreeKey(name);
 
-        DeferredHolder<Block, AbstractFruitLeavesBlock<?>> leaves = BlockRegistry.register(leavesName,
+        RegistryObject<AbstractFruitLeavesBlock<?>> leaves = BlockRegistry.register(leavesName,
             () -> leavesFactory.create(new AbstractFruitLeavesBlock.Settings(
                 mapColor, leafSoundType(name), harvest.fruit(), harvest.rareFruit(), saplingItem,
                 harvest.dropMin(), harvest.dropMax(), harvest.pickMin(), harvest.pickMax(),
                 ParticleContent.leafParticleFor(name))));
 
-        DeferredHolder<Item, Item> leavesItem = ItemRegistry.register(leavesName,
+        RegistryObject<Item> leavesItem = ItemRegistry.register(leavesName,
             () -> new BlockItem(leaves.get(), new Item.Properties()));
 
         TreeSpecies species = new TreeSpecies(name, trunk, leaves::get, shape, wild);
 
         Entry entry = new Entry(name, species, sapling, saplingItem, leaves, leavesItem, harvest, stageTextures,
-            hangingFruit, ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "block/" + saplingTexture),
-            ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "item/" + saplingItemTexture), wildFeature);
+            hangingFruit, new ResourceLocation(PleroCottage.MODID, "block/" + saplingTexture),
+            new ResourceLocation(PleroCottage.MODID, "item/" + saplingItemTexture), wildFeature);
         ENTRIES.add(entry);
         PlantCatalog.add(entry);
 
-        if (harvest.fruit() instanceof DeferredHolder<?, ?> fruitItem) {
+        if (harvest.fruit() instanceof RegistryObject<Item> fruitItem) {
 
         }
-        if (harvest.rareFruit() instanceof DeferredHolder<?, ?> rareItem) {
+        if (harvest.rareFruit() instanceof RegistryObject<Item> rareItem) {
             
         }
         return entry;
@@ -496,7 +495,7 @@ public final class Trees {
         };
     }
 
-    private static SaplingBlock sapling(@Nullable WildSpawn wild, TreeGrower grower) {
+    private static SaplingBlock sapling(@Nullable WildSpawn wild, ModTreeGrower grower) {
         BlockBehaviour.Properties properties = saplingProperties();
         if (wild == null) {
             return new SaplingBlock(grower, properties);
@@ -550,26 +549,26 @@ public final class Trees {
             Map<S, String> byStage) {
         Map<String, ResourceLocation> textures = new LinkedHashMap<>();
         byStage.forEach((stage, path) ->
-            textures.put(stage.getSerializedName(), ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "block/" + path)));
+            textures.put(stage.getSerializedName(), new ResourceLocation(PleroCottage.MODID, "block/" + path)));
         return textures;
     }
 
-    private static DeferredHolder<Item, Item> food(String name) {
+    private static RegistryObject<Item> food(String name) {
         return ItemRegistry.register(name, () -> FoodDefinition.get(name).item());
     }
 
-    private static DeferredHolder<Item, Item> ingredient(String name) {
+    private static RegistryObject<Item> ingredient(String name) {
         return ingredient(name, Rarity.COMMON);
     }
 
-    private static DeferredHolder<Item, Item> ingredient(String name, Rarity rarity) {
+    private static RegistryObject<Item> ingredient(String name, Rarity rarity) {
         return ItemRegistry.register(name, () -> new Item(new Item.Properties().rarity(rarity)));
     }
 
-    private static DeferredHolder<Block, Block> harvestBlock(String name, MapColor mapColor, VoxelShape shape) {
-        DeferredHolder<Block, Block> block = BlockRegistry.register(name,
+    private static RegistryObject<Block> harvestBlock(String name, MapColor mapColor, VoxelShape shape) {
+        RegistryObject<Block> block = BlockRegistry.register(name,
             () -> new FallenFruitBlock(mapColor, shape));
-        DeferredHolder<Item, Item> item = ItemRegistry.register(name,
+        RegistryObject<Item> item = ItemRegistry.register(name,
             () -> new BlockItem(block.get(), new Item.Properties()));
         
         PlantCatalog.markFlatIcon(item);
@@ -582,18 +581,18 @@ public final class Trees {
 
         TreeSpecies species();
 
-        DeferredHolder<Block, SaplingBlock> sapling();
+        RegistryObject<SaplingBlock> sapling();
     }
 
     public record Harvest(Supplier<Item> fruit, Supplier<Item> rareFruit, int dropMin, int dropMax,
                           int pickMin, int pickMax) {
     }
 
-    public record Entry(String name, TreeSpecies species, DeferredHolder<Block, SaplingBlock> sapling,
-                        DeferredHolder<Item, Item> saplingSeed, DeferredHolder<Block, AbstractFruitLeavesBlock<?>> leaves,
-                        DeferredHolder<Item, Item> leavesItem, Harvest harvest,
+    public record Entry(String name, TreeSpecies species, RegistryObject<SaplingBlock> sapling,
+                        RegistryObject<Item> saplingSeed, RegistryObject<AbstractFruitLeavesBlock<?>> leaves,
+                        RegistryObject<Item> leavesItem, Harvest harvest,
                         Map<String, ResourceLocation> leafTextures,
-                        @Nullable DeferredHolder<Block, HangingFruitBlock> hangingFruit,
+                        @Nullable RegistryObject<HangingFruitBlock> hangingFruit,
                         ResourceLocation saplingTexture, ResourceLocation saplingItemTexture,
                         @Nullable ResourceKey<PlacedFeature> wildFeature) implements PlantEntry, TreeEntry {
 
@@ -612,20 +611,20 @@ public final class Trees {
             Map<Item, Float> compost = new LinkedHashMap<>();
             compost.put(leavesItem.get(), 0.3F);
             compost.put(saplingSeed.get(), 0.3F);
-            if (harvest.fruit() instanceof DeferredHolder<?, ?> fruit) {
-                compost.put((Item) fruit.get(), 0.65F);
+            if (harvest.fruit() instanceof RegistryObject<Item> fruit) {
+                compost.put(fruit.get(), 0.65F);
             }
-            if (harvest.rareFruit() instanceof DeferredHolder<?, ?> rare) {
-                compost.put((Item) rare.get(), 1.0F);
+            if (harvest.rareFruit() instanceof RegistryObject<Item> rare) {
+                compost.put(rare.get(), 1.0F);
             }
             return compost;
         }
     }
 
-    public record PlainEntry(String name, TreeSpecies species, DeferredHolder<Block, SaplingBlock> sapling,
-                             DeferredHolder<Item, Item> harvest, @Nullable DeferredHolder<Item, Item> processed,
-                             Processed processedKind, DeferredHolder<Block, PlainLeavesBlock> leaves,
-                             DeferredHolder<Item, Item> leavesItem, ResourceLocation leavesTexture,
+    public record PlainEntry(String name, TreeSpecies species, RegistryObject<SaplingBlock> sapling,
+                             RegistryObject<Item> harvest, @Nullable RegistryObject<Item> processed,
+                             Processed processedKind, RegistryObject<PlainLeavesBlock> leaves,
+                             RegistryObject<Item> leavesItem, ResourceLocation leavesTexture,
                              @Nullable String fruitTag, float compostChance, ResourceLocation saplingTexture,
                              @Nullable ResourceKey<PlacedFeature> wildFeature)
         implements PlantEntry, TreeEntry {

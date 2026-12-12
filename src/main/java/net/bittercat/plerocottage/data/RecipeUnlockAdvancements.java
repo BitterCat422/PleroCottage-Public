@@ -23,45 +23,53 @@ import net.minecraft.util.GsonHelper;
 
 final class RecipeUnlockAdvancements {
     private final Set<ResourceLocation> recipes = new HashSet<>();
+    private final Set<ResourceLocation> manualAdvancements = new HashSet<>();
     private final Set<ResourceLocation> manualRewards = new HashSet<>();
     private final Map<ResourceLocation, JsonObject> advancements = new LinkedHashMap<>();
 
     RecipeUnlockAdvancements(Path resourcesRoot) {
         Path data = resourcesRoot.resolve("data").resolve(PleroCottage.MODID);
-        readJsonFiles(data.resolve("advancement"), (id, json) -> collectManualRewards(json));
-        readJsonFiles(data.resolve("advancements"), (id, json) -> collectManualRewards(json));
-        readJsonFiles(data.resolve("recipe"), this::add);
-        readJsonFiles(data.resolve("recipes"), this::add);
+        readJsonFiles(data.resolve("advancements"), (id, json) -> {
+            manualAdvancements.add(id);
+            JsonObject rewards = GsonHelper.getAsJsonObject(json, "rewards", new JsonObject());
+            for (JsonElement recipe : GsonHelper.getAsJsonArray(rewards, "recipes", new JsonArray())) {
+                manualRewards.add(new ResourceLocation(recipe.getAsString()));
+            }
+        });
+        readJsonFiles(data.resolve("recipes"), (id, json) -> add(id, json, null));
     }
 
-    private void collectManualRewards(JsonObject json) {
-        JsonObject rewards = GsonHelper.getAsJsonObject(json, "rewards", new JsonObject());
-        for (JsonElement recipe : GsonHelper.getAsJsonArray(rewards, "recipes", new JsonArray())) {
-            manualRewards.add(ResourceLocation.parse(recipe.getAsString()));
-        }
-    }
-
-    void add(ResourceLocation id, JsonObject recipe) {
+    void add(ResourceLocation id, JsonObject recipe, JsonObject advancement) {
         if (!recipes.add(id)) {
-            return;
+            throw new IllegalStateException("配方 ID 重复：" + id);
         }
-        ResourceLocation type = ResourceLocation.parse(GsonHelper.getAsString(recipe, "type"));
+
+        ResourceLocation type = new ResourceLocation(GsonHelper.getAsString(recipe, "type"));
         String directory = type.getNamespace() + "_" + type.getPath().replace('/', '_');
         String path = id.getPath();
         if (!path.startsWith(directory + "/")) {
             path = directory + "/" + path;
         }
-        ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "recipes/" + path);
+        ResourceLocation advancementId = new ResourceLocation(id.getNamespace(), "recipes/" + path);
 
         if (resultItem(id, recipe) == null) {
             return;
         }
-        Set<JsonObject> materials = allMaterials(recipe);
-        if (materials.isEmpty()) {
-            return;
+        if (advancement == null) {
+            Set<JsonObject> materials = allMaterials(recipe);
+            if (materials.isEmpty()) {
+                PleroCottage.LOGGER.warn("配方 {} 没有可用于解锁的物品原料，跳过解锁进度", id);
+                return;
+            }
+            advancement = createAdvancement(id, materials);
         }
-        if (manualRewards.contains(id) || advancements.putIfAbsent(advancementId, createAdvancement(id, materials)) != null) {
-            return;
+        if (recipe.has("conditions")) {
+            
+            advancement.add("conditions", recipe.get("conditions").deepCopy());
+        }
+        if (manualAdvancements.contains(advancementId) || manualRewards.contains(id)
+            || advancements.putIfAbsent(advancementId, advancement) != null) {
+            throw new IllegalStateException("配方解锁进度重复：" + id + " -> " + advancementId);
         }
     }
 
@@ -95,10 +103,10 @@ final class RecipeUnlockAdvancements {
             JsonObject predicate = new JsonObject();
             if (ingredient.has("item")) {
                 JsonArray items = new JsonArray();
-                items.add(ResourceLocation.parse(GsonHelper.getAsString(ingredient, "item")).toString());
+                items.add(new ResourceLocation(GsonHelper.getAsString(ingredient, "item")).toString());
                 predicate.add("items", items);
             } else if (ingredient.has("tag")) {
-                predicate.addProperty("tag", ResourceLocation.parse(GsonHelper.getAsString(ingredient, "tag")).toString());
+                predicate.addProperty("tag", new ResourceLocation(GsonHelper.getAsString(ingredient, "tag")).toString());
             }
             if (!predicate.entrySet().isEmpty()) {
                 predicates.add(predicate);
@@ -111,22 +119,22 @@ final class RecipeUnlockAdvancements {
         if (result == null) {
             result = recipe.get("results");
         }
-        if (result != null && result.isJsonArray() && !result.getAsJsonArray().isEmpty()) {
+        if (result != null && result.isJsonArray() && result.getAsJsonArray().size() > 0) {
             result = result.getAsJsonArray().get(0);
         }
         if (result != null && result.isJsonPrimitive() && result.getAsJsonPrimitive().isString()) {
-            return ResourceLocation.parse(result.getAsString()).toString();
+            return new ResourceLocation(result.getAsString()).toString();
         }
         if (result != null && result.isJsonObject()) {
             JsonObject stack = result.getAsJsonObject();
             if (stack.has("item")) {
-                return ResourceLocation.parse(GsonHelper.getAsString(stack, "item")).toString();
+                return new ResourceLocation(GsonHelper.getAsString(stack, "item")).toString();
             }
             if (stack.has("fluid")) {
                 return null;
             }
         }
-        return null;
+        throw new IllegalStateException("无法识别配方主产物：" + id);
     }
 
     private static JsonObject createAdvancement(ResourceLocation id, Set<JsonObject> materials) {
@@ -163,23 +171,20 @@ final class RecipeUnlockAdvancements {
     }
 
     private static void readJsonFiles(Path root, BiConsumer<ResourceLocation, JsonObject> accept) {
-        if (!Files.isDirectory(root)) {
-            return;
-        }
         try (Stream<Path> files = Files.walk(root)) {
             for (Path file : files.filter(Files::isRegularFile)
                 .filter(path -> path.getFileName().toString().endsWith(".json")).sorted().toList()) {
                 String relative = root.relativize(file).toString().replace('\\', '/');
                 try (var reader = Files.newBufferedReader(file)) {
-                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID,
+                    ResourceLocation id = new ResourceLocation(PleroCottage.MODID,
                         relative.substring(0, relative.length() - ".json".length()));
                     accept.accept(id, JsonParser.parseReader(reader).getAsJsonObject());
                 } catch (RuntimeException exception) {
-                    throw new IllegalStateException("Failed to process " + file, exception);
+                    throw new IllegalStateException("处理资源失败：" + file, exception);
                 }
             }
         } catch (IOException exception) {
-            throw new UncheckedIOException("Failed to read " + root, exception);
+            throw new UncheckedIOException("读取资源目录失败：" + root, exception);
         }
     }
 }

@@ -5,14 +5,14 @@ import net.bittercat.plerocottage.menus.FurnitureMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class MenuContent {
-    public static final DeferredHolder<MenuType<?>, MenuType<FurnitureMenu>> CABINET =
-        MenuRegistry.MENU_TYPES.register("cabinet", () -> IMenuTypeExtension.create(MenuContent::createCabinet));
-    public static final DeferredHolder<MenuType<?>, MenuType<FurnitureMenu>> DRAWER =
-        MenuRegistry.MENU_TYPES.register("drawer", () -> IMenuTypeExtension.create(MenuContent::createDrawer));
+    public static final RegistryObject<MenuType<FurnitureMenu>> CABINET =
+        MenuRegistry.MENU_TYPES.register("cabinet", () -> IForgeMenuType.create(MenuContent::createCabinet));
+    public static final RegistryObject<MenuType<FurnitureMenu>> DRAWER =
+        MenuRegistry.MENU_TYPES.register("drawer", () -> IForgeMenuType.create(MenuContent::createDrawer));
 
     private MenuContent() {
     }

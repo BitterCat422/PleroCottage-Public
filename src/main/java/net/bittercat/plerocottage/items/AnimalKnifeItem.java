@@ -19,7 +19,7 @@ public final class AnimalKnifeItem extends SwordItem {
 
     public AnimalKnifeItem(Tier tier, int attackDamage, float attackSpeed, Properties properties,
                            Item repairMaterial, int burnTime) {
-        super(tier, properties.attributes(SwordItem.createAttributes(tier, attackDamage, attackSpeed)));
+        super(tier, attackDamage, attackSpeed, properties);
         this.repairMaterial = repairMaterial;
         this.burnTime = burnTime;
     }
@@ -40,7 +40,7 @@ public final class AnimalKnifeItem extends SwordItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.translatable("tips.plerocottage.animal_knife_damage"));
     }

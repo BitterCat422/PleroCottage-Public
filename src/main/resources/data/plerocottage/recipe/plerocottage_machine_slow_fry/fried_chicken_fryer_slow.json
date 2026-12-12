@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:slow_fry",
-  "input": {
-    "tag": "c:raw_whole_chicken"
-  },
-  "output": {
-    "id": "plerocottage:fried_chicken"
-  }
-}

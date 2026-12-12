@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.machine.client.events;
 
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.compat.farmersdelight.CookingPotRecipeCompat;
 import net.bittercat.plerocottage.machine.compat.farmersdelight.CuttingBoardRecipeCompat;
@@ -8,14 +7,14 @@ import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitMana
 import net.bittercat.plerocottage.machine.config.MachineSyncedConfig;
 import net.bittercat.plerocottage.machine.compat.jei.PleroCottageMachineJeiPlugin;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.util.thread.SidedThreadGroups;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.util.thread.SidedThreadGroups;
 
-@EventBusSubscriber(modid = PleroCottageMachine.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = PleroCottageMachine.MOD_ID, value = Dist.CLIENT)
 public final class MachineClientConfigSyncEvents {
     private static RecipeManager recipes;
 

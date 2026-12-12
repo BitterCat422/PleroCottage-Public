@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.init;
 
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.client.renderer.BananaBlockRenderer;
 import net.bittercat.plerocottage.client.renderer.ModBoatRenderer;
@@ -25,12 +24,12 @@ import net.bittercat.plerocottage.entities.PoultryEggProjectile;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = PleroCottage.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = PleroCottage.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class RendererRegistry {
 
     private RendererRegistry() {

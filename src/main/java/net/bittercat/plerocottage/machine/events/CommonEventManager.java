@@ -1,6 +1,6 @@
 package net.bittercat.plerocottage.machine.events;
 
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.bittercat.plerocottage.machine.PleroCottageMachineConfig;
 
 public class CommonEventManager {
@@ -17,5 +17,6 @@ public class CommonEventManager {
         forgeEventBus.addListener(CommonEventHandler::handlerServerStartedEvent);
         forgeEventBus.addListener(CommonEventHandler::handlerTagsUpdatedEvent);
         forgeEventBus.addListener(CommonEventHandler::handlerVillagerTradesEvent);
+        forgeEventBus.addListener(CommonEventHandler::handlerMissingMappingsEvent);
     }
 }

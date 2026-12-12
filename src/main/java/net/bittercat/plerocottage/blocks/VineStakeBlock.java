@@ -22,7 +22,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.CommonHooks;
+import net.minecraftforge.common.ForgeHooks;
 
 public class VineStakeBlock extends Block implements BonemealableBlock {
 
@@ -127,11 +127,11 @@ public class VineStakeBlock extends Block implements BonemealableBlock {
         if (!level.isAreaLoaded(pos, 1)) {
             return;
         }
-        if (!canGrow(state) || !CommonHooks.canCropGrow(level, pos, state, random.nextFloat() < GROW_CHANCE)) {
+        if (!canGrow(state) || !ForgeHooks.onCropsGrowPre(level, pos, state, random.nextFloat() < GROW_CHANCE)) {
             return;
         }
         grow(level, pos, state);
-        CommonHooks.fireCropGrowPost(level, pos, state);
+        ForgeHooks.onCropsGrowPost(level, pos, state);
     }
 
     private void grow(ServerLevel level, BlockPos pos, BlockState state) {
@@ -148,7 +148,7 @@ public class VineStakeBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         return canGrow(state);
     }
 

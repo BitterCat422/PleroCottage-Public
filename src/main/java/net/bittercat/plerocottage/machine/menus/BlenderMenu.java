@@ -11,7 +11,6 @@ import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.BlenderBlockEntity;
@@ -21,7 +20,7 @@ import net.bittercat.plerocottage.machine.recipes.BlenderRecipe;
 
 import static net.bittercat.plerocottage.machine.blockentities.BlenderBlockEntity.*;
 
-public class BlenderMenu extends RecipeBookMenu<BlenderBlockEntity, BlenderRecipe> {
+public class BlenderMenu extends RecipeBookMenu<BlenderBlockEntity> {
     public final Inventory playerInventory;
     public final BlenderBlockEntity blockEntity;
     public final ContainerData data;
@@ -150,8 +149,8 @@ public class BlenderMenu extends RecipeBookMenu<BlenderBlockEntity, BlenderRecip
     }
 
     @Override
-    public boolean recipeMatches(RecipeHolder<BlenderRecipe> holder) {
-        if (!(holder.value() instanceof BlenderRecipe blenderRecipe)
+    public boolean recipeMatches(Recipe<? super BlenderBlockEntity> recipe) {
+        if (!(recipe instanceof BlenderRecipe blenderRecipe)
                 || !blenderRecipe.isInputMatch(this.blockEntity.getMainInput(), this.blockEntity.getSecondaryInput())) {
             return false;
         }
@@ -194,13 +193,13 @@ public class BlenderMenu extends RecipeBookMenu<BlenderBlockEntity, BlenderRecip
     }
 
     @Override
-    public void handlePlacement(boolean useMaxItems, RecipeHolder<?> recipeHolder, ServerPlayer player) {
-        if (this.blockEntity.isRunning || !(recipeHolder.value() instanceof BlenderRecipe blenderRecipe)
-                || !player.getRecipeBook().contains(recipeHolder)) {
+    public void handlePlacement(boolean useMaxItems, Recipe<?> recipe, ServerPlayer player) {
+        if (this.blockEntity.isRunning || !(recipe instanceof BlenderRecipe blenderRecipe)
+                || !player.getRecipeBook().contains(recipe)) {
             return;
         }
         BoundedRecipeBookPlacement.place(
-                this, player, recipeHolder, useMaxItems, 10,
+                this, player, recipe, useMaxItems, 10,
                 Math.max(blenderRecipe.output.getCount(), blenderRecipe.outgrowth.getCount())
         );
         this.broadcastChanges();

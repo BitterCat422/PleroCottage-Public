@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class Flowers {
 
@@ -29,18 +29,18 @@ public final class Flowers {
         List.of("coffea_arabica", "galanthus_nivalis", "hyacinth", "jasmine", "orange_blossom", "radde");
     private static final List<String> PETAL_NAMES =
         List.of("chamomiles", "wild_roses", "dianthuses", "unlucky_clovers", "lucky_clovers");
-    private static final Map<String, DeferredHolder<Block, Block>> BLOCKS = new LinkedHashMap<>();
-    private static final Map<String, DeferredHolder<Item, Item>> ITEMS = new LinkedHashMap<>();
+    private static final Map<String, RegistryObject<Block>> BLOCKS = new LinkedHashMap<>();
+    private static final Map<String, RegistryObject<Item>> ITEMS = new LinkedHashMap<>();
 
-    public static DeferredHolder<Block, Block> block(String name) {
+    public static RegistryObject<Block> block(String name) {
         return BLOCKS.get(name);
     }
 
-    public static DeferredHolder<Item, Item> item(String name) {
+    public static RegistryObject<Item> item(String name) {
         return ITEMS.get(name);
     }
 
-    public static Map<String, DeferredHolder<Block, Block>> blocks() {
+    public static Map<String, RegistryObject<Block>> blocks() {
         return Map.copyOf(BLOCKS);
     }
 
@@ -90,9 +90,9 @@ public final class Flowers {
     }
 
     private static void registerPetals(String name) {
-        DeferredHolder<Block, Block> block = BlockRegistry.register(name,
+        RegistryObject<Block> block = BlockRegistry.register(name,
             () -> new RegisteredPinkPetalsBlock(name.equals("unlucky_clovers")));
-        DeferredHolder<Item, Item> item = ItemRegistry.registerBlockItem(name, block);
+        RegistryObject<Item> item = ItemRegistry.registerBlockItem(name, block);
         BLOCKS.put(name, block);
         ITEMS.put(name, item);
         PlantCatalog.addCompostable(item, 0.3F);
@@ -109,26 +109,26 @@ public final class Flowers {
     }
 
     private static void register(String name, boolean creative) {
-        DeferredHolder<Block, Block> block = BlockRegistry.register(name, () -> switch (name) {
+        RegistryObject<Block> block = BlockRegistry.register(name, () -> switch (name) {
             case "lavender" -> new LavenderBlock();
             case "coffea_arabica" ->
-                new FlowerBlock(MobEffects.MOVEMENT_SPEED, 100, properties(MapColor.PLANT));
+                new FlowerBlock(() -> MobEffects.MOVEMENT_SPEED, 100, properties(MapColor.PLANT));
             case "licorice" -> new SimpleFlowerBlock(100, properties(MapColor.PLANT),
                 Block.box(5, 0, 5, 11, 12, 11));
             case "jasmine", "orange_blossom" ->
-                new FlowerBlock(MobEffects.MOVEMENT_SPEED, 100, properties(MapColor.PLANT));
+                new FlowerBlock(() -> MobEffects.MOVEMENT_SPEED, 100, properties(MapColor.PLANT));
             case "camellia", "rose", "saffron", "sakura" ->
-                new FlowerBlock(MobEffects.MOVEMENT_SPEED, 100, properties(MapColor.PLANT));
+                new FlowerBlock(() -> MobEffects.MOVEMENT_SPEED, 100, properties(MapColor.PLANT));
             case "blue_tulip" ->
-                new FlowerBlock(MobEffects.MOVEMENT_SPEED, 0, properties(MapColor.PLANT));
+                new FlowerBlock(() -> MobEffects.MOVEMENT_SPEED, 0, properties(MapColor.PLANT));
             case "galanthus_nivalis", "radde" ->
-                new FlowerBlock(MobEffects.MOVEMENT_SPEED, 0, properties(MapColor.WOOL));
+                new FlowerBlock(() -> MobEffects.MOVEMENT_SPEED, 0, properties(MapColor.WOOL));
             case "semper_augustus", "winter_rose" ->
-                new FlowerBlock(MobEffects.MOVEMENT_SPEED, 0, properties(
+                new FlowerBlock(() -> MobEffects.MOVEMENT_SPEED, 0, properties(
                     name.equals("winter_rose") ? MapColor.QUARTZ : MapColor.PLANT));
-            default -> new FlowerBlock(MobEffects.MOVEMENT_SPEED, 0, properties(MapColor.PLANT));
+            default -> new FlowerBlock(() -> MobEffects.MOVEMENT_SPEED, 0, properties(MapColor.PLANT));
         });
-        DeferredHolder<Item, Item> item = ItemRegistry.register(name,
+        RegistryObject<Item> item = ItemRegistry.register(name,
             () -> new BlockItem(block.get(), new Item.Properties()));
         BLOCKS.put(name, block);
         ITEMS.put(name, item);

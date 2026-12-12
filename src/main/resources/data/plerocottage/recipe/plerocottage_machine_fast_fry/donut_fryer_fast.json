@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:fast_fry",
-  "input": {
-    "item": "plerocottage:bun"
-  },
-  "output": {
-    "id": "plerocottage:donut"
-  }
-}

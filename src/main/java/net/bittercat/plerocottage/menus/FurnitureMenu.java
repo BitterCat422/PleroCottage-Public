@@ -16,7 +16,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public final class FurnitureMenu extends AbstractContainerMenu {
@@ -81,8 +80,8 @@ public final class FurnitureMenu extends AbstractContainerMenu {
 
     private void sortRange(int start, int end) {
         List<ItemStack> stacks = new ArrayList<>();
-        List<Item> registryOrder = BuiltInRegistries.ITEM.stream().toList();
-        Map<Item, Integer> positions = new HashMap<>();
+        List<net.minecraft.world.item.Item> registryOrder = BuiltInRegistries.ITEM.stream().toList();
+        Map<net.minecraft.world.item.Item, Integer> positions = new HashMap<>();
         for (int index = 0; index < registryOrder.size(); index++) {
             positions.put(registryOrder.get(index), index);
         }
@@ -97,7 +96,7 @@ public final class FurnitureMenu extends AbstractContainerMenu {
         List<ItemStack> merged = new ArrayList<>();
         for (ItemStack stack : stacks) {
             for (ItemStack existing : merged) {
-                if (ItemStack.isSameItemSameComponents(existing, stack) && existing.getCount() < existing.getMaxStackSize()) {
+                if (ItemStack.isSameItemSameTags(existing, stack) && existing.getCount() < existing.getMaxStackSize()) {
                     int moved = Math.min(stack.getCount(), existing.getMaxStackSize() - existing.getCount());
                     existing.grow(moved);
                     stack.shrink(moved);

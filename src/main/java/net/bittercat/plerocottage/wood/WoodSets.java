@@ -7,7 +7,6 @@ import net.bittercat.plerocottage.blocks.ModWallSignBlock;
 import net.bittercat.plerocottage.blocks.StrippablePillarBlock;
 import net.bittercat.plerocottage.items.ModBoatItem;
 import net.bittercat.plerocottage.content.wood.WoodTypeContent;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.SignItem;
@@ -32,8 +31,8 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class WoodSets {
 
@@ -50,20 +49,20 @@ public final class WoodSets {
 
         String pillarSuffix = spec.stalkStyle() ? "_stalk" : "_log";
         String strippedPillarSuffix = "stripped_" + name + (spec.stalkStyle() ? "_stalk" : "_log");
-        DeferredHolder<Block, RotatedPillarBlock> strippedLog =
+        RegistryObject<RotatedPillarBlock> strippedLog =
             blocks.register(strippedPillarSuffix, () -> new RotatedPillarBlock(pillar(
                 spec.stalkStyle() ? MapColor.PLANT : MapColor.WOOD, soundType)));
-        DeferredHolder<Block, RotatedPillarBlock> strippedWood = spec.stalkStyle() ? null
+        RegistryObject<RotatedPillarBlock> strippedWood = spec.stalkStyle() ? null
             : blocks.register("stripped_" + name + "_wood",
                 () -> new RotatedPillarBlock(pillar(MapColor.WOOD, soundType)));
-        DeferredHolder<Block, RotatedPillarBlock> log = blocks.register(name + pillarSuffix,
+        RegistryObject<RotatedPillarBlock> log = blocks.register(name + pillarSuffix,
             () -> new StrippablePillarBlock(pillar(
                 spec.stalkStyle() ? MapColor.PLANT : MapColor.WOOD, soundType), strippedLog::get));
-        DeferredHolder<Block, RotatedPillarBlock> wood = spec.stalkStyle() ? null
+        RegistryObject<RotatedPillarBlock> wood = spec.stalkStyle() ? null
             : blocks.register(name + "_wood",
                 () -> new StrippablePillarBlock(pillar(MapColor.WOOD, soundType), strippedWood::get));
 
-        DeferredHolder<Block, Block> planks =
+        RegistryObject<Block> planks =
             blocks.register(name + "_planks", () -> new Block(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
                 .instrument(NoteBlockInstrument.BASS)
@@ -71,40 +70,41 @@ public final class WoodSets {
                 .sound(soundType)
                 .ignitedByLava()));
 
-        DeferredHolder<Block, StairBlock> stairs = blocks.register(name + "_stairs",
-            () -> new StairBlock(planks.get().defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(planks.get())));
+        RegistryObject<StairBlock> stairs = blocks.register(name + "_stairs",
+            () -> new StairBlock(planks.get().defaultBlockState(), BlockBehaviour.Properties.copy(planks.get())));
 
-        DeferredHolder<Block, SlabBlock> slab = blocks.register(name + "_slab",
-            () -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(planks.get())));
+        RegistryObject<SlabBlock> slab = blocks.register(name + "_slab",
+            () -> new SlabBlock(BlockBehaviour.Properties.copy(planks.get())));
 
-        DeferredHolder<Block, FenceBlock> fence =
-            blocks.register(name + "_fence", () -> new FenceBlock(BlockBehaviour.Properties.ofFullCopy(planks.get())
+        RegistryObject<FenceBlock> fence =
+            blocks.register(name + "_fence", () -> new FenceBlock(BlockBehaviour.Properties.copy(planks.get())
                 .forceSolidOn()));
 
-        DeferredHolder<Block, FenceGateBlock> fenceGate =
+        RegistryObject<FenceGateBlock> fenceGate =
             blocks.register(name + "_fence_gate", () -> new FenceGateBlock(
-                woodType, BlockBehaviour.Properties.ofFullCopy(planks.get()).forceSolidOn()));
+                BlockBehaviour.Properties.copy(planks.get()).forceSolidOn(), woodType));
 
-        DeferredHolder<Block, DoorBlock> door =
-            blocks.register(name + "_door", () -> new DoorBlock(setType, BlockBehaviour.Properties.of()
+        RegistryObject<DoorBlock> door =
+            blocks.register(name + "_door", () -> new DoorBlock(BlockBehaviour.Properties.of()
                 .mapColor(planks.get().defaultMapColor())
                 .strength(3.0F)
                 .noOcclusion()
                 .pushReaction(PushReaction.DESTROY)
                 .sound(soundType)
-                .ignitedByLava()));
+                .ignitedByLava(), setType));
 
-        DeferredHolder<Block, TrapDoorBlock> trapdoor =
-            blocks.register(name + "_trapdoor", () -> new TrapDoorBlock(setType, BlockBehaviour.Properties.of()
+        RegistryObject<TrapDoorBlock> trapdoor =
+            blocks.register(name + "_trapdoor", () -> new TrapDoorBlock(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
                 .strength(3.0F)
                 .noOcclusion()
                 .isValidSpawn((state, level, pos, type) -> false)
                 .sound(soundType)
-                .ignitedByLava()));
+                .ignitedByLava(), setType));
 
-        DeferredHolder<Block, PressurePlateBlock> pressurePlate =
-            blocks.register(name + "_pressure_plate", () -> new PressurePlateBlock(setType, BlockBehaviour.Properties.of()
+        RegistryObject<PressurePlateBlock> pressurePlate =
+            blocks.register(name + "_pressure_plate", () -> new PressurePlateBlock(
+                PressurePlateBlock.Sensitivity.EVERYTHING, BlockBehaviour.Properties.of()
                     .mapColor(planks.get().defaultMapColor())
                     .forceSolidOn()
                     .instrument(NoteBlockInstrument.BASS)
@@ -112,43 +112,43 @@ public final class WoodSets {
                     .strength(0.5F)
                     .sound(soundType)
                     .ignitedByLava()
-                    .pushReaction(PushReaction.DESTROY)));
+                    .pushReaction(PushReaction.DESTROY), setType));
 
-        DeferredHolder<Block, ButtonBlock> button =
-            blocks.register(name + "_button", () -> new ButtonBlock(setType, 30, BlockBehaviour.Properties.of()
+        RegistryObject<ButtonBlock> button =
+            blocks.register(name + "_button", () -> new ButtonBlock(BlockBehaviour.Properties.of()
                 .noCollission()
                 .strength(0.5F)
                 .sound(soundType)
-                .pushReaction(PushReaction.DESTROY)));
+                .pushReaction(PushReaction.DESTROY), setType, 30, true));
 
         SoundType signSoundType = woodType == WoodTypeContent.CHERRIES_TREE
             ? SoundType.CHERRY_WOOD : soundType;
         SoundType hangingSignSoundType = woodType == WoodTypeContent.CHERRIES_TREE
             ? SoundType.CHERRY_WOOD_HANGING_SIGN
             : soundType == SoundType.BAMBOO_WOOD ? woodType.hangingSignSoundType() : soundType;
-        DeferredHolder<Block, StandingSignBlock> sign = blocks.register(name + "_sign",
+        RegistryObject<StandingSignBlock> sign = blocks.register(name + "_sign",
             () -> new ModStandingSignBlock(signProperties(planks.get().defaultMapColor(), signSoundType), woodType));
-        DeferredHolder<Block, WallSignBlock> wallSign = blocks.register(name + "_wall_sign",
+        RegistryObject<WallSignBlock> wallSign = blocks.register(name + "_wall_sign",
             () -> new ModWallSignBlock(signProperties(planks.get().defaultMapColor(), signSoundType).dropsLike(sign.get()), woodType));
-        DeferredHolder<Block, CeilingHangingSignBlock> hangingSign = blocks.register(name + "_hanging_sign",
+        RegistryObject<CeilingHangingSignBlock> hangingSign = blocks.register(name + "_hanging_sign",
             () -> new ModCeilingHangingSignBlock(signProperties(planks.get().defaultMapColor(),
                 hangingSignSoundType), woodType));
-        DeferredHolder<Block, WallHangingSignBlock> wallHangingSign = blocks.register(name + "_wall_hanging_sign",
+        RegistryObject<WallHangingSignBlock> wallHangingSign = blocks.register(name + "_wall_hanging_sign",
             () -> new ModWallHangingSignBlock(signProperties(planks.get().defaultMapColor(),
                 hangingSignSoundType)
                 .dropsLike(hangingSign.get()), woodType));
 
-        DeferredHolder<Item, Item> signItem = items.register(name + "_sign",
+        RegistryObject<Item> signItem = items.register(name + "_sign",
             () -> new SignItem(new Item.Properties().stacksTo(16), sign.get(), wallSign.get()));
 
-        DeferredHolder<Item, Item> hangingSignItem = items.register(name + "_hanging_sign",
+        RegistryObject<Item> hangingSignItem = items.register(name + "_hanging_sign",
             () -> new HangingSignItem(hangingSign.get(), wallHangingSign.get(),
                 new Item.Properties().stacksTo(16)));
 
         String vehicle = spec.raft() ? "raft" : "boat";
-        DeferredHolder<Item, Item> boatItem = items.register(name + "_" + vehicle,
+        RegistryObject<Item> boatItem = items.register(name + "_" + vehicle,
             () -> new ModBoatItem(name, false, new Item.Properties().stacksTo(1)));
-        DeferredHolder<Item, Item> chestBoatItem = items.register(name + "_chest_" + vehicle,
+        RegistryObject<Item> chestBoatItem = items.register(name + "_chest_" + vehicle,
             () -> new ModBoatItem(name, true, new Item.Properties().stacksTo(1)));
 
         registerBlockItem(items, name + pillarSuffix, log);
@@ -174,8 +174,8 @@ public final class WoodSets {
             signItem, hangingSignItem, boatItem, chestBoatItem, spec.stalkStyle(), spec.raft());
     }
 
-    private static void registerBlockItem(DeferredRegister<Item> items, String name, DeferredHolder<Block, ? extends Block> block) {
-        items.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+    private static void registerBlockItem(DeferredRegister<Item> items, String name, RegistryObject<? extends Block> block) {
+        items.register(name, () -> new net.minecraft.world.item.BlockItem(block.get(), new Item.Properties()));
     }
 
     private static BlockBehaviour.Properties pillar(MapColor mapColor, SoundType soundType) {

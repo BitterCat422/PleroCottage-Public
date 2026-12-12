@@ -1,62 +1,36 @@
 package net.bittercat.plerocottage.items;
 
-import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.client.renderer.model.StageFiveHatModels;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 public final class WearableHatItem extends ArmorItem {
-    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
-        DeferredRegister.create(Registries.ARMOR_MATERIAL, PleroCottage.MODID);
-
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> HAT_MATERIAL = material("hat", 4.0F);
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> LIGHT_HAT_MATERIAL = material("light_hat", 0.0F);
-
-    private static DeferredHolder<ArmorMaterial, ArmorMaterial> material(String name, float toughness) {
-        return ARMOR_MATERIALS.register(name, () -> new ArmorMaterial(
-            Map.of(Type.HELMET, 2),
-            1,
-            SoundEvents.ARMOR_EQUIP_LEATHER,
-            () -> Ingredient.EMPTY,
-            List.of(new ArmorMaterial.Layer(
-                ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "hat"))),
-            toughness,
-            0.0F));
-    }
-
     private final String texture;
 
     public WearableHatItem(String name, int toughness, Properties properties) {
-        super(toughness > 0 ? HAT_MATERIAL : LIGHT_HAT_MATERIAL, Type.HELMET, properties);
+        super(new Material(name, toughness), Type.HELMET, properties);
         this.texture = name.substring(name.indexOf(':') + 1, name.length() - "_helmet".length());
     }
 
     @Override
-    public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                            ArmorMaterial.Layer layer, boolean innerModel) {
-        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "textures/entities/" + this.texture + ".png");
+    public String getArmorTexture(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.Entity entity,
+                                  EquipmentSlot slot, String type) {
+        return "plerocottage:textures/entities/" + texture + ".png";
     }
 
     @Override
@@ -67,7 +41,7 @@ public final class WearableHatItem extends ArmorItem {
             @Override
             @OnlyIn(Dist.CLIENT)
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity living,
-                    ItemStack stack, EquipmentSlot slot, HumanoidModel<?> defaultModel) {
+                    net.minecraft.world.item.ItemStack stack, EquipmentSlot slot, HumanoidModel<?> defaultModel) {
                 if (model == null) {
                     ModelLayerLocation layer = switch (texture) {
                         case "chef_hat" -> StageFiveHatModels.CHEF_HAT;
@@ -92,5 +66,24 @@ public final class WearableHatItem extends ArmorItem {
                 return model;
             }
         });
+    }
+
+    private static final class Material implements ArmorMaterial {
+        private final String name;
+        private final int toughness;
+
+        private Material(String name, int toughness) {
+            this.name = name;
+            this.toughness = toughness;
+        }
+
+        @Override public int getDurabilityForType(Type type) { return 0; }
+        @Override public int getDefenseForType(Type type) { return type == Type.HELMET ? 2 : 0; }
+        @Override public int getEnchantmentValue() { return 1; }
+        @Override public net.minecraft.sounds.SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_LEATHER; }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.EMPTY; }
+        @Override public String getName() { return name; }
+        @Override public float getToughness() { return toughness; }
+        @Override public float getKnockbackResistance() { return 0; }
     }
 }

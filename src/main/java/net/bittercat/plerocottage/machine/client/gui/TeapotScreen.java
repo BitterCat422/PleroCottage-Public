@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.TeapotBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
@@ -84,11 +84,11 @@ public class TeapotScreen extends BaseMachineScreen<TeapotMenu> implements Recip
     public TeapotBlockEntity blockEntity;
     public Player player;
     private final TeapotRecipeBookComponent recipeBookComponent = new TeapotRecipeBookComponent(
-            ResourceLocation.fromNamespaceAndPath(PleroCottageMachine.MOD_ID, "textures/gui/recipe_book_buttons.png"),
+            new ResourceLocation(PleroCottageMachine.MOD_ID, "textures/gui/recipe_book_buttons.png"),
             3 * 26
     );
     private ImageButton recipeBookButton;
-    private SpriteButton brewingButton;
+    private ImageButton brewingButton;
     private boolean widthTooNarrow;
 
     public TeapotScreen(TeapotMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
@@ -104,7 +104,8 @@ public class TeapotScreen extends BaseMachineScreen<TeapotMenu> implements Recip
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
         this.recipeBookButton = new ImageButton(
-                this.leftPos + 5, this.topPos + 84, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES,
+                this.leftPos + 5, this.topPos + 84, 20, 18, 0, 0, 19,
+                new ResourceLocation("textures/gui/recipe_button.png"),
                 button -> {
                     this.recipeBookComponent.toggleVisibility();
                     this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
@@ -114,18 +115,15 @@ public class TeapotScreen extends BaseMachineScreen<TeapotMenu> implements Recip
         this.addRenderableWidget(this.recipeBookButton);
         this.addWidget(this.recipeBookComponent);
         this.setInitialFocus(this.recipeBookComponent);
-        this.brewingButton = new SpriteButton(
+        this.brewingButton = new ImageButton(
                         this.leftPos + 122,
                         this.topPos + 84,
                         BUTTON_WIDTH,
                         BUTTON_HEIGHT,
-                        TEAPOT_GUI_WIDGET,
                         BUTTON_X_OFFSET,
                         BUTTON_Y_OFFSET,
-                        256,
-                        256,
-                        Component.empty(),
-                        () -> {
+                        TEAPOT_GUI_WIDGET,
+                        pButton -> {
                             Level level = this.blockEntity.getLevel();
                             BlockPos blockPos = this.blockEntity.getBlockPos().below();
                             if (PleroCottageCompat.isOnTeapotHeatBlock(level.getBlockState(blockPos))) {
@@ -136,7 +134,7 @@ public class TeapotScreen extends BaseMachineScreen<TeapotMenu> implements Recip
                         }
                 ) {
                     @Override
-                    protected void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
+                    public void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
                         if (menu.getCookingTime() != 0) return;
                         RenderSystem.enableDepthTest();
                         pGuiGraphics.blit(pTexture, pX, pY, pUOffset, pVOffset + (this.isHovered() ? pTextureDifference : 0), pWidth, pHeight, pTextureWidth, pTextureHeight);
@@ -179,13 +177,13 @@ public class TeapotScreen extends BaseMachineScreen<TeapotMenu> implements Recip
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.updateRecipeBookVisibility();
+        this.renderBackground(graphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBackground(graphics, mouseX, mouseY, partialTick);
             this.renderBg(graphics, partialTick, mouseX, mouseY);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
         } else {
-            super.render(graphics, mouseX, mouseY, partialTick);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
+            super.render(graphics, mouseX, mouseY, partialTick);
             if (this.recipeBookButton.visible) {
                 this.recipeBookComponent.renderGhostRecipe(graphics, this.leftPos, this.topPos, false, partialTick);
             }

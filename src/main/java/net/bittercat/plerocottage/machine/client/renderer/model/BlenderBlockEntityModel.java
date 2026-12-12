@@ -2,8 +2,8 @@ package net.bittercat.plerocottage.machine.client.renderer.model;
 
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blocks.BlenderBlock;
 import net.bittercat.plerocottage.machine.blockentities.BlenderBlockEntity;

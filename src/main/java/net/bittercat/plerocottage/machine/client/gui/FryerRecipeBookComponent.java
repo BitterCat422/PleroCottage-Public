@@ -4,7 +4,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.menus.FryerMenu;
 
@@ -35,8 +34,7 @@ public class FryerRecipeBookComponent extends VerticalFilterRecipeBookComponent 
     }
 
     @Override
-    public void setupGhostRecipe(RecipeHolder<?> recipeHolder, List<Slot> slots) {
-        Recipe<?> recipe = recipeHolder.value();
+    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
         if (!(this.menu instanceof FryerMenu)) {
             return;
         }
@@ -47,7 +45,7 @@ public class FryerRecipeBookComponent extends VerticalFilterRecipeBookComponent 
         for (int slotIndex : new int[]{1, 2, 3, 4}) {
             Slot slot = slots.get(slotIndex);
             if (slot.getItem().isEmpty()) {
-                this.ghostRecipe.setRecipe(recipeHolder);
+                this.ghostRecipe.setRecipe(recipe);
                 this.ghostRecipe.addIngredient(input, slot.x, slot.y);
                 return;
             }

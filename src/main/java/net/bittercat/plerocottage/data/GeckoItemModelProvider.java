@@ -15,7 +15,7 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class GeckoItemModelProvider implements DataProvider {
     private final PackOutput output;
@@ -27,7 +27,7 @@ public final class GeckoItemModelProvider implements DataProvider {
     @Override
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
         List<CompletableFuture<?>> writes = new ArrayList<>();
-        for (DeferredHolder<Item, ? extends Item> entry : ItemRegistry.ITEMS.getEntries()) {
+        for (RegistryObject<Item> entry : ItemRegistry.ITEMS.getEntries()) {
             if (!(entry.get() instanceof GeckoDisplayFoodItem food)) {
                 continue;
             }

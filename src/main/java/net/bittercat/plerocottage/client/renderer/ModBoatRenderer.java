@@ -28,7 +28,7 @@ public class ModBoatRenderer extends BoatRenderer {
             return original;
         }
         boolean raft = boat.getVariant() == Boat.Type.BAMBOO;
-        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID,
+        ResourceLocation texture = new ResourceLocation(PleroCottage.MODID,
             "textures/entity/" + (raft ? (chest ? "chest_raft/" : "raft/")
                 : (chest ? "chest_boat/" : "boat/")) + wood + ".png");
         return Pair.of(texture, original.getSecond());

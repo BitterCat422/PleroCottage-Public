@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:slow_fry",
-  "input": {
-    "item": "plerocottage:raw_chicken_breast"
-  },
-  "output": {
-    "id": "plerocottage:popcorn_chicken"
-  }
-}

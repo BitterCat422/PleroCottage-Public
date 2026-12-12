@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:slow_fry",
-  "input": {
-    "item": "plerocottage:pineapple_slices"
-  },
-  "output": {
-    "id": "plerocottage:pineapple_pies"
-  }
-}

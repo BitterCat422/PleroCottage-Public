@@ -12,7 +12,7 @@ import net.bittercat.plerocottage.init.BlockRegistry;
 import net.bittercat.plerocottage.init.ItemRegistry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class FoodBlockContent {
     private static final List<FoodBlock> BLOCKS = new ArrayList<>();
@@ -36,7 +36,7 @@ public final class FoodBlockContent {
         Map.entry("cheddar_cheese_wheel", "cheddar_cheese_wedge"),
         Map.entry("mozzarella_cheese_wheel", "mozzarella_cheese_wedge"));
 
-    public record FoodBlock(String name, DeferredHolder<Block, Block> block, DeferredHolder<Item, Item> item) {
+    public record FoodBlock(String name, RegistryObject<Block> block, RegistryObject<Item> item) {
     }
 
     private FoodBlockContent() {
@@ -88,8 +88,8 @@ public final class FoodBlockContent {
     }
 
     private static void register(String name, java.util.function.Supplier<? extends Block> factory) {
-        DeferredHolder<Block, Block> block = BlockRegistry.register(name, factory);
-        DeferredHolder<Item, Item> item = ItemRegistry.registerBlockItem(name, block);
+        RegistryObject<Block> block = BlockRegistry.register(name, factory);
+        RegistryObject<Item> item = ItemRegistry.registerBlockItem(name, block);
         BLOCKS.add(new FoodBlock(name, block, item));
         
     }

@@ -1,7 +1,6 @@
 package net.bittercat.plerocottage.blocks;
 
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.BlockState;
@@ -81,7 +80,8 @@ public final class FoodShapeBlock extends Block {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level,
+                                       BlockPos pos, Player player) {
         return new ItemStack(pickItem.get());
     }
 }

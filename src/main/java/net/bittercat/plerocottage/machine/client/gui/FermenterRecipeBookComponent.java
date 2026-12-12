@@ -4,7 +4,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.blockentities.FermenterBlockEntity;
 import net.bittercat.plerocottage.machine.menus.FermenterMenu;
@@ -37,13 +36,12 @@ public class FermenterRecipeBookComponent extends VerticalFilterRecipeBookCompon
     }
 
     @Override
-    public void setupGhostRecipe(RecipeHolder<?> recipeHolder, List<Slot> slots) {
-        Recipe<?> recipe = recipeHolder.value();
+    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
         if (!(this.menu instanceof FermenterMenu) || !(recipe instanceof BaseFermentationRecipe fermentationRecipe)) {
             return;
         }
         this.ghostRecipe.clear();
-        this.ghostRecipe.setRecipe(recipeHolder);
+        this.ghostRecipe.setRecipe(recipe);
         addIngredient(slots, fermentationRecipe.getContainer(), FermenterMenu.CONTAINER_MENU_SLOT);
         for (int index = 0; index < FermenterBlockEntity.MATERIAL_SLOTS.length; index++) {
             addIngredient(slots, fermentationRecipe.input.get(index), FermenterMenu.MATERIAL_MENU_SLOTS[index]);

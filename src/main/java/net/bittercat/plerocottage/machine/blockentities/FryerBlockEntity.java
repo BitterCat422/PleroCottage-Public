@@ -4,7 +4,6 @@ import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitMana
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -13,17 +12,17 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.InvWrapper;
 import net.bittercat.plerocottage.machine.blocks.FryerBlock;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.compat.plerocottage.SmokingRecipeManager;
@@ -86,7 +85,7 @@ public class FryerBlockEntity extends BaseMachineBlockEntity {
         }
     };
     // 由父类构造器调用的 loadAndRevive() 赋值，这里再写初始值会把它覆盖掉
-    public IFluidHandler fluidHandler;
+    public LazyOptional<IFluidHandler> fluidHandler;
     public boolean isPlaySound = false;
 
     public FryerBlockEntity(BlockPos pPos, BlockState pBlockState) {
@@ -263,19 +262,19 @@ public class FryerBlockEntity extends BaseMachineBlockEntity {
     }
 
     public Optional<FastFryRecipe> getFastRecipe(FryerCraftContainer craftContainer) {
-        return this.fastRecipeCheck.getRecipeFor(craftContainer, this.level).map(RecipeHolder::value);
+        return this.fastRecipeCheck.getRecipeFor(craftContainer, this.level);
     }
 
     public List<FastFryRecipe> getAllFastRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.FAST_FRY_RECIPE_TYPE.get()).stream().map(RecipeHolder::value).toList();
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.FAST_FRY_RECIPE_TYPE.get());
     }
 
     public Optional<SlowFryRecipe> getSlowRecipe(FryerCraftContainer craftContainer) {
-        return this.slowRecipeCheck.getRecipeFor(craftContainer, this.level).map(RecipeHolder::value);
+        return this.slowRecipeCheck.getRecipeFor(craftContainer, this.level);
     }
 
     public List<SlowFryRecipe> getAllSlowRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.SLOW_FRY_RECIPE_TYPE.get()).stream().map(RecipeHolder::value).toList();
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.SLOW_FRY_RECIPE_TYPE.get());
     }
 
     @Override
@@ -306,43 +305,49 @@ public class FryerBlockEntity extends BaseMachineBlockEntity {
     }
 
     @Override
-    public void loadAndRevive() {
-        super.loadAndRevive();
-        this.fluidHandler = this.fluidTank;
-    }
-
-    public IFluidHandler getFluidHandler() {
-        return this.fluidTank;
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.FLUID_HANDLER) {
+            return this.fluidHandler.cast();
+        }
+        return super.getCapability(cap, side);
     }
 
     @Override
-    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
-        super.loadAdditional(pTag, registries);
-        this.fluidTank.readFromNBT(registries, pTag.getCompound("fluidTank"));
+    public void loadAndRevive() {
+        super.loadAndRevive();
+        this.fluidHandler = LazyOptional.of(() -> this.fluidTank);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        this.fluidHandler.invalidate();
+    }
+
+    @Override
+    public void load(CompoundTag pTag) {
+        super.load(pTag);
+        this.fluidTank.readFromNBT(pTag.getCompound("fluidTank"));
         this.isRunning = pTag.getBoolean("isRunning");
         this.craftState = pTag.getInt("craftState");
         this.cookingTime = pTag.getInt("cookingTime");
         ListTag listtag = pTag.getList("fryerCraftContainer", 10);
         for (int i = 0; i < this.fryerCraftContainers.length; i++) {
-            CompoundTag entry = listtag.getCompound(i);
-            this.fryerCraftContainers[i].originalItem = entry.isEmpty() ? ItemStack.EMPTY
-                : ItemStack.parse(registries, entry).orElse(ItemStack.EMPTY);
+            this.fryerCraftContainers[i].originalItem = ItemStack.of(listtag.getCompound(i));
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
-        super.saveAdditional(pTag, registries);
-        pTag.put("fluidTank", this.fluidTank.writeToNBT(registries, new CompoundTag()));
+    protected void saveAdditional(CompoundTag pTag) {
+        super.saveAdditional(pTag);
+        pTag.put("fluidTank", this.fluidTank.writeToNBT(new CompoundTag()));
         pTag.putBoolean("isRunning", this.isRunning);
         pTag.putInt("craftState", this.craftState);
         pTag.putInt("cookingTime", this.cookingTime);
         ListTag listtag = new ListTag();
         for (FryerCraftContainer craftContainer : this.fryerCraftContainers) {
             CompoundTag compoundtag = new CompoundTag();
-            if (!craftContainer.originalItem.isEmpty()) {
-                craftContainer.originalItem.save(registries, compoundtag);
-            }
+            craftContainer.originalItem.save(compoundtag);
             listtag.add(compoundtag);
         }
         pTag.put("fryerCraftContainer", listtag);
@@ -358,17 +363,12 @@ public class FryerBlockEntity extends BaseMachineBlockEntity {
         this.handlerFluidSlot();
     }
 
-    public static class FryerCraftContainer implements Container, RecipeInput {
+    public static class FryerCraftContainer implements Container {
         public FryerBlockEntity blockEntity;
         public int index;
         public ItemStack originalItem = ItemStack.EMPTY;
         public ItemStack craftRemaining = ItemStack.EMPTY;
         public SlowFryRecipe slowFryRecipe;
-
-        @Override
-        public int size() {
-            return this.getContainerSize();
-        }
 
         public FryerCraftContainer(FryerBlockEntity blockEntity, int index) {
             this.blockEntity = blockEntity;

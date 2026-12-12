@@ -5,7 +5,6 @@ import java.util.function.BiConsumer;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.MapCodec;
 
 import net.bittercat.plerocottage.init.TreeDecoratorRegistry;
 import net.minecraft.core.BlockPos;
@@ -24,8 +23,8 @@ public final class GroundPetalsDecorator extends TreeDecorator {
             : DataResult.error(() -> "花簇装饰要求 PinkPetalsBlock：" + block),
         petals -> petals);
 
-    public static final MapCodec<GroundPetalsDecorator> CODEC =
-        FLOWER_CODEC.fieldOf("flower").xmap(GroundPetalsDecorator::new, decorator -> decorator.flower);
+    public static final Codec<GroundPetalsDecorator> CODEC =
+        FLOWER_CODEC.fieldOf("flower").xmap(GroundPetalsDecorator::new, decorator -> decorator.flower).codec();
 
     private static final int TRIES = 96;
     private static final int RADIUS = 4;

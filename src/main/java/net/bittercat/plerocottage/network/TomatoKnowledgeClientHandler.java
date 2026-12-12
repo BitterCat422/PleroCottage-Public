@@ -10,7 +10,8 @@ public final class TomatoKnowledgeClientHandler {
     public static void handle(boolean hasEatenTomato) {
         Minecraft client = Minecraft.getInstance();
         if (client.player != null) {
-            client.player.getData(TomatoKnowledgeProvider.TOMATO_KNOWLEDGE).setHasEatenTomato(hasEatenTomato);
+            client.player.getCapability(TomatoKnowledgeProvider.CAPABILITY).ifPresent(knowledge ->
+                knowledge.setHasEatenTomato(hasEatenTomato));
         }
     }
 }

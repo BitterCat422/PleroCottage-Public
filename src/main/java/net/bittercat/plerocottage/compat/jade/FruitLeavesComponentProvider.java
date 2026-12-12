@@ -14,7 +14,7 @@ import snownee.jade.api.config.IPluginConfig;
 public enum FruitLeavesComponentProvider implements IBlockComponentProvider {
     INSTANCE;
 
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath("plerocottage", "fruit_leaves");
+    private static final ResourceLocation UID = new ResourceLocation("plerocottage", "fruit_leaves");
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {

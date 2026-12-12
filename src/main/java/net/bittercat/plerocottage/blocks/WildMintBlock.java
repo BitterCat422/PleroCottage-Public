@@ -3,7 +3,6 @@ package net.bittercat.plerocottage.blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoublePlantBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -11,13 +10,14 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
+import net.minecraftforge.common.PlantType;
 
 public class WildMintBlock extends DoublePlantBlock {
 
     public WildMintBlock() {
         super(BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .sound(SoundType.GRASS)
+            .sound(net.minecraft.world.level.block.SoundType.GRASS)
             .instabreak()
             .noCollission()
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -40,5 +40,10 @@ public class WildMintBlock extends DoublePlantBlock {
                 && level.getBlockState(pos.below()).getValue(HALF) == DoubleBlockHalf.LOWER;
         }
         return super.canSurvive(state, level, pos);
+    }
+
+    @Override
+    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
+        return PlantType.PLAINS;
     }
 }

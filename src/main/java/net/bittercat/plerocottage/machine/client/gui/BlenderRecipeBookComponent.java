@@ -5,7 +5,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.menus.BlenderMenu;
 import net.bittercat.plerocottage.machine.recipes.BlenderRecipe;
@@ -37,12 +36,11 @@ public class BlenderRecipeBookComponent extends VerticalFilterRecipeBookComponen
     }
 
     @Override
-    public void setupGhostRecipe(RecipeHolder<?> recipeHolder, List<Slot> slots) {
-        Recipe<?> recipe = recipeHolder.value();
+    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
         if (!(this.menu instanceof BlenderMenu) || !(recipe instanceof BlenderRecipe blenderRecipe)) {
             return;
         }
-        this.ghostRecipe.setRecipe(recipeHolder);
+        this.ghostRecipe.setRecipe(recipe);
         if (slots.get(12).getItem().isEmpty()) {
             this.ghostRecipe.addIngredient(Ingredient.of(blenderRecipe.output), slots.get(12).x, slots.get(12).y);
         }
@@ -50,7 +48,7 @@ public class BlenderRecipeBookComponent extends VerticalFilterRecipeBookComponen
                 this.menu.getGridWidth(),
                 this.menu.getGridHeight(),
                 this.menu.getResultSlotIndex(),
-                recipeHolder,
+                recipe,
                 recipe.getIngredients().iterator(),
                 0
         );

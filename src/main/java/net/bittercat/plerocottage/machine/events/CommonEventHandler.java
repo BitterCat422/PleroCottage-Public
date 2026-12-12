@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.machine.events;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.npc.VillagerTrades;
@@ -8,15 +7,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraftforge.event.TagsUpdatedEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.village.VillagerTradesEvent;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.MissingMappingsEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import net.bittercat.plerocottage.machine.compat.farmersdelight.CookingPotRecipeCompat;
 import net.bittercat.plerocottage.machine.compat.farmersdelight.CuttingBoardRecipeCompat;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
@@ -28,7 +27,6 @@ import net.bittercat.plerocottage.machine.init.VillagerRegistry;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 public class CommonEventHandler {
     public static void handlerServerStartedEvent(ServerStartedEvent event) {
@@ -50,63 +48,59 @@ public class CommonEventHandler {
         SlotInputLimitManager.init(recipeManager);
     }
 
-    // MissingMappingsEvent was removed in 1.21.1; IdMappingEvent is read-only, so this legacy id
-    // remapping is kept for reference only.
-    /*
     public static void handlerMissingMappingsEvent(MissingMappingsEvent event) {
-            Map<ResourceLocation, Item> items = Map.of(
-                    PleroCottageCompat.getPleroCottageResourceLocation("ice_cream_machine"), ItemRegistry.ICE_CREAM_MACHINE.get(),
-                    PleroCottageCompat.getPleroCottageResourceLocation("fryer"), ItemRegistry.FRYER.get(),
-                    PleroCottageCompat.getPleroCottageResourceLocation("oven"), ItemRegistry.OVEN.get()
-            );
-            Map<ResourceLocation, Block> blocks = Map.of(
-                    PleroCottageCompat.getPleroCottageResourceLocation("ice_cream_machine"), BlockRegistry.ICE_CREAM_MACHINE.get(),
-                    PleroCottageCompat.getPleroCottageResourceLocation("fryer"), BlockRegistry.FRYER.get(),
-                    PleroCottageCompat.getPleroCottageResourceLocation("oven"), BlockRegistry.OVEN.get()
-            );
-            Map<ResourceLocation, ResourceLocation> renamed = Map.ofEntries(
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("graham_cacker"), PleroCottageCompat.getPleroCottageResourceLocation("graham_cracker")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("camelia"), PleroCottageCompat.getPleroCottageResourceLocation("camellia")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("potted_camelia"), PleroCottageCompat.getPleroCottageResourceLocation("potted_camellia")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("buntan_ames"), PleroCottageCompat.getPleroCottageResourceLocation("bontan_ame")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("glass_of_umeshu"), PleroCottageCompat.getPleroCottageResourceLocation("cup_of_umeshu")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("glass_of_sake"), PleroCottageCompat.getPleroCottageResourceLocation("cup_of_sake")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("umes"), PleroCottageCompat.getPleroCottageResourceLocation("ume")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("umeboshis"), PleroCottageCompat.getPleroCottageResourceLocation("umeboshi")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("pedas"), PleroCottageCompat.getPleroCottageResourceLocation("peda")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("kaju_katlis"), PleroCottageCompat.getPleroCottageResourceLocation("kaju_katli")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("gulab_jamuns"), PleroCottageCompat.getPleroCottageResourceLocation("gulab_jamun")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("boloyau"), PleroCottageCompat.getPleroCottageResourceLocation("bo_lo_yau")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("yeung_zhi_gum_lo"), PleroCottageCompat.getPleroCottageResourceLocation("yeung_ji_gam_lo")),
-                    Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("rutin_lemonene"), PleroCottageCompat.getPleroCottageResourceLocation("rutin_limonene"))
-            );
-            for (MissingMappingsEvent.Mapping<Item> mapping : event.getAllMappings(BuiltInRegistries.ITEM.getRegistryKey())) {
-                ResourceLocation key = mapping.getKey();
-                if (items.containsKey(key)) {
-                    mapping.remap(items.get(key));
-                } else if (renamed.containsKey(key)) {
-                    Item item = BuiltInRegistries.ITEM.get(renamed.get(key));
-                    if (item != null && item != Items.AIR) {
-                        mapping.remap(item);
-                    }
-                }
-            }
-            for (MissingMappingsEvent.Mapping<Block> mapping : event.getAllMappings(BuiltInRegistries.BLOCK.getRegistryKey())) {
-                ResourceLocation key = mapping.getKey();
-                if (blocks.containsKey(key)) {
-                    mapping.remap(blocks.get(key));
-                } else if (renamed.containsKey(key) && BuiltInRegistries.BLOCK.containsKey(renamed.get(key))) {
-                    mapping.remap(BuiltInRegistries.BLOCK.get(renamed.get(key)));
-                }
-            }
-            for (MissingMappingsEvent.Mapping<net.minecraft.world.effect.MobEffect> mapping : event.getAllMappings(BuiltInRegistries.MOB_EFFECT.getRegistryKey())) {
-                ResourceLocation key = mapping.getKey();
-                if (renamed.containsKey(key) && BuiltInRegistries.MOB_EFFECT.containsKey(renamed.get(key))) {
-                    mapping.remap(BuiltInRegistries.MOB_EFFECT.get(renamed.get(key)));
+        Map<ResourceLocation, Item> items = Map.of(
+                PleroCottageCompat.getPleroCottageResourceLocation("ice_cream_machine"), ItemRegistry.ICE_CREAM_MACHINE.get(),
+                PleroCottageCompat.getPleroCottageResourceLocation("fryer"), ItemRegistry.FRYER.get(),
+                PleroCottageCompat.getPleroCottageResourceLocation("oven"), ItemRegistry.OVEN.get()
+        );
+        Map<ResourceLocation, Block> blocks = Map.of(
+                PleroCottageCompat.getPleroCottageResourceLocation("ice_cream_machine"), BlockRegistry.ICE_CREAM_MACHINE.get(),
+                PleroCottageCompat.getPleroCottageResourceLocation("fryer"), BlockRegistry.FRYER.get(),
+                PleroCottageCompat.getPleroCottageResourceLocation("oven"), BlockRegistry.OVEN.get()
+        );
+        Map<ResourceLocation, ResourceLocation> renamed = Map.ofEntries(
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("graham_cacker"), PleroCottageCompat.getPleroCottageResourceLocation("graham_cracker")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("camelia"), PleroCottageCompat.getPleroCottageResourceLocation("camellia")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("potted_camelia"), PleroCottageCompat.getPleroCottageResourceLocation("potted_camellia")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("buntan_ames"), PleroCottageCompat.getPleroCottageResourceLocation("bontan_ame")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("glass_of_umeshu"), PleroCottageCompat.getPleroCottageResourceLocation("cup_of_umeshu")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("glass_of_sake"), PleroCottageCompat.getPleroCottageResourceLocation("cup_of_sake")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("umes"), PleroCottageCompat.getPleroCottageResourceLocation("ume")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("umeboshis"), PleroCottageCompat.getPleroCottageResourceLocation("umeboshi")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("pedas"), PleroCottageCompat.getPleroCottageResourceLocation("peda")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("kaju_katlis"), PleroCottageCompat.getPleroCottageResourceLocation("kaju_katli")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("gulab_jamuns"), PleroCottageCompat.getPleroCottageResourceLocation("gulab_jamun")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("boloyau"), PleroCottageCompat.getPleroCottageResourceLocation("bo_lo_yau")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("yeung_zhi_gum_lo"), PleroCottageCompat.getPleroCottageResourceLocation("yeung_ji_gam_lo")),
+                Map.entry(PleroCottageCompat.getPleroCottageResourceLocation("rutin_lemonene"), PleroCottageCompat.getPleroCottageResourceLocation("rutin_limonene"))
+        );
+        for (MissingMappingsEvent.Mapping<Item> mapping : event.getAllMappings(ForgeRegistries.ITEMS.getRegistryKey())) {
+            ResourceLocation key = mapping.getKey();
+            if (items.containsKey(key)) {
+                mapping.remap(items.get(key));
+            } else if (renamed.containsKey(key)) {
+                Item item = ForgeRegistries.ITEMS.getValue(renamed.get(key));
+                if (item != null && item != Items.AIR) {
+                    mapping.remap(item);
                 }
             }
         }
-    */
+        for (MissingMappingsEvent.Mapping<Block> mapping : event.getAllMappings(ForgeRegistries.BLOCKS.getRegistryKey())) {
+            ResourceLocation key = mapping.getKey();
+            if (blocks.containsKey(key)) {
+                mapping.remap(blocks.get(key));
+            } else if (renamed.containsKey(key) && ForgeRegistries.BLOCKS.containsKey(renamed.get(key))) {
+                mapping.remap(ForgeRegistries.BLOCKS.getValue(renamed.get(key)));
+            }
+        }
+        for (MissingMappingsEvent.Mapping<net.minecraft.world.effect.MobEffect> mapping : event.getAllMappings(ForgeRegistries.MOB_EFFECTS.getRegistryKey())) {
+            ResourceLocation key = mapping.getKey();
+            if (renamed.containsKey(key) && ForgeRegistries.MOB_EFFECTS.containsKey(renamed.get(key))) {
+                mapping.remap(ForgeRegistries.MOB_EFFECTS.getValue(renamed.get(key)));
+            }
+        }
+    }
 
     public static void handlerVillagerTradesEvent(VillagerTradesEvent event) {
         if (event.getType() == VillagerRegistry.ORCHARDIST.get()) {
@@ -421,14 +415,10 @@ public class CommonEventHandler {
     public static void addTrades(Int2ObjectMap<List<VillagerTrades.ItemListing>> trades, int level, ItemStack costA, ItemStack costB, ItemStack result, int maxUses, int xp, float priceMultiplier) {
         trades.get(level).add((villager, randomSource) -> {
             if (!costB.isEmpty()) {
-                return new MerchantOffer(toItemCost(costA), Optional.of(toItemCost(costB)), result, maxUses, xp, priceMultiplier);
+                return new MerchantOffer(costA, costB, result, maxUses, xp, priceMultiplier);
             } else {
-                return new MerchantOffer(toItemCost(costA), result, maxUses, xp, priceMultiplier);
+                return new MerchantOffer(costA, result, maxUses, xp, priceMultiplier);
             }
         });
-    }
-
-    private static ItemCost toItemCost(ItemStack stack) {
-        return new ItemCost(stack.getItem(), stack.getCount());
     }
 }

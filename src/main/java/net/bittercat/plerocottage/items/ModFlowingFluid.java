@@ -1,13 +1,13 @@
 package net.bittercat.plerocottage.items;
 
 import net.bittercat.plerocottage.content.fluids.FluidContent;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-public abstract class ModFlowingFluid extends BaseFlowingFluid {
+public abstract class ModFlowingFluid extends ForgeFlowingFluid {
     protected ModFlowingFluid(String name, boolean flowing) {
         super(new Properties(() -> FluidContent.type(name).get(),
             () -> FluidContent.source(name).get(), () -> FluidContent.flowing(name).get())

@@ -1,14 +1,20 @@
 package net.bittercat.plerocottage.blockentities;
 
+import javax.annotation.Nullable;
+
 import net.bittercat.plerocottage.content.blockentities.BlockEntityContent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class BowlBlockEntity extends PlateBlockEntity implements GeoBlockEntity {
@@ -32,5 +38,13 @@ public final class BowlBlockEntity extends PlateBlockEntity implements GeoBlockE
     @Override
     public Component getDefaultName() {
         return Component.translatable("block.plerocottage.bowl");
+    }
+
+    @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
+        if (capability == ForgeCapabilities.ITEM_HANDLER) {
+            return LazyOptional.empty();
+        }
+        return super.getCapability(capability, side);
     }
 }

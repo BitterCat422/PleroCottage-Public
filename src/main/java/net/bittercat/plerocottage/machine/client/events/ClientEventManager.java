@@ -1,8 +1,8 @@
 package net.bittercat.plerocottage.machine.client.events;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.eventbus.api.IEventBus;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientEventManager {
@@ -13,7 +13,6 @@ public class ClientEventManager {
 
     public static void modBusListener(IEventBus modEventBus) {
         modEventBus.addListener(ClientEventHandler::handlerRegisterRecipeBookCategoriesEvent);
-        modEventBus.addListener(ClientEventHandler::handlerRegisterMenuScreens);
         modEventBus.addListener(ClientEventHandler::handlerFMLClientSetupEvent);
         modEventBus.addListener(ClientEventHandler::handlerEntityRenderersEvent$RegisterRenderers);
         modEventBus.addListener(ClientEventHandler::handlerBuildCreativeModeTabContentsEvent);

@@ -26,7 +26,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class DoubleCrops {
 
@@ -34,15 +34,15 @@ public final class DoubleCrops {
     private static final int DOUBLE_AGE = 3;
 
     private static final TagKey<Item> FORGE_SEEDS =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"));
+        ItemTags.create(new ResourceLocation("forge", "seeds"));
     private static final TagKey<Item> FORGE_VEGETABLES =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable"));
+        ItemTags.create(new ResourceLocation("forge", "vegetables"));
     private static final TagKey<Item> FORGE_CROPS_COFFEE =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/coffee"));
+        ItemTags.create(new ResourceLocation("forge", "crops/coffee"));
     private static final TagKey<Item> FORGE_VEGETABLES_PEPPER =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "vegetables/pepper"));
+        ItemTags.create(new ResourceLocation("forge", "vegetables/pepper"));
     private static final TagKey<Item> FORGE_VEGETABLES_TOMATO =
-        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "vegetables/tomato"));
+        ItemTags.create(new ResourceLocation("forge", "vegetables/tomato"));
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
 
@@ -68,12 +68,12 @@ public final class DoubleCrops {
 
     private static final BlockRef COFFEE_BLOCK = new BlockRef();
 
-    public static final DeferredHolder<Item, Item> COFFEE_BERRY = ItemRegistry.register("coffee_berries",
+    public static final RegistryObject<Item> COFFEE_BERRY = ItemRegistry.register("coffee_berries",
         () -> new BlockFoodItem(COFFEE_BLOCK.get(), FoodDefinition.get("coffee_berries").itemProperties(),
             FoodDefinition.get("coffee_berries").useDuration(), true,
             FoodDefinition.get("coffee_berries").useAnim(), null, false));
 
-    public static final DeferredHolder<Block, DoubleCropBlock> COFFEE_CROP_BLOCK =
+    public static final RegistryObject<DoubleCropBlock> COFFEE_CROP_BLOCK =
         BlockRegistry.register("coffee_berry_crop",
             () -> new DoubleCropBlock(settings(COFFEE_DROPS, COFFEE_BERRY, COFFEE_BERRY,
                 COFFEE_LOWER_SHAPES, COFFEE_UPPER_SHAPES)));
@@ -106,12 +106,12 @@ public final class DoubleCrops {
 
     private static final BlockRef JALAPENO_BLOCK = new BlockRef();
 
-    public static final DeferredHolder<Item, Item> JALAPENO_SEED = plantingItem("jalapeno_seeds", JALAPENO_BLOCK);
+    public static final RegistryObject<Item> JALAPENO_SEED = plantingItem("jalapeno_seeds", JALAPENO_BLOCK);
 
-    public static final DeferredHolder<Item, Item> JALAPENO = ItemRegistry.register("jalapeno",
+    public static final RegistryObject<Item> JALAPENO = ItemRegistry.register("jalapeno",
         () -> FoodDefinition.get("jalapeno").consumable());
 
-    public static final DeferredHolder<Block, DoubleCropBlock> JALAPENO_CROP_BLOCK =
+    public static final RegistryObject<DoubleCropBlock> JALAPENO_CROP_BLOCK =
         BlockRegistry.register("jalapeno_crop",
             () -> new DoubleCropBlock(settings(JALAPENO_DROPS, JALAPENO_SEED, JALAPENO,
                 JALAPENO_LOWER_SHAPES, JALAPENO_UPPER_SHAPES)));
@@ -144,9 +144,9 @@ public final class DoubleCrops {
 
     private static final BlockRef RICE_BLOCK = new BlockRef();
 
-    public static final DeferredHolder<Item, Item> RICE_PANICLE = plantingItem("rice_ear", RICE_BLOCK);
+    public static final RegistryObject<Item> RICE_PANICLE = plantingItem("rice_ear", RICE_BLOCK);
 
-    public static final DeferredHolder<Block, RiceCropBlock> RICE_CROP_BLOCK =
+    public static final RegistryObject<RiceCropBlock> RICE_CROP_BLOCK =
         BlockRegistry.register("rice_crop",
             () -> new RiceCropBlock(settings(RICE_DROPS, RICE_PANICLE, RICE_PANICLE,
                 RICE_LOWER_SHAPES, RICE_UPPER_SHAPES)));
@@ -178,12 +178,12 @@ public final class DoubleCrops {
 
     private static final BlockRef TOMATO_BLOCK = new BlockRef();
 
-    public static final DeferredHolder<Item, Item> TOMATO_SEED = plantingItem("tomato_seeds", TOMATO_BLOCK);
+    public static final RegistryObject<Item> TOMATO_SEED = plantingItem("tomato_seeds", TOMATO_BLOCK);
 
-    public static final DeferredHolder<Item, Item> TOMATO = ItemRegistry.register("tomato",
+    public static final RegistryObject<Item> TOMATO = ItemRegistry.register("tomato",
         () -> FoodDefinition.get("tomato").consumable());
 
-    public static final DeferredHolder<Block, DoubleCropBlock> TOMATO_CROP_BLOCK =
+    public static final RegistryObject<DoubleCropBlock> TOMATO_CROP_BLOCK =
         BlockRegistry.register("tomato_crop",
             () -> new DoubleCropBlock(settings(TOMATO_DROPS, TOMATO_SEED, TOMATO,
                 TOMATO_LOWER_SHAPES, TOMATO_UPPER_SHAPES)));
@@ -194,10 +194,10 @@ public final class DoubleCrops {
         List.of(FORGE_SEEDS, ItemTagProvider.NORMAL_FARMLAND_SEEDS), TOMATO_DROPS,
         compost(TOMATO, 0.65F, TOMATO_SEED, 0.3F)));
 
-    public static final DeferredHolder<Item, Item> COFFEE_CROP_ITEM = blockItem("coffee_berry_crop", COFFEE_CROP_BLOCK);
-    public static final DeferredHolder<Item, Item> JALAPENO_CROP_ITEM = blockItem("jalapeno_crop", JALAPENO_CROP_BLOCK);
-    public static final DeferredHolder<Item, Item> RICE_CROP_ITEM = blockItem("rice_crop", RICE_CROP_BLOCK);
-    public static final DeferredHolder<Item, Item> TOMATO_CROP_ITEM = blockItem("tomato_crop", TOMATO_CROP_BLOCK);
+    public static final RegistryObject<Item> COFFEE_CROP_ITEM = blockItem("coffee_berry_crop", COFFEE_CROP_BLOCK);
+    public static final RegistryObject<Item> JALAPENO_CROP_ITEM = blockItem("jalapeno_crop", JALAPENO_CROP_BLOCK);
+    public static final RegistryObject<Item> RICE_CROP_ITEM = blockItem("rice_crop", RICE_CROP_BLOCK);
+    public static final RegistryObject<Item> TOMATO_CROP_ITEM = blockItem("tomato_crop", TOMATO_CROP_BLOCK);
 
     static {
         
@@ -220,14 +220,14 @@ public final class DoubleCrops {
         return List.copyOf(ENTRIES);
     }
 
-    private static DeferredHolder<Item, Item> plantingItem(String name, Supplier<Block> block) {
-        DeferredHolder<Item, Item> item = ItemRegistry.register(name,
+    private static RegistryObject<Item> plantingItem(String name, Supplier<Block> block) {
+        RegistryObject<Item> item = ItemRegistry.register(name,
             () -> new ItemNameBlockItem(block.get(), new Item.Properties()));
         PlantCatalog.markFlatIcon(item);
         return item;
     }
 
-    private static DeferredHolder<Item, Item> blockItem(String name, Supplier<? extends Block> block) {
+    private static RegistryObject<Item> blockItem(String name, Supplier<? extends Block> block) {
         return ItemRegistry.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
     }
 
@@ -263,7 +263,7 @@ public final class DoubleCrops {
     }
 
     private static Crops.Stage stage(String texture) {
-        return new Crops.Stage(ResourceLocation.fromNamespaceAndPath("plerocottage", "block/" + texture), null, null);
+        return new Crops.Stage(new ResourceLocation("plerocottage", "block/" + texture), null, null);
     }
 
     private static Map<Supplier<? extends Item>, Float> compost(Supplier<? extends Item> item, float chance) {
@@ -282,8 +282,8 @@ public final class DoubleCrops {
     public record Drops(int harvestMin, int harvestMax) {
     }
 
-    public record Entry(String name, DeferredHolder<Block, ? extends DoubleCropBlock> block, String blockItemIcon,
-                        DeferredHolder<Item, Item> seed, DeferredHolder<Item, Item> harvest, List<Crops.Stage> lowerStages,
+    public record Entry(String name, RegistryObject<? extends DoubleCropBlock> block, String blockItemIcon,
+                        RegistryObject<Item> seed, RegistryObject<Item> harvest, List<Crops.Stage> lowerStages,
                         List<Crops.Stage> upperStages, String particleTexture, List<TagKey<Item>> harvestTags,
                         List<TagKey<Item>> seedTags, Drops drops,
                         Map<Supplier<? extends Item>, Float> compost) implements PlantEntry {

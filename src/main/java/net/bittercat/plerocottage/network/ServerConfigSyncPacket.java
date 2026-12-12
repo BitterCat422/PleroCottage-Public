@@ -2,30 +2,17 @@ package net.bittercat.plerocottage.network;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import net.bittercat.plerocottage.PleroCottage;
+import java.util.function.Supplier;
 import net.bittercat.plerocottage.client.ClientConfigSyncEvents;
-import net.bittercat.plerocottage.config.ConfigValidation;
 import net.bittercat.plerocottage.config.SyncedConfig;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.bittercat.plerocottage.config.ConfigValidation;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
 
-public record ServerConfigSyncPacket(SyncedConfig.Snapshot snapshot) implements CustomPacketPayload {
-    public static final Type<ServerConfigSyncPacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "config_sync"));
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerConfigSyncPacket> STREAM_CODEC =
-        StreamCodec.of(ServerConfigSyncPacket::encode, ServerConfigSyncPacket::decode);
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
-    }
-
-    private static void encode(RegistryFriendlyByteBuf buffer, ServerConfigSyncPacket packet) {
+public record ServerConfigSyncPacket(SyncedConfig.Snapshot snapshot) {
+    public static void encode(ServerConfigSyncPacket packet, FriendlyByteBuf buffer) {
         var value = packet.snapshot();
         buffer.writeDouble(value.rareVariantChance());
         buffer.writeDouble(value.leavesCanFruitChance());
@@ -42,18 +29,21 @@ public record ServerConfigSyncPacket(SyncedConfig.Snapshot snapshot) implements 
         writeList(buffer, value.incubatorHatchingMappings());
     }
 
-    private static ServerConfigSyncPacket decode(RegistryFriendlyByteBuf buffer) {
+    public static ServerConfigSyncPacket decode(FriendlyByteBuf buffer) {
         return new ServerConfigSyncPacket(new SyncedConfig.Snapshot(
             buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble(),
             buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readBoolean(),
             readList(buffer), readList(buffer), readList(buffer), readList(buffer), readList(buffer)));
     }
 
-    public static void handle(ServerConfigSyncPacket payload, IPayloadContext context) {
-        context.enqueueWork(() -> ClientConfigSyncEvents.apply(payload.snapshot()));
+    public static void handle(ServerConfigSyncPacket packet, Supplier<NetworkEvent.Context> supplier) {
+        var context = supplier.get();
+        context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+            () -> () -> ClientConfigSyncEvents.apply(packet.snapshot())));
+        context.setPacketHandled(true);
     }
 
-    private static void writeList(RegistryFriendlyByteBuf buffer, List<String> values) {
+    private static void writeList(FriendlyByteBuf buffer, List<String> values) {
         if (!ConfigValidation.fitsNetworkLimits(values)) {
             throw new IllegalArgumentException("Configuration list exceeds network limits");
         }
@@ -63,7 +53,7 @@ public record ServerConfigSyncPacket(SyncedConfig.Snapshot snapshot) implements 
         }
     }
 
-    private static List<String> readList(RegistryFriendlyByteBuf buffer) {
+    private static List<String> readList(FriendlyByteBuf buffer) {
         int start = buffer.readerIndex();
         int size = buffer.readVarInt();
         if (size < 0 || size > ConfigValidation.MAX_LIST_ENTRIES) {

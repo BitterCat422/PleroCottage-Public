@@ -1,7 +1,7 @@
 package net.bittercat.plerocottage.machine;
 
 import net.bittercat.plerocottage.config.Config;
-import net.neoforged.fml.event.config.ModConfigEvent;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.bittercat.plerocottage.machine.config.MachineSyncedConfig;
 
 public class PleroCottageMachineConfig {

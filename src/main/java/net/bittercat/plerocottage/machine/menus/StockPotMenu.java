@@ -11,9 +11,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import net.minecraftforge.items.wrapper.RecipeWrapper;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.StockPotBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitManager;
@@ -24,14 +23,14 @@ import net.bittercat.plerocottage.init.MenuRegistry;
 import net.bittercat.plerocottage.machine.recipes.StockPotRecipe;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import net.minecraft.client.RecipeBookCategories;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.List;
 
 import static net.bittercat.plerocottage.machine.blockentities.StockPotBlockEntity.*;
 
-public class StockPotMenu extends RecipeBookMenu<RecipeWrapper, StockPotRecipe> {
+public class StockPotMenu extends RecipeBookMenu<RecipeWrapper> {
     public final Inventory playerInventory;
     public int playerInventoryYOffset;
     public StockPotBlockEntity blockEntity;
@@ -179,11 +178,10 @@ public class StockPotMenu extends RecipeBookMenu<RecipeWrapper, StockPotRecipe> 
     }
 
     @Override
-    public void handlePlacement(boolean pUseMaxItems, RecipeHolder<?> recipeHolder, ServerPlayer pPlayer) {
-        if (this.blockEntity.isRunning || !pPlayer.getRecipeBook().contains(recipeHolder)) {
+    public void handlePlacement(boolean pUseMaxItems, Recipe<?> pRecipe, ServerPlayer pPlayer) {
+        if (this.blockEntity.isRunning || !pPlayer.getRecipeBook().contains(pRecipe)) {
             return;
         }
-        Recipe<?> pRecipe = recipeHolder.value();
         Recipe<?> placementRecipe;
         if (pRecipe instanceof StockPotRecipe) {
             placementRecipe = pRecipe;
@@ -195,7 +193,7 @@ public class StockPotMenu extends RecipeBookMenu<RecipeWrapper, StockPotRecipe> 
         } else {
             return;
         }
-        BoundedRecipeBookPlacement.place(this, pPlayer, new RecipeHolder<>(recipeHolder.id(), placementRecipe), pUseMaxItems, 12, 1);
+        BoundedRecipeBookPlacement.place(this, pPlayer, placementRecipe, pUseMaxItems, 12, 1);
         this.broadcastChanges();
     }
 
@@ -212,8 +210,8 @@ public class StockPotMenu extends RecipeBookMenu<RecipeWrapper, StockPotRecipe> 
     }
 
     @Override
-    public boolean recipeMatches(RecipeHolder<StockPotRecipe> holder) {
-        return matchesPlacementRecipe(holder.value());
+    public boolean recipeMatches(Recipe<? super RecipeWrapper> pRecipe) {
+        return matchesPlacementRecipe(pRecipe);
     }
 
     @Override

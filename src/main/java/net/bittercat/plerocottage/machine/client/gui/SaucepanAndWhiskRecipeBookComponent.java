@@ -4,7 +4,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.menus.SaucepanAndWhiskMenu;
 import net.bittercat.plerocottage.machine.recipes.SaucepanAndWhiskRecipe;
@@ -36,13 +35,12 @@ public class SaucepanAndWhiskRecipeBookComponent extends VerticalFilterRecipeBoo
     }
 
     @Override
-    public void setupGhostRecipe(RecipeHolder<?> recipeHolder, List<Slot> slots) {
-        Recipe<?> recipe = recipeHolder.value();
+    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
         if (!(this.menu instanceof SaucepanAndWhiskMenu)
                 || !(recipe instanceof SaucepanAndWhiskRecipe saucepanRecipe)) {
             return;
         }
-        this.ghostRecipe.setRecipe(recipeHolder);
+        this.ghostRecipe.setRecipe(recipe);
         if (slots.get(11).getItem().isEmpty()) {
             this.ghostRecipe.addIngredient(
                     Ingredient.of(saucepanRecipe.output),

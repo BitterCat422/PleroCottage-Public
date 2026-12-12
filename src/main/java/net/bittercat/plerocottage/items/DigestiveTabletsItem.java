@@ -10,6 +10,7 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 
 public final class DigestiveTabletsItem extends ConsumableItem {
@@ -28,6 +29,10 @@ public final class DigestiveTabletsItem extends ConsumableItem {
         return false;
     }
 
+    @Override
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+        return false;
+    }
 
     @Override
     public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
@@ -52,7 +57,7 @@ public final class DigestiveTabletsItem extends ConsumableItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.translatable("tips.plerocottage.digestive_tablets"));
     }

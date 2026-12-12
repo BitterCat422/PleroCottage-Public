@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 public class ModCeilingHangingSignBlock extends CeilingHangingSignBlock {
 
     public ModCeilingHangingSignBlock(Properties properties, WoodType woodType) {
-        super(woodType, properties);
+        super(properties, woodType);
     }
 
     @Override

@@ -1,18 +1,18 @@
 package net.bittercat.plerocottage.data;
 
-import net.neoforged.fml.common.EventBusSubscriber;
+import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 
 import net.bittercat.plerocottage.PleroCottage;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.data.event.GatherDataEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = PleroCottage.MODID, bus = EventBusSubscriber.Bus.MOD)
+@Mod.EventBusSubscriber(modid = PleroCottage.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class DataGen {
 
     private DataGen() {
@@ -29,7 +29,7 @@ public final class DataGen {
         generator.addProvider(event.includeClient(), new ContentBlockStateProvider(output, existingFileHelper));
         generator.addProvider(event.includeClient(), new ModelProvider(output, existingFileHelper));
         generator.addProvider(event.includeClient(), new GeckoItemModelProvider(output));
-        generator.addProvider(event.includeClient(), new ModSpriteSourceProvider(output, lookupProvider, existingFileHelper));
+        generator.addProvider(event.includeClient(), new ModSpriteSourceProvider(output, existingFileHelper));
         generator.addProvider(event.includeClient(), new net.bittercat.plerocottage.machine.data.ItemModelProvider(
             output, existingFileHelper));
         generator.addProvider(event.includeClient(), new net.bittercat.plerocottage.machine.data.MachineBlockStateProvider(
@@ -37,10 +37,10 @@ public final class DataGen {
         generator.addProvider(event.includeClient(), new net.bittercat.plerocottage.machine.data.SoundProvider(
             output, existingFileHelper));
         if (event.includeServer()) {
-            generator.addProvider(true, new RecipeGenerator(output, lookupProvider));
-            generator.addProvider(true, new RecipeUnlockProvider(output));
+            generator.addProvider(true, new RecipeGenerator(output,
+                Path.of(System.getProperty("plerocottage.resources"))));
         }
-        generator.addProvider(event.includeServer(), new ModLootTableProvider(output, lookupProvider));
+        generator.addProvider(event.includeServer(), new ModLootTableProvider(output));
         generator.addProvider(event.includeServer(), new net.bittercat.plerocottage.machine.data.PoiTypeTagsProvider(
             output, lookupProvider, existingFileHelper));
         generator.addProvider(event.includeServer(), new WorldgenProvider(output, lookupProvider));

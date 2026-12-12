@@ -6,7 +6,6 @@ import java.util.Map;
 
 import com.mojang.datafixers.util.Pair;
 
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.effect.MobEffect;
@@ -21,12 +20,11 @@ public final class ConsumableFoodSupport {
     }
 
     public static void appendFoodEffects(ItemStack stack, List<Component> tooltip) {
-        Map<Holder<MobEffect>, MobEffectInstance> effects = new LinkedHashMap<>();
+        Map<MobEffect, MobEffectInstance> effects = new LinkedHashMap<>();
         FoodProperties food = stack.getItem().getFoodProperties(stack, null);
         if (food != null) {
-            for (FoodProperties.PossibleEffect possible : food.effects()) {
-                MobEffectInstance instance = possible.effect();
-                effects.put(instance.getEffect(), instance);
+            for (Pair<MobEffectInstance, Float> pair : food.getEffects()) {
+                effects.put(pair.getFirst().getEffect(), pair.getFirst());
             }
         }
 
@@ -47,9 +45,9 @@ public final class ConsumableFoodSupport {
         }
         if (instance.getDuration() > 20) {
             text = Component.translatable("potion.withDuration", text,
-                MobEffectUtil.formatDuration(instance, 1.0F, 20.0F));
+                MobEffectUtil.formatDuration(instance, 1.0F));
         }
-        return text.withStyle(instance.getEffect().value().getCategory().getTooltipFormatting());
+        return text.withStyle(instance.getEffect().getCategory().getTooltipFormatting());
     }
 
 }

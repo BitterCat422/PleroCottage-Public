@@ -1,42 +1,37 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeInput;
 
-public abstract class BaseRecipe<T extends RecipeInput> implements Recipe<T> {
+public abstract class BaseRecipe<T extends Container> implements Recipe<T> {
+    public final ResourceLocation id;
     public final ItemStack output;
 
-    public BaseRecipe(ItemStack output) {
+    public BaseRecipe(ResourceLocation id, ItemStack output) {
+        this.id = id;
         this.output = output;
     }
 
-    protected static NonNullList<Ingredient> padIngredients(NonNullList<Ingredient> list, int size) {
-        if (list.size() >= size) {
-            return list;
-        }
-        NonNullList<Ingredient> padded = NonNullList.withSize(size, Ingredient.EMPTY);
-        for (int i = 0; i < list.size(); i++) {
-            padded.set(i, list.get(i));
-        }
-        return padded;
-    }
-
     @Override
-    public ItemStack assemble(T input, HolderLookup.Provider registries) {
+    public ItemStack assemble(T pContainer, RegistryAccess pRegistryAccess) {
         return this.output.copy();
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
+    public boolean canCraftInDimensions(int pWidth, int pHeight) {
         return true;
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
+    public ItemStack getResultItem(RegistryAccess pRegistryAccess) {
         return this.output;
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return this.id;
     }
 }

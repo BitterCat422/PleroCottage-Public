@@ -30,7 +30,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class Vines {
 
@@ -42,9 +42,9 @@ public final class Vines {
     public static final int WILD_HARVEST_MIN = 1;
     public static final int WILD_HARVEST_MAX = 2;
 
-    private static final TagKey<Item> FORGE_SEEDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "seeds"));
-    private static final ResourceLocation FRUITS = ResourceLocation.fromNamespaceAndPath("c", "foods/fruit");
-    private static final ResourceLocation VEGETABLES = ResourceLocation.fromNamespaceAndPath("c", "foods/vegetable");
+    private static final TagKey<Item> FORGE_SEEDS = ItemTags.create(new ResourceLocation("forge", "seeds"));
+    private static final ResourceLocation FRUITS = new ResourceLocation("forge", "fruits");
+    private static final ResourceLocation VEGETABLES = new ResourceLocation("forge", "vegetables");
 
     private static final VoxelShape[] CUCUMBER_SHAPES = {
         Block.box(2.5, 11, 2.5, 13.5, 16, 13.5),
@@ -64,40 +64,40 @@ public final class Vines {
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
 
-    public static final DeferredHolder<Item, Item> CUCUMBER = food("cucumber");
-    public static final DeferredHolder<Item, Item> GRAPE = food("grapes");
-    public static final DeferredHolder<Item, Item> PASSION_FRUIT = food("passion_fruit");
+    public static final RegistryObject<Item> CUCUMBER = food("cucumber");
+    public static final RegistryObject<Item> GRAPE = food("grapes");
+    public static final RegistryObject<Item> PASSION_FRUIT = food("passion_fruit");
 
-    public static final DeferredHolder<Item, Item> MUSCAT_GRAPE = ItemRegistry.register("muscat_grapes",
+    public static final RegistryObject<Item> MUSCAT_GRAPE = ItemRegistry.register("muscat_grapes",
         () -> FoodDefinition.get("muscat_grapes").consumable());
 
-    public static final DeferredHolder<Item, Item> CUCUMBER_SEED =
+    public static final RegistryObject<Item> CUCUMBER_SEED =
         plantingItem("cucumber_seeds", VineSpecies.CUCUMBER, new Item.Properties(), EAT_TICKS);
-    public static final DeferredHolder<Item, Item> GRAPE_SEED =
+    public static final RegistryObject<Item> GRAPE_SEED =
         plantingItem("grape_seeds", VineSpecies.GRAPE, new Item.Properties(), EAT_TICKS);
 
-    public static final DeferredHolder<Item, Item> PASSION_FRUIT_SLICE = plantingItem("half_of_passion_fruit",
+    public static final RegistryObject<Item> PASSION_FRUIT_SLICE = plantingItem("half_of_passion_fruit",
         VineSpecies.PASSION_FRUIT, FoodDefinition.get("half_of_passion_fruit").itemProperties(),
         FoodDefinition.get("half_of_passion_fruit").useDuration());
 
-    public static final DeferredHolder<Block, VineStakeBlock> VINE_STAKE = stake();
-    public static final DeferredHolder<Block, VineArborBlock> VINE_ARBOR = arbor();
+    public static final RegistryObject<VineStakeBlock> VINE_STAKE = stake();
+    public static final RegistryObject<VineArborBlock> VINE_ARBOR = arbor();
 
-    public static final DeferredHolder<Item, Item> VINE_STAKE_ITEM = blockItem("vine_stake", VINE_STAKE);
-    public static final DeferredHolder<Item, Item> VINE_ARBOR_ITEM = blockItem("vine_arbor", VINE_ARBOR);
+    public static final RegistryObject<Item> VINE_STAKE_ITEM = blockItem("vine_stake", VINE_STAKE);
+    public static final RegistryObject<Item> VINE_ARBOR_ITEM = blockItem("vine_arbor", VINE_ARBOR);
 
-    public static final DeferredHolder<Block, VineCropBlock> CUCUMBER_CROP = crop("cucumber_crop",
+    public static final RegistryObject<VineCropBlock> CUCUMBER_CROP = crop("cucumber_crop",
         new VineCropBlock.Settings(VineSpecies.CUCUMBER, CUCUMBER, null, 3, CUCUMBER_SHAPES));
 
-    public static final DeferredHolder<Block, VineCropBlock> GRAPE_CROP = crop("grape_crop",
+    public static final RegistryObject<VineCropBlock> GRAPE_CROP = crop("grape_crop",
         new VineCropBlock.Settings(VineSpecies.GRAPE, GRAPE, MUSCAT_GRAPE, 1, GRAPE_SHAPES));
 
-    public static final DeferredHolder<Block, VineCropBlock> PASSION_FRUIT_CROP = crop("passion_fruit_crop",
+    public static final RegistryObject<VineCropBlock> PASSION_FRUIT_CROP = crop("passion_fruit_crop",
         new VineCropBlock.Settings(VineSpecies.PASSION_FRUIT, PASSION_FRUIT, null, 3, PASSION_FRUIT_SHAPES));
 
-    public static final DeferredHolder<Item, Item> CUCUMBER_CROP_ITEM = blockItem("cucumber_crop", CUCUMBER_CROP);
-    public static final DeferredHolder<Item, Item> GRAPE_CROP_ITEM = blockItem("grape_crop", GRAPE_CROP);
-    public static final DeferredHolder<Item, Item> PASSION_FRUIT_CROP_ITEM =
+    public static final RegistryObject<Item> CUCUMBER_CROP_ITEM = blockItem("cucumber_crop", CUCUMBER_CROP);
+    public static final RegistryObject<Item> GRAPE_CROP_ITEM = blockItem("grape_crop", GRAPE_CROP);
+    public static final RegistryObject<Item> PASSION_FRUIT_CROP_ITEM =
         blockItem("passion_fruit_crop", PASSION_FRUIT_CROP);
 
     public static final WildVine GRAPE_WILD = wildVine("wild_grape_vine", "grape_seeds", GRAPE_SEED);
@@ -164,11 +164,11 @@ public final class Vines {
         return name + (fruit ? "_fruit" : "") + (tip ? "_bottom" : "");
     }
 
-    private static DeferredHolder<Block, VineStakeBlock> stake() {
+    private static RegistryObject<VineStakeBlock> stake() {
         return BlockRegistry.register("vine_stake", () -> new VineStakeBlock(VINE_ARBOR));
     }
 
-    private static DeferredHolder<Block, VineArborBlock> arbor() {
+    private static RegistryObject<VineArborBlock> arbor() {
         
         return BlockRegistry.register("vine_arbor", () -> {
             Map<VineSpecies, Supplier<? extends Block>> crops = new LinkedHashMap<>();
@@ -179,18 +179,18 @@ public final class Vines {
         });
     }
 
-    private static DeferredHolder<Block, VineCropBlock> crop(String name, VineCropBlock.Settings settings) {
+    private static RegistryObject<VineCropBlock> crop(String name, VineCropBlock.Settings settings) {
         return BlockRegistry.register(name, () -> new VineCropBlock(settings));
     }
 
-    private static DeferredHolder<Item, Item> blockItem(String name, Supplier<? extends Block> block) {
+    private static RegistryObject<Item> blockItem(String name, Supplier<? extends Block> block) {
         return ItemRegistry.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
     }
 
     private static WildVine wildVine(String name, String icon, Supplier<Item> cloneItem) {
-        DeferredHolder<Block, WildVineBlock> block =
+        RegistryObject<WildVineBlock> block =
             BlockRegistry.register(name, () -> new WildVineBlock(cloneItem));
-        DeferredHolder<Item, Item> item =
+        RegistryObject<Item> item =
             ItemRegistry.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         return new WildVine(block, item, icon, cloneItem);
     }
@@ -204,16 +204,16 @@ public final class Vines {
         };
     }
 
-    private static DeferredHolder<Item, Item> food(String name) {
-        DeferredHolder<Item, Item> item = ItemRegistry.register(name,
+    private static RegistryObject<Item> food(String name) {
+        RegistryObject<Item> item = ItemRegistry.register(name,
             () -> FoodDefinition.get(name).consumable());
         PlantCatalog.markFlatIcon(item);
         return item;
     }
 
-    private static DeferredHolder<Item, Item> plantingItem(String name, VineSpecies species, Item.Properties properties,
+    private static RegistryObject<Item> plantingItem(String name, VineSpecies species, Item.Properties properties,
                                                      int useDuration) {
-        DeferredHolder<Item, Item> item = ItemRegistry.register(name,
+        RegistryObject<Item> item = ItemRegistry.register(name,
             () -> new VinePlantingItem(species, VINE_STAKE, wildVineOf(species), properties, useDuration));
         PlantCatalog.markFlatIcon(item);
         return item;
@@ -226,15 +226,15 @@ public final class Vines {
     }
 
     private static ResourceLocation fruits(String name) {
-        return ResourceLocation.fromNamespaceAndPath("c", "fruits/" + name);
+        return new ResourceLocation("forge", "fruits/" + name);
     }
 
     private static ResourceLocation vegetables(String name) {
-        return ResourceLocation.fromNamespaceAndPath("c", "vegetables/" + name);
+        return new ResourceLocation("forge", "vegetables/" + name);
     }
 
     private static Crops.Stage geometry(String geometry, String texture, String textureKey) {
-        return new Crops.Stage(ResourceLocation.fromNamespaceAndPath("plerocottage", "block/" + texture), geometry, textureKey);
+        return new Crops.Stage(new ResourceLocation("plerocottage", "block/" + texture), geometry, textureKey);
     }
 
     private static List<Crops.Stage> stages(String prefix, String textureKey) {
@@ -261,9 +261,9 @@ public final class Vines {
         return Map.of(item, chance, other, otherChance, third, thirdChance);
     }
 
-    public record Entry(VineSpecies species, DeferredHolder<Block, VineCropBlock> cropBlock, String cropIcon,
-                        List<Crops.Stage> stages, @Nullable Crops.Stage rareStage, DeferredHolder<Item, Item> seed,
-                        DeferredHolder<Item, Item> harvest, @Nullable DeferredHolder<Item, Item> rareHarvest, int harvestCount,
+    public record Entry(VineSpecies species, RegistryObject<VineCropBlock> cropBlock, String cropIcon,
+                        List<Crops.Stage> stages, @Nullable Crops.Stage rareStage, RegistryObject<Item> seed,
+                        RegistryObject<Item> harvest, @Nullable RegistryObject<Item> rareHarvest, int harvestCount,
                         List<ResourceLocation> harvestTags, List<ResourceLocation> rareHarvestTags,
                         List<TagKey<Item>> seedTags,
                         Map<Supplier<? extends Item>, Float> compost, WildVine wild) implements PlantEntry {
@@ -296,7 +296,7 @@ public final class Vines {
         }
     }
 
-    public record WildVine(DeferredHolder<Block, WildVineBlock> block, DeferredHolder<Item, Item> item, String icon,
+    public record WildVine(RegistryObject<WildVineBlock> block, RegistryObject<Item> item, String icon,
                            Supplier<Item> pickItem) {
     }
 }

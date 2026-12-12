@@ -86,7 +86,7 @@ public class ElderberryFlowerBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         return !state.getValue(PERSISTENT) && state.getValue(AGE) < MAX_AGE
             && level.getBlockState(pos.below()).getBlock() instanceof ElderberryLeavesBlock;
     }

@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraftforge.common.IPlantable;
+import net.minecraftforge.common.PlantType;
 
 public class RichBlackDirtFarmlandBlock extends FarmBlock {
 
@@ -50,9 +51,10 @@ public class RichBlackDirtFarmlandBlock extends FarmBlock {
     }
 
     @Override
-    public TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction direction,
-                                    BlockState plant) {
-        return plant.getBlock() instanceof BushBlock ? TriState.TRUE : TriState.FALSE;
+    public boolean canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction direction,
+                                   IPlantable plantable) {
+        PlantType plantType = plantable.getPlantType(level, pos.relative(direction));
+        return plantType == PlantType.CROP || plantType == PlantType.PLAINS;
     }
 
     @Override

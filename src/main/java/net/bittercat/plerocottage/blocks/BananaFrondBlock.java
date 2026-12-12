@@ -1,7 +1,5 @@
 package net.bittercat.plerocottage.blocks;
 
-import net.minecraft.world.item.ItemStack;
-import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.blockentities.BananaBlockEntity;
@@ -11,7 +9,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -38,13 +35,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BananaFrondBlock extends BaseEntityBlock {
 
-    public static final MapCodec<BananaFrondBlock> CODEC = simpleCodec(BananaFrondBlock::new);
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
     public static final IntegerProperty BLOCKSTATE = IntegerProperty.create("blockstate", 0, 1);
 
     public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
@@ -59,10 +49,6 @@ public class BananaFrondBlock extends BaseEntityBlock {
     private static final VoxelShape FLAT_EAST_WEST = Block.box(0, 0, -16, 16, 0.001, 32);
     private static final VoxelShape UPRIGHT_NORTH_SOUTH = Block.box(-16, 0, 0, 32, 16, 16);
     private static final VoxelShape UPRIGHT_EAST_WEST = Block.box(0, 0, -16, 16, 16, 32);
-
-    public BananaFrondBlock(BlockBehaviour.Properties properties) {
-        super(properties);
-    }
 
     public BananaFrondBlock() {
         super(BlockBehaviour.Properties.of()
@@ -129,15 +115,16 @@ public class BananaFrondBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
         if (!player.getItemInHand(hand).is(ItemTags.SHOVELS)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
             int shape = state.getValue(BLOCKSTATE) == FLAT ? UPRIGHT : FLAT;
             level.setBlock(pos, state.setValue(BLOCKSTATE, shape), 3);
             level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

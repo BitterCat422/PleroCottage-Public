@@ -1,10 +1,6 @@
 package net.bittercat.plerocottage.machine.client.gui;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
@@ -22,13 +18,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.IceCreamMachineBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
@@ -53,7 +48,7 @@ public class IceCreamMachineScreen extends BaseMachineScreen<IceCreamMachineMenu
             0
     );
     private ImageButton recipeBookButton;
-    private SpriteButton craftButton;
+    private ImageButton craftButton;
     private boolean widthTooNarrow;
     private boolean awaitingCraftResult;
     private int craftRequestTicks;
@@ -70,7 +65,8 @@ public class IceCreamMachineScreen extends BaseMachineScreen<IceCreamMachineMenu
         this.widthTooNarrow = this.width < 379;
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-        this.recipeBookButton = new ImageButton(this.leftPos + 5, this.topPos + 62, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+        this.recipeBookButton = new ImageButton(this.leftPos + 5, this.topPos + 62, 20, 18, 0, 0, 19,
+                new ResourceLocation("textures/gui/recipe_button.png"), button -> {
                     this.recipeBookComponent.toggleVisibility();
                     this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
                     this.updateWidgetPositions();
@@ -78,18 +74,15 @@ public class IceCreamMachineScreen extends BaseMachineScreen<IceCreamMachineMenu
         this.addRenderableWidget(this.recipeBookButton);
         this.addWidget(this.recipeBookComponent);
         this.setInitialFocus(this.recipeBookComponent);
-        this.craftButton = new SpriteButton(
+        this.craftButton = new ImageButton(
                         this.leftPos + 31,
                         this.topPos - 8,
                         30,
                         54,
-                        ICE_CREAM_MACHINE_GUI,
                         178,
                         0,
-                        256,
-                        256,
-                        Component.empty(),
-                        () -> {
+                        ICE_CREAM_MACHINE_GUI,
+                        pButton -> {
                             this.awaitingCraftResult = true;
                             this.craftRequestTicks = 40;
                             PleroCottageMachinePacket.sendToServer(new IceCreamCraftPacket(this.blockEntity.getBlockPos()));
@@ -100,7 +93,7 @@ public class IceCreamMachineScreen extends BaseMachineScreen<IceCreamMachineMenu
                     }
 
                     @Override
-                    protected void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
+                    public void renderTexture(GuiGraphics pGuiGraphics, ResourceLocation pTexture, int pX, int pY, int pUOffset, int pVOffset, int pTextureDifference, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight) {
                         RenderSystem.enableDepthTest();
                         RenderSystem.enableBlend();
                         if (craftButtonAnimationTicks > 0) {
@@ -151,13 +144,13 @@ public class IceCreamMachineScreen extends BaseMachineScreen<IceCreamMachineMenu
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBackground(graphics, mouseX, mouseY, partialTick);
             this.renderBg(graphics, partialTick, mouseX, mouseY);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
         } else {
-            super.render(graphics, mouseX, mouseY, partialTick);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
+            super.render(graphics, mouseX, mouseY, partialTick);
             if (this.recipeBookButton.visible) {
                 this.recipeBookComponent.renderGhostRecipe(graphics, this.leftPos, this.topPos, false, partialTick);
             }
@@ -285,20 +278,20 @@ public class IceCreamMachineScreen extends BaseMachineScreen<IceCreamMachineMenu
         ItemStack shown = output;
         // 这个方法每帧都调用，同一种物品的贴图只向资源管理器查一次
         this.iceCreamTextures.computeIfAbsent(shown.getItem(), item -> {
-            ResourceLocation outputKey = BuiltInRegistries.ITEM.getKey(item);
+            ResourceLocation outputKey = ForgeRegistries.ITEMS.getKey(item);
             String path = outputKey.withPrefix("textures/gui/ice_cream_machine_gui/").getPath() + ".png";
             ResourceLocation resource1 = ResourceLocation.fromNamespaceAndPath(PleroCottageMachine.MOD_ID, path);
             ResourceLocation resource2 = ResourceLocation.fromNamespaceAndPath(outputKey.getNamespace(), path);
             ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
             if (resourceManager.getResource(resource1).isPresent()) {
-                return Optional.of(resource1);
+                return java.util.Optional.of(resource1);
             }
             return resourceManager.getResource(resource2).isPresent()
-                ? Optional.of(resource2) : Optional.<ResourceLocation>empty();
+                ? java.util.Optional.of(resource2) : java.util.Optional.<ResourceLocation>empty();
         }).ifPresent(texture -> this.renderConeAndIceCream(pGuiGraphics, shown, texture));
     }
 
-    private final Map<Item, Optional<ResourceLocation>> iceCreamTextures =
-        new HashMap<>();
+    private final java.util.Map<net.minecraft.world.item.Item, java.util.Optional<ResourceLocation>> iceCreamTextures =
+        new java.util.HashMap<>();
 
 }

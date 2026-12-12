@@ -16,7 +16,7 @@ public final class RegisteredPinkPetalsBlock extends PinkPetalsBlock {
     }
 
     public RegisteredPinkPetalsBlock(boolean usesNetherOrDirtGround) {
-        super(BlockBehaviour.Properties.ofFullCopy(Blocks.PINK_PETALS));
+        super(BlockBehaviour.Properties.copy(Blocks.PINK_PETALS));
         this.usesNetherOrDirtGround = usesNetherOrDirtGround;
     }
 

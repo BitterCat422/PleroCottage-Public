@@ -1,15 +1,15 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.google.gson.JsonObject;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.bittercat.plerocottage.init.RecipeRegistry;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
@@ -20,8 +20,8 @@ public class CuttingBoardSingleRecipe extends BaseRecipe<CuttingBoardCraftContai
     public final Ingredient input;
     public final Map<ItemStack, Float> outgrowths;
 
-    public CuttingBoardSingleRecipe(Ingredient tool, Ingredient input, ItemStack output, Map<ItemStack, Float> outgrowths) {
-        super(output);
+    public CuttingBoardSingleRecipe(ResourceLocation id, Ingredient tool, Ingredient input, ItemStack output, Map<ItemStack, Float> outgrowths) {
+        super(id, output);
         this.tool = tool;
         this.input = input;
         this.outgrowths = outgrowths;
@@ -54,29 +54,34 @@ public class CuttingBoardSingleRecipe extends BaseRecipe<CuttingBoardCraftContai
     }
 
     public static class Serializer extends BaseRecipeSerializer<CuttingBoardSingleRecipe> {
-        private static final MapCodec<CuttingBoardSingleRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Ingredient.CODEC_NONEMPTY.fieldOf("tool").forGetter(recipe -> recipe.tool),
-            Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(recipe -> recipe.input),
-            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
-            HasListOutgrowthRecipe.OUTGROWTHS_CODEC.optionalFieldOf("outgrowths", Map.of()).forGetter(recipe -> recipe.outgrowths)
-        ).apply(instance, CuttingBoardSingleRecipe::new));
-
-        private static final StreamCodec<RegistryFriendlyByteBuf, CuttingBoardSingleRecipe> STREAM_CODEC =
-            StreamCodec.composite(
-                Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.tool,
-                Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.input,
-                ItemStack.STREAM_CODEC, recipe -> recipe.output,
-                HasListOutgrowthRecipe.OUTGROWTHS_STREAM_CODEC, recipe -> recipe.outgrowths,
-                CuttingBoardSingleRecipe::new);
-
         @Override
-        public MapCodec<CuttingBoardSingleRecipe> codec() {
-            return CODEC;
+        public CuttingBoardSingleRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
+            return new CuttingBoardSingleRecipe(
+                    pRecipeId,
+                    this.getIngredient(pSerializedRecipe, "tool"),
+                    this.getInput(pSerializedRecipe),
+                    this.getOutput(pSerializedRecipe),
+                    this.getOutgrowths(pSerializedRecipe)
+            );
         }
 
         @Override
-        public StreamCodec<RegistryFriendlyByteBuf, CuttingBoardSingleRecipe> streamCodec() {
-            return STREAM_CODEC;
+        public @Nullable CuttingBoardSingleRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
+            return new CuttingBoardSingleRecipe(
+                    pRecipeId,
+                    this.getIngredient(pBuffer),
+                    this.getInput(pBuffer),
+                    this.getOutput(pBuffer),
+                    this.getOutgrowths(pBuffer)
+            );
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf pBuffer, CuttingBoardSingleRecipe pRecipe) {
+            this.toIngredient(pBuffer, pRecipe.tool);
+            this.toInput(pBuffer, pRecipe.input);
+            this.toOutput(pBuffer, pRecipe.output);
+            this.toOutgrowths(pBuffer, pRecipe.outgrowths);
         }
     }
 }

@@ -1,32 +1,31 @@
 package net.bittercat.plerocottage.init;
 
-import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.List;
 
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.content.food.SeasoningContent;
 import net.bittercat.plerocottage.content.plants.Flowers;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
-import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+import net.minecraftforge.common.brewing.IBrewingRecipe;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
-@EventBusSubscriber(modid = PleroCottage.MODID)
+@Mod.EventBusSubscriber(modid = PleroCottage.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class BrewingRecipesRegistry {
 
     private BrewingRecipesRegistry() {
     }
 
     @SubscribeEvent
-    public static void register(RegisterBrewingRecipesEvent event) {
-        recipes().forEach(recipe -> addRecipe(event, recipe));
+    public static void register(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> recipes().forEach(BrewingRecipesRegistry::addRecipe));
     }
 
     public static List<Recipe> recipes() {
@@ -39,12 +38,11 @@ public final class BrewingRecipesRegistry {
                 SeasoningContent.LAVENDER_ESSENTIAL_OIL.get()));
     }
 
-    private static void addRecipe(RegisterBrewingRecipesEvent event, Recipe recipe) {
-        event.getBuilder().addRecipe(new IBrewingRecipe() {
+    private static void addRecipe(Recipe recipe) {
+        BrewingRecipeRegistry.addRecipe(new IBrewingRecipe() {
             @Override
             public boolean isInput(ItemStack input) {
-                PotionContents contents = input.get(DataComponents.POTION_CONTENTS);
-                return input.is(Items.POTION) && contents != null && contents.is(recipe.potion());
+                return input.is(Items.POTION) && PotionUtils.getPotion(input) == recipe.potion();
             }
 
             @Override
@@ -61,9 +59,9 @@ public final class BrewingRecipesRegistry {
         });
     }
 
-    public record Recipe(Holder<Potion> potion, Item ingredient, Item output) {
+    public record Recipe(Potion potion, Item ingredient, Item output) {
         public ItemStack inputStack() {
-            return PotionContents.createItemStack(Items.POTION, potion);
+            return PotionUtils.setPotion(new ItemStack(Items.POTION), potion);
         }
     }
 }

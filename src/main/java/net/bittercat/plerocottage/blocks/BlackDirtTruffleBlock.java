@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.ItemAbilities;
+import net.minecraftforge.common.ToolAction;
+import net.minecraftforge.common.ToolActions;
 
 public class BlackDirtTruffleBlock extends Block {
 
@@ -35,9 +35,9 @@ public class BlackDirtTruffleBlock extends Block {
     }
 
     @Override
-    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility action,
+    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction action,
                                            boolean simulate) {
-        if (action != ItemAbilities.HOE_TILL || !context.getItemInHand().canPerformAction(action)) {
+        if (action != ToolActions.HOE_TILL || !context.getItemInHand().canPerformAction(action)) {
             return super.getToolModifiedState(state, context, action, simulate);
         }
         if (!simulate && context.getLevel() instanceof ServerLevel serverLevel) {

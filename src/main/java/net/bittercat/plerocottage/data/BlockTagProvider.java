@@ -30,33 +30,32 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.common.data.BlockTagsProvider;
+import net.minecraftforge.common.data.ExistingFileHelper;
 
 public final class BlockTagProvider extends BlockTagsProvider {
     private static final TagKey<Block> WILD_VINES =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "wild_vines"));
+        BlockTags.create(new ResourceLocation(PleroCottage.MODID, "wild_vines"));
     private static final TagKey<Block> VINE_FRUITS =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "vine_fruits"));
+        BlockTags.create(new ResourceLocation(PleroCottage.MODID, "vine_fruits"));
 
     public static final TagKey<Block> VB_ORE_REPLACEABLES =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "vb_ore_replaceables"));
+        BlockTags.create(new ResourceLocation(PleroCottage.MODID, "vb_ore_replaceables"));
 
     public static final TagKey<Block> RARE_FRUIT_LEAVES =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "rare_fruit_leaves"));
+        BlockTags.create(new ResourceLocation(PleroCottage.MODID, "rare_fruit_leaves"));
 
     public static final TagKey<Block> NETHER_PLANTABLE =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "nether_plantable_blocks"));
+        BlockTags.create(new ResourceLocation(PleroCottage.MODID, "nether_plantable_blocks"));
 
     private static final TagKey<Block> FARMLAND =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", "farmland"));
+        BlockTags.create(new ResourceLocation("forge", "farmland"));
 
     public static final TagKey<Block> BLACK_FARMLAND =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "black_farmland"));
+        BlockTags.create(new ResourceLocation(PleroCottage.MODID, "black_farmland"));
 
     private static final TagKey<Block> SMALL_FLOWERS =
-        BlockTags.create(ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "small_flowers"));
+        BlockTags.create(new ResourceLocation(PleroCottage.MODID, "small_flowers"));
 
     public BlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
                                 ExistingFileHelper existingFileHelper) {
@@ -67,7 +66,7 @@ public final class BlockTagProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
             BlockRegistry.MACHINE_BLOCKS.stream()
-                .map(DeferredHolder::get)
+                .map(net.minecraftforge.registries.RegistryObject::get)
                 .filter(block -> block != BlockRegistry.CUTTING_BOARD.get())
                 .toArray(Block[]::new));
         tag(BlockTags.MINEABLE_WITH_AXE).add(

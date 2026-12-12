@@ -1,21 +1,20 @@
 package net.bittercat.plerocottage.machine.client.resource;
 
-import net.bittercat.plerocottage.machine.PleroCottageMachine;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforgespi.locating.IModFile;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.forgespi.locating.IModFile;
+import net.minecraftforge.resource.PathPackResources;
+import net.bittercat.plerocottage.machine.PleroCottageMachine;
 
-import java.util.Optional;
+import java.nio.file.Path;
 import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
@@ -25,36 +24,33 @@ public class VanillaBlockPackRepositorySource implements RepositorySource {
     private final Pack pack;
 
     public VanillaBlockPackRepositorySource() {
-        PackLocationInfo location = new PackLocationInfo(
-            PACK_NAME,
-            Component.translatable("pack.plerocottage.vanilla_blocks_add_item_textures"),
-            PackSource.BUILT_IN,
-            Optional.empty()
-        );
-        Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
-            @Override
-            public PackResources openPrimary(PackLocationInfo info) {
-                IModFile file = ModList.get().getModFileById(PleroCottageMachine.MOD_ID).getFile();
-                return new PathPackResources(info, file.findResource(DIR_NAME));
-            }
-
-            @Override
-            public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
-                return this.openPrimary(info);
-            }
+        Pack.ResourcesSupplier supplier = name -> {
+            IModFile file = ModList.get().getModFileById(PleroCottageMachine.MOD_ID).getFile();
+            return new PathPackResources(file.getFileName(), true, file.getFilePath()) {
+                @Override
+                protected Path resolve(String... paths) {
+                    String[] newPaths = new String[paths.length + 1];
+                    newPaths[0] = DIR_NAME;
+                    System.arraycopy(paths, 0, newPaths, 1, paths.length);
+                    return file.findResource(newPaths);
+                }
+            };
         };
-        this.pack = Pack.readMetaAndCreate(
-            location,
-            supplier,
-            PackType.CLIENT_RESOURCES,
-            new PackSelectionConfig(false, Pack.Position.TOP, false)
+        this.pack = Pack.create(
+                PACK_NAME,
+                Component.translatable("pack.plerocottage.vanilla_blocks_add_item_textures"),
+                false,
+                supplier,
+                Pack.readPackInfo(DIR_NAME, supplier),
+                PackType.CLIENT_RESOURCES,
+                Pack.Position.TOP,
+                false,
+                PackSource.BUILT_IN
         );
     }
 
     @Override
-    public void loadPacks(Consumer<Pack> onLoad) {
-        if (this.pack != null) {
-            onLoad.accept(this.pack);
-        }
+    public void loadPacks(Consumer<Pack> pOnLoad) {
+        pOnLoad.accept(this.pack);
     }
 }

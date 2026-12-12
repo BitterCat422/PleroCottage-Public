@@ -4,7 +4,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.Recipe;
 import net.bittercat.plerocottage.machine.menus.OvenMenu;
 import net.bittercat.plerocottage.machine.recipes.OvenRecipe;
@@ -37,13 +36,12 @@ public class OvenRecipeBookComponent extends VerticalFilterRecipeBookComponent {
     }
 
     @Override
-    public void setupGhostRecipe(RecipeHolder<?> recipeHolder, List<Slot> slots) {
-        Recipe<?> recipe = recipeHolder.value();
+    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
         if (!(this.menu instanceof OvenMenu)) {
             return;
         }
         this.ghostRecipe.clear();
-        this.ghostRecipe.setRecipe(recipeHolder);
+        this.ghostRecipe.setRecipe(recipe);
         Slot output = slots.get(OvenMenu.OUTPUT_MENU_SLOT);
         if (output.getItem().isEmpty()) {
             this.ghostRecipe.addIngredient(
@@ -66,7 +64,7 @@ public class OvenRecipeBookComponent extends VerticalFilterRecipeBookComponent {
                 4,
                 2,
                 OvenMenu.OUTPUT_MENU_SLOT,
-                recipeHolder,
+                recipe,
                 ingredients,
                 0
         );

@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.client.renderer.model;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.bittercat.plerocottage.PleroCottage;
 import net.bittercat.plerocottage.blockentities.StaticFoodDisplayBlockEntity;
 import net.bittercat.plerocottage.blocks.CheeseWheelBlock;
@@ -10,7 +9,7 @@ import net.bittercat.plerocottage.blocks.PortionFoodBlock;
 import net.bittercat.plerocottage.content.food.DisplayModelResources;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.registries.ForgeRegistries;
 import software.bernie.geckolib.model.GeoModel;
 
 public class StaticFoodDisplayGeoModel extends GeoModel<StaticFoodDisplayBlockEntity> {
@@ -60,7 +59,7 @@ public class StaticFoodDisplayGeoModel extends GeoModel<StaticFoodDisplayBlockEn
             return composition.main().animation();
         }
         if (animatable.getBlockState().getBlock() instanceof MultiBlockPieBlock) {
-            return ResourceLocation.parse(ANIMATION_RESOURCE);
+            return new ResourceLocation(ANIMATION_RESOURCE);
         }
         if (animatable.getBlockState().getBlock() instanceof CheeseWheelBlock) {
             int bites = animatable.getBlockState().getValue(PortionFoodBlock.BITES);
@@ -71,23 +70,23 @@ public class StaticFoodDisplayGeoModel extends GeoModel<StaticFoodDisplayBlockEn
             int bites = animatable.getBlockState().getValue(PortionFoodBlock.BITES);
             return animation(id + (bites == 0 ? "" : "_" + bites));
         }
-        return ResourceLocation.parse(ANIMATION_RESOURCE);
+        return new ResourceLocation(ANIMATION_RESOURCE);
     }
 
     private static String path(StaticFoodDisplayBlockEntity animatable) {
         Block block = animatable.getBlockState().getBlock();
-        return BuiltInRegistries.BLOCK.getKey(block).getPath();
+        return ForgeRegistries.BLOCKS.getKey(block).getPath();
     }
 
     private static ResourceLocation model(String name) {
-        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "geo/" + name + ".geo.json");
+        return new ResourceLocation(PleroCottage.MODID, "geo/" + name + ".geo.json");
     }
 
     private static ResourceLocation animation(String name) {
-        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "animations/" + name + ".animation.json");
+        return new ResourceLocation(PleroCottage.MODID, "animations/" + name + ".animation.json");
     }
 
     private static ResourceLocation texture(String name) {
-        return ResourceLocation.fromNamespaceAndPath(PleroCottage.MODID, "textures/block/" + name + ".png");
+        return new ResourceLocation(PleroCottage.MODID, "textures/block/" + name + ".png");
     }
 }

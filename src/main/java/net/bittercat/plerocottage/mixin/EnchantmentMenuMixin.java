@@ -1,7 +1,6 @@
 package net.bittercat.plerocottage.mixin;
 
 import net.bittercat.plerocottage.content.plants.Bushes;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -24,7 +23,7 @@ public abstract class EnchantmentMenuMixin {
     @Shadow public int[] levelClue;
     @Shadow private ContainerLevelAccess access;
     @Inject(method = "slotsChanged", at = @At("HEAD"), cancellable = true)
-    private void pleroCottage$specialSlotsChanged(Container container, CallbackInfo ci) {
+    private void pleroCottage$specialSlotsChanged(net.minecraft.world.Container container, CallbackInfo ci) {
         EnchantmentMenu menu = (EnchantmentMenu) (Object) this;
         ItemStack input = menu.getSlot(0).getItem();
         if (!isRaspberry(input)) {

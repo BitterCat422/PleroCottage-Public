@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.blocks;
 
-import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.blockentities.BananaBlockEntity;
@@ -27,23 +26,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BananaBunchBlock extends BaseEntityBlock {
 
-    public static final MapCodec<BananaBunchBlock> CODEC = simpleCodec(BananaBunchBlock::new);
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
     public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     private static final VoxelShape SHAPE_NORTH_SOUTH = Block.box(0.5, 0, 3, 15.5, 9.15, 13);
     private static final VoxelShape SHAPE_EAST_WEST = Block.box(3, 0, 0.5, 13, 9.15, 15.5);
-
-    public BananaBunchBlock(BlockBehaviour.Properties properties) {
-        super(properties);
-    }
 
     public BananaBunchBlock() {
         super(BlockBehaviour.Properties.of()

@@ -17,7 +17,7 @@ public final class BrewingRecipePlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath("plerocottage", "brewing_recipes");
+        return new ResourceLocation("plerocottage", "brewing_recipes");
     }
 
     @Override

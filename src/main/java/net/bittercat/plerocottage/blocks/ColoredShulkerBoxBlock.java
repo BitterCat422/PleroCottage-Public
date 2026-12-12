@@ -7,7 +7,6 @@ import java.util.List;
 import net.bittercat.plerocottage.content.blockentities.BlockEntityContent;
 import net.bittercat.plerocottage.blockentities.ColoredShulkerBoxBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -25,9 +24,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public final class ColoredShulkerBoxBlock extends ShulkerBoxBlock {
     private final String color;
@@ -64,39 +60,39 @@ public final class ColoredShulkerBoxBlock extends ShulkerBoxBlock {
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
         Level level, BlockState state, BlockEntityType<T> type) {
         return createTickerHelper(type, BlockEntityContent.COLORED_SHULKER_BOX.get(),
-            ShulkerBoxBlockEntity::tick);
+            net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity::tick);
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         ItemStack stack = super.getCloneItemStack(level, pos, state);
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof ColoredShulkerBoxBlockEntity colored) {
-            colored.saveToItem(stack, level.registryAccess());
+            colored.saveToItem(stack);
         }
         return stack;
     }
 
     @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+    public List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
         List<ItemStack> drops = super.getDrops(state, builder);
         BlockEntity blockEntity = builder.getOptionalParameter(
-            LootContextParams.BLOCK_ENTITY);
+            net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof ColoredShulkerBoxBlockEntity shulker && !drops.isEmpty()) {
-            shulker.saveToItem(drops.get(0), builder.getLevel().registryAccess());
+            shulker.saveToItem(drops.get(0));
         }
         return drops;
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (!level.isClientSide && player.isCreative()
             && blockEntity instanceof ColoredShulkerBoxBlockEntity shulker && !shulker.isEmpty()) {
             ItemStack stack = new ItemStack(this);
-            shulker.saveToItem(stack, level.registryAccess());
+            shulker.saveToItem(stack);
             if (shulker.hasCustomName()) {
-                stack.set(DataComponents.CUSTOM_NAME, shulker.getCustomName());
+                stack.setHoverName(shulker.getCustomName());
             }
             ItemEntity itemEntity = new ItemEntity(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
                 pos.getZ() + 0.5D, stack);
@@ -104,7 +100,7 @@ public final class ColoredShulkerBoxBlock extends ShulkerBoxBlock {
             level.addFreshEntity(itemEntity);
             shulker.clearContent();
         }
-        return super.playerWillDestroy(level, pos, state, player);
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     private static MapColor mapColor(String color) {

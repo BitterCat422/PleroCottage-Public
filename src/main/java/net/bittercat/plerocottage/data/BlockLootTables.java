@@ -1,9 +1,5 @@
 package net.bittercat.plerocottage.data;
 
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Holder;
 import net.bittercat.plerocottage.blocks.VineStakeBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,14 +58,11 @@ import net.bittercat.plerocottage.content.plants.PottedPlantContent;
 import net.bittercat.plerocottage.wood.WoodSet;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -85,7 +78,6 @@ import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -106,21 +98,13 @@ import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.common.Tags;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class BlockLootTables extends BlockLootSubProvider {
 
-    public BlockLootTables(HolderLookup.Provider registries) {
-        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
-    }
-
-    private Holder<Enchantment> fortune() {
-        return this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
-    }
-
-    private Holder<Enchantment> silkTouchHolder() {
-        return this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
+    public BlockLootTables() {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags());
     }
 
     @Override
@@ -130,7 +114,7 @@ public final class BlockLootTables extends BlockLootSubProvider {
             dropSelf(furniture.drawer().get());
         }
         for (var family : BuildingBlockContent.all().values()) {
-            for (DeferredHolder<Block, Block> block : family.values()) {
+            for (RegistryObject<Block> block : family.values()) {
                 dropSelf(block.get());
             }
         }
@@ -356,7 +340,7 @@ public final class BlockLootTables extends BlockLootSubProvider {
 
     /** 精准采集掉落矿石本身，否则按权重抽取两次宝石，每次受时运加成。 */
     private LootTable.Builder suspiciousOreDrops(Block ore) {
-        LootPool.Builder gems = LootPool.lootPool().setRolls(ConstantValue.exactly(2.0F)).when(doesNotHaveSilkTouch())
+        LootPool.Builder gems = LootPool.lootPool().setRolls(ConstantValue.exactly(2.0F)).when(HAS_NO_SILK_TOUCH)
             .add(gemEntry(ore, OrdinaryItemContent.GARNET.get(), 6))
             .add(gemEntry(ore, OrdinaryItemContent.TOPAZ.get(), 15))
             .add(gemEntry(ore, Items.EMERALD, 10))
@@ -367,13 +351,13 @@ public final class BlockLootTables extends BlockLootSubProvider {
             .add(gemEntry(ore, OrdinaryItemContent.BRILLIANT_DIAMOND.get(), 1));
         return LootTable.lootTable()
             .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
-                .add(LootItem.lootTableItem(ore).when(silkTouch())))
+                .add(LootItem.lootTableItem(ore).when(HAS_SILK_TOUCH)))
             .withPool(gems);
     }
 
     private LootPoolEntryContainer.Builder<?> gemEntry(Block ore, Item gem, int weight) {
         return applyExplosionDecay(ore, LootItem.lootTableItem(gem).setWeight(weight)
-            .apply(ApplyBonusCount.addOreBonusCount(fortune())));
+            .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE)));
     }
 
     /** 写法同原版西瓜：精准采集掉落整瓜，否则掉落瓜片，受时运加成且不超过 9 片。 */
@@ -382,7 +366,7 @@ public final class BlockLootTables extends BlockLootSubProvider {
         return createSilkTouchDispatchTable(melon, applyExplosionDecay(melon,
             LootItem.lootTableItem(Melons.HAMIMELON_SLICE.get())
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 7.0F)))
-                .apply(ApplyBonusCount.addUniformBonusCount(fortune()))
+                .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))
                 .apply(LimitCount.limitCount(IntRange.upperBound(9)))));
     }
 
@@ -392,7 +376,7 @@ public final class BlockLootTables extends BlockLootSubProvider {
                 LootItem.lootTableItem(seed)
                     .apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 8.0F / 15.0F)))
                     .apply(ApplyBonusCount.addBonusBinomialDistributionCount(
-                        fortune(), 0.5714286F, 1)))));
+                        Enchantments.BLOCK_FORTUNE, 0.5714286F, 1)))));
     }
 
     private LootTable.Builder cropDrops(Crops.Crop crop) {
@@ -604,11 +588,11 @@ public final class BlockLootTables extends BlockLootSubProvider {
             .when(ExplosionCondition.survivesExplosion()));
     }
 
-    private LootPool.Builder stickPool() {
+    private static LootPool.Builder stickPool() {
         return LootPool.lootPool()
             .add(LootItem.lootTableItem(Items.STICK)
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
-                .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune(),
+                .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE,
                     1 / 50F, 1 / 45F, 1 / 40F, 1 / 30F, 1 / 10F)))
             .when(shearedOrSilkTouch().invert())
             .when(ExplosionCondition.survivesExplosion());
@@ -643,13 +627,13 @@ public final class BlockLootTables extends BlockLootSubProvider {
         if (s.rareDrop() != null) {
             entries.add(LootItem.lootTableItem(s.rareDrop().get())
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(s.dropMin(), s.dropMax())))
-                .apply(ApplyBonusCount.addUniformBonusCount(fortune()))
+                .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))
                 .when(ripe)
                 .when(stateIs(bush, BerryBushBlock.RARE, true)));
         }
         entries.add(LootItem.lootTableItem(s.drop().get())
             .apply(SetItemCountFunction.setCount(UniformGenerator.between(s.dropMin(), s.dropMax())))
-            .apply(ApplyBonusCount.addUniformBonusCount(fortune()))
+            .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))
             .when(ripe));
         LootTable.Builder table = LootTable.lootTable();
         if (s.alwaysDropsSeed()) {
@@ -661,17 +645,17 @@ public final class BlockLootTables extends BlockLootSubProvider {
         return table.withPool(pool(entries));
     }
 
-    private LootPoolEntryContainer.Builder<?> harvestEntry(Item fruit, int min, int max) {
+    private static LootPoolEntryContainer.Builder<?> harvestEntry(Item fruit, int min, int max) {
         return LootItem.lootTableItem(fruit)
             .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
-            .apply(ApplyBonusCount.addUniformBonusCount(fortune()));
+            .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE));
     }
 
     private LootTable.Builder plainLeavesDrops(Block leaves, Item harvest) {
         List<LootPoolEntryContainer.Builder<?>> entries = new ArrayList<>();
         entries.add(leavesSelf(leaves));
         entries.add(LootItem.lootTableItem(harvest)
-            .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune(),
+            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE,
                 1 / 20F, 1 / 16F, 1 / 12F, 1 / 10F)));
         return LootTable.lootTable()
             .withPool(pool(entries))
@@ -686,24 +670,20 @@ public final class BlockLootTables extends BlockLootSubProvider {
         return LootItem.lootTableItem(block).when(shearedOrSilkTouch());
     }
 
-    private LootItemCondition.Builder shearedOrSilkTouch() {
+    private static LootItemCondition.Builder shearedOrSilkTouch() {
         return MatchTool.toolMatches(ItemPredicate.Builder.item()
-            .withSubPredicate(ItemSubPredicates.ENCHANTMENTS,
-                ItemEnchantmentsPredicate.enchantments(List.of(
-                    new EnchantmentPredicate(silkTouchHolder(), MinMaxBounds.Ints.atLeast(1))))))
-            .or(HAS_SHEARS);
+            .hasEnchantment(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1))))
+            .or(MatchTool.toolMatches(ItemPredicate.Builder.item().of(Tags.Items.SHEARS)));
     }
 
-    private LootItemCondition.Builder silkTouch() {
+    private static LootItemCondition.Builder silkTouch() {
         return MatchTool.toolMatches(ItemPredicate.Builder.item()
-            .withSubPredicate(ItemSubPredicates.ENCHANTMENTS,
-                ItemEnchantmentsPredicate.enchantments(List.of(
-                    new EnchantmentPredicate(silkTouchHolder(), MinMaxBounds.Ints.atLeast(1))))));
+            .hasEnchantment(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1))));
     }
 
     private LootPoolEntryContainer.Builder<?> saplingEntry(Item sapling) {
         return LootItem.lootTableItem(sapling)
-            .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune(),
+            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE,
                 1 / 20F, 1 / 16F, 1 / 12F, 1 / 10F));
     }
 
@@ -791,8 +771,8 @@ public final class BlockLootTables extends BlockLootSubProvider {
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(property, value));
     }
 
-    private static <T extends Enum<T> & StringRepresentable> LootItemCondition.Builder stageIs(
-        Block block, EnumProperty<T> property, T value) {
+    private static <T extends Enum<T> & net.minecraft.util.StringRepresentable> LootItemCondition.Builder stageIs(
+        Block block, net.minecraft.world.level.block.state.properties.EnumProperty<T> property, T value) {
         return LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(property, value));
     }
@@ -800,7 +780,7 @@ public final class BlockLootTables extends BlockLootSubProvider {
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return BlockRegistry.BLOCKS.getEntries().stream()
-            .map(holder -> (Block) holder.get()).toList();
+            .map(RegistryObject::get).toList();
     }
 }
 

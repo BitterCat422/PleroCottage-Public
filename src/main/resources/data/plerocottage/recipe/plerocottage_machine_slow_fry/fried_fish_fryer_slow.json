@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:slow_fry",
-  "input": {
-    "tag": "c:raw_fishes"
-  },
-  "output": {
-    "id": "plerocottage:fried_fish"
-  }
-}

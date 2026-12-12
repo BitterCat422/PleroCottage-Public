@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blockentities.OvenBlockEntity;
 import net.bittercat.plerocottage.machine.menus.OvenMenu;
@@ -53,9 +53,9 @@ public class OvenScreen extends BaseMachineScreen<OvenMenu> implements RecipeUpd
             1 * 26
     );
     private ImageButton recipeBookButton;
-    private SpriteButton temperatureButton;
-    private SpriteButton timeButton;
-    private SpriteButton doorButton;
+    private ImageButton temperatureButton;
+    private ImageButton timeButton;
+    private ImageButton doorButton;
     private boolean widthTooNarrow;
 
     public OvenScreen(OvenMenu menu, Inventory inventory, Component title) {
@@ -70,7 +70,8 @@ public class OvenScreen extends BaseMachineScreen<OvenMenu> implements RecipeUpd
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
         this.recipeBookButton = this.addRenderableWidget(new ImageButton(
-                this.leftPos + 5, this.topPos + 62, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+                this.leftPos + 5, this.topPos + 62, 20, 18, 0, 0, 19,
+                new ResourceLocation("textures/gui/recipe_button.png"), button -> {
                     this.recipeBookComponent.toggleVisibility();
                     this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
                     this.updateWidgetPositions();
@@ -79,13 +80,12 @@ public class OvenScreen extends BaseMachineScreen<OvenMenu> implements RecipeUpd
         this.setInitialFocus(this.recipeBookComponent);
         this.temperatureButton = this.addRenderableWidget(this.createKnob(false));
         this.timeButton = this.addRenderableWidget(this.createKnob(true));
-        this.doorButton = this.addRenderableWidget(new SpriteButton(
+        this.doorButton = this.addRenderableWidget(new ImageButton(
                 this.leftPos + 129, this.topPos + 84, DOOR_BUTTON_WIDTH, DOOR_BUTTON_HEIGHT,
-                OVEN_GUI_WIDGET, DOOR_BUTTON_X_OFFSET, DOOR_BUTTON_Y_OFFSET, 256, 256,
-                Component.empty(),
-                () -> PleroCottageMachinePacket.sendToServer(new BakeItemCraftPacket(this.blockEntity.getBlockPos()))) {
+                DOOR_BUTTON_X_OFFSET, DOOR_BUTTON_Y_OFFSET, OVEN_GUI_WIDGET,
+                button -> PleroCottageMachinePacket.sendToServer(new BakeItemCraftPacket(this.blockEntity.getBlockPos()))) {
             @Override
-            protected void renderTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v,
+            public void renderTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v,
                                       int delta, int width, int height, int textureWidth, int textureHeight) {
                 if (menu.getCookingTime() == 0 && !menu.getSlot(OvenMenu.OUTPUT_MENU_SLOT).hasItem()) {
                     RenderSystem.enableDepthTest();
@@ -116,11 +116,10 @@ public class OvenScreen extends BaseMachineScreen<OvenMenu> implements RecipeUpd
         this.updateRecipeBookVisibility();
     }
 
-    private SpriteButton createKnob(boolean time) {
-        return new SpriteButton(this.leftPos + (time ? 128 : 30), this.topPos + 7,
-                BUTTON_WIDTH, BUTTON_HEIGHT, OVEN_GUI_WIDGET, BUTTON_X_OFFSET, BUTTON_Y_OFFSET, BUTTON_HEIGHT,
-                256, 256, Component.empty(),
-                () -> {
+    private ImageButton createKnob(boolean time) {
+        return new ImageButton(this.leftPos + (time ? 128 : 30), this.topPos + 7,
+                BUTTON_WIDTH, BUTTON_HEIGHT, BUTTON_X_OFFSET, BUTTON_Y_OFFSET, BUTTON_HEIGHT,
+                OVEN_GUI_WIDGET, button -> {
                     if (this.menu.getCookingTime() != 0) return;
                     int state = time ? this.menu.getMaxCookingTime().state : this.menu.getTemperature().state;
                     PleroCottageMachinePacket.sendToServer(new SyncOvenTimeOrTemperaturePacket(
@@ -131,7 +130,7 @@ public class OvenScreen extends BaseMachineScreen<OvenMenu> implements RecipeUpd
             }
 
             @Override
-            protected void renderTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v,
+            public void renderTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v,
                                       int delta, int width, int height, int textureWidth, int textureHeight) {
                 RenderSystem.enableDepthTest();
                 int state = time ? menu.getMaxCookingTime().state : menu.getTemperature().state;
@@ -169,13 +168,13 @@ public class OvenScreen extends BaseMachineScreen<OvenMenu> implements RecipeUpd
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.updateRecipeBookVisibility();
+        this.renderBackground(graphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBackground(graphics, mouseX, mouseY, partialTick);
             this.renderBg(graphics, partialTick, mouseX, mouseY);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
         } else {
-            super.render(graphics, mouseX, mouseY, partialTick);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
+            super.render(graphics, mouseX, mouseY, partialTick);
             if (this.recipeBookButton.visible) {
                 this.recipeBookComponent.renderGhostRecipe(graphics, this.leftPos, this.topPos, false, partialTick);
             }

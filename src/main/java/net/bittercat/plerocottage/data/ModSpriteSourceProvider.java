@@ -1,23 +1,19 @@
 package net.bittercat.plerocottage.data;
 
-import java.util.concurrent.CompletableFuture;
-
 import net.bittercat.plerocottage.PleroCottage;
 import net.minecraft.client.renderer.texture.atlas.sources.DirectoryLister;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.common.data.SpriteSourceProvider;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.common.data.SpriteSourceProvider;
 
 public final class ModSpriteSourceProvider extends SpriteSourceProvider {
 
-    public ModSpriteSourceProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
-                                   ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, PleroCottage.MODID, existingFileHelper);
+    public ModSpriteSourceProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, existingFileHelper, PleroCottage.MODID);
     }
 
     @Override
-    protected void gather() {
+    protected void addSources() {
         atlas(SIGNS_ATLAS)
             .addSource(new DirectoryLister("entity/signs", "entity/signs/"))
             .addSource(new DirectoryLister("entity/signs/hanging", "entity/signs/hanging/"));

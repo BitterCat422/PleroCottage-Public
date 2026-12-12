@@ -7,10 +7,10 @@ import java.util.Map;
 
 import net.bittercat.plerocottage.init.ItemRegistry;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class DyeContent {
-    private static final Map<String, DeferredHolder<Item, Item>> DYES = Map.of(
+    private static final Map<String, RegistryObject<Item>> DYES = Map.of(
         "snow", item("snow_dye"),
         "lavender", item("lavender_dye"),
         "turquoise", item("turquoise_dye"));
@@ -18,25 +18,25 @@ public final class DyeContent {
     private DyeContent() {
     }
 
-    private static DeferredHolder<Item, Item> item(String id) {
+    private static RegistryObject<Item> item(String id) {
         return ItemRegistry.register(id, () -> new Item(new Item.Properties()));
     }
 
     public static void bootstrap() {
-        for (DeferredHolder<Item, Item> dye : DYES.values()) {
+        for (RegistryObject<Item> dye : DYES.values()) {
 
         }
     }
 
-    public static DeferredHolder<Item, Item> dye(String color) {
-        DeferredHolder<Item, Item> dye = DYES.get(color);
+    public static RegistryObject<Item> dye(String color) {
+        RegistryObject<Item> dye = DYES.get(color);
         if (dye == null) {
             throw new IllegalArgumentException("未知染料颜色：" + color);
         }
         return dye;
     }
 
-    public static Map<String, DeferredHolder<Item, Item>> all() {
+    public static Map<String, RegistryObject<Item>> all() {
         return DYES;
     }
 }

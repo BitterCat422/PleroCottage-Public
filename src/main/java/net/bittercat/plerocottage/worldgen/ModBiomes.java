@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.worldgen;
 
-import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,12 +29,12 @@ import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = PleroCottage.MODID)
+@Mod.EventBusSubscriber(modid = PleroCottage.MODID)
 public final class ModBiomes {
 
     public static final ResourceKey<Biome> MEDITERRANEAN_PLAIN =
@@ -58,10 +57,8 @@ public final class ModBiomes {
                 continue;
             }
 
-            Climate.ParameterList<Holder<Biome>> parameterList = source.parameters.left()
-                .orElseGet(() -> source.parameters.right().orElseThrow().value().parameters());
             List<Pair<Climate.ParameterPoint, Holder<Biome>>> parameters =
-                new ArrayList<>(parameterList.values());
+                new ArrayList<>(source.parameters().values());
             if (Config.enableMediterraneanPlain()) {
                 Holder<Biome> biome = biomes.getHolderOrThrow(MEDITERRANEAN_PLAIN);
                 addIfAbsent(parameters, climate(-0.25F, 0.52F, 0.12F, 1.0F, -0.37F, 0.5F,
@@ -70,12 +67,10 @@ public final class ModBiomes {
                     -0.78F, 0.68F, 1.0F, -0.68F, 0.35F), biome);
             }
 
-            MultiNoiseBiomeSource newSource =
-                MultiNoiseBiomeSource.createFromList(new Climate.ParameterList<>(parameters));
-            generator.biomeSource = newSource;
+            generator.biomeSource = MultiNoiseBiomeSource.createFromList(new Climate.ParameterList<>(parameters));
             generator.featuresPerStep = Suppliers.memoize(() -> FeatureSorter.buildFeaturesPerStep(
-                List.copyOf(newSource.possibleBiomes()),
-                biome -> generator.getBiomeGenerationSettings(biome).features(), true));
+                List.copyOf(generator.biomeSource.possibleBiomes()),
+                biome -> generator.generationSettingsGetter.apply(biome).features(), true));
 
             if (generator instanceof NoiseBasedChunkGenerator noiseGenerator) {
                 NoiseGeneratorSettings settings = ((NoiseBasedChunkGeneratorAccessor) noiseGenerator)
@@ -128,7 +123,7 @@ public final class ModBiomes {
     }
 
     private static ResourceKey<Biome> biomeKey(String name) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("plerocottage", name));
+        return ResourceKey.create(Registries.BIOME, new ResourceLocation("plerocottage", name));
     }
 
     public interface SurfaceRuleTarget {

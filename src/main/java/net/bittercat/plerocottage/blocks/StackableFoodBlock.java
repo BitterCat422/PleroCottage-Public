@@ -1,11 +1,8 @@
 package net.bittercat.plerocottage.blocks;
 
-import net.bittercat.plerocottage.content.food.FoodContent;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -18,7 +15,6 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class StackableFoodBlock extends Block {
@@ -42,15 +38,17 @@ public class StackableFoodBlock extends Block {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return new ItemStack(
-            FoodContent.item(foodName).get());
+    public net.minecraft.world.item.ItemStack getCloneItemStack(BlockState state,
+            net.minecraft.world.phys.HitResult target, BlockGetter level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player) {
+        return new net.minecraft.world.item.ItemStack(
+            net.bittercat.plerocottage.content.food.FoodContent.item(foodName).get());
     }
 
     @Override
     public VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos,
                                      CollisionContext context) {
-        return Shapes.empty();
+        return net.minecraft.world.phys.shapes.Shapes.empty();
     }
 
     @Override
@@ -75,7 +73,7 @@ public class StackableFoodBlock extends Block {
 
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                  LevelAccessor level,
+                                  net.minecraft.world.level.LevelAccessor level,
                                   BlockPos pos, BlockPos neighborPos) {
         return !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, direction, neighborState, level, pos, neighborPos);

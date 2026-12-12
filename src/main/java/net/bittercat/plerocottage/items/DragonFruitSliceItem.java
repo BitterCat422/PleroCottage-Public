@@ -9,11 +9,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class DragonFruitSliceItem extends BlockFoodItem {
-    public DragonFruitSliceItem(Block block, FoodDefinition definition) {
+    public DragonFruitSliceItem(net.minecraft.world.level.block.Block block, FoodDefinition definition) {
         super(block, definition.itemProperties(), definition.useDuration(), false,
             definition.useAnim(), null, false);
     }

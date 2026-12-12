@@ -3,7 +3,6 @@ package net.bittercat.plerocottage.machine.blockentities;
 import net.bittercat.plerocottage.machine.compat.plerocottage.SlotInputLimitManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -12,13 +11,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.InvWrapper;
 import net.bittercat.plerocottage.machine.blocks.FermenterBlock;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.machine.menus.FermenterMenu;
@@ -289,27 +287,27 @@ public class FermenterBlockEntity extends BaseMachineBlockEntity {
     }
 
     public Optional<DimFermentationRecipe> getDimRecipe() {
-        return this.dimRecipeCheck.getRecipeFor(this, this.level).map(RecipeHolder::value);
+        return this.dimRecipeCheck.getRecipeFor(this, this.level);
     }
 
     public Optional<NormalFermentationRecipe> getNormalRecipe() {
-        return this.normalRecipeCheck.getRecipeFor(this, this.level).map(RecipeHolder::value);
+        return this.normalRecipeCheck.getRecipeFor(this, this.level);
     }
 
     public Optional<BrightFermentationRecipe> getBrightRecipe() {
-        return this.brightRecipeCheck.getRecipeFor(this, this.level).map(RecipeHolder::value);
+        return this.brightRecipeCheck.getRecipeFor(this, this.level);
     }
 
     public List<DimFermentationRecipe> getAllDimRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.DIM_FERMENTATION_RECIPE_TYPE.get()).stream().map(RecipeHolder::value).toList();
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.DIM_FERMENTATION_RECIPE_TYPE.get());
     }
 
     public List<NormalFermentationRecipe> getAllNormalRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.NORMAL_FERMENTATION_RECIPE_TYPE.get()).stream().map(RecipeHolder::value).toList();
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.NORMAL_FERMENTATION_RECIPE_TYPE.get());
     }
 
     public List<BrightFermentationRecipe> getAllBrightRecipe() {
-        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.BRIGHT_FERMENTATION_RECIPE_TYPE.get()).stream().map(RecipeHolder::value).toList();
+        return this.level.getRecipeManager().getAllRecipesFor(RecipeRegistry.BRIGHT_FERMENTATION_RECIPE_TYPE.get());
     }
 
     public void playBarrelOpenSound() {
@@ -387,8 +385,8 @@ public class FermenterBlockEntity extends BaseMachineBlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
-        super.loadAdditional(pTag, registries);
+    public void load(CompoundTag pTag) {
+        super.load(pTag);
         this.isRunning = pTag.getBoolean("isRunning");
         this.cookingTime = pTag.getInt("cookingTime");
         this.maxCookingTime = pTag.getInt("maxCookingTime");
@@ -400,8 +398,8 @@ public class FermenterBlockEntity extends BaseMachineBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider registries) {
-        super.saveAdditional(pTag, registries);
+    protected void saveAdditional(CompoundTag pTag) {
+        super.saveAdditional(pTag);
         pTag.putBoolean("isRunning", this.isRunning);
         pTag.putInt("cookingTime", this.cookingTime);
         pTag.putInt("maxCookingTime", this.maxCookingTime);

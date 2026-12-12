@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.blocks;
 
-import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 
 import net.bittercat.plerocottage.blockentities.PlateBlockEntity;
@@ -13,7 +12,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -39,16 +37,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PlateBlock extends BaseEntityBlock {
-
-    public static final MapCodec<PlateBlock> CODEC = simpleCodec(PlateBlock::new);
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 2, 15);
-
     public PlateBlock() {
         this(BlockBehaviour.Properties.of()
             .mapColor(MapColor.SNOW)
@@ -100,18 +90,17 @@ public class PlateBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof PlateBlockEntity plate)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
         if (player.getItemInHand(hand).getItem() instanceof TieredSwordItem
             && hand == InteractionHand.MAIN_HAND && !player.isShiftKeyDown()
             && player.getAbilities().mayBuild && level.mayInteract(player, pos)) {
             InteractionResult eating = UtensilFoodInteraction.eatFromDisplay(level, plate, player);
             if (eating.consumesAction()) {
-                return eating == InteractionResult.SUCCESS
-                    ? ItemInteractionResult.SUCCESS
-                    : ItemInteractionResult.CONSUME;
+                return eating;
             }
         }
         ItemStack held = player.getItemInHand(hand);
@@ -127,10 +116,10 @@ public class PlateBlock extends BaseEntityBlock {
                         }
                         level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 1);
                     }
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
                 }
             }
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
         if (held.isEmpty()) {
             for (int slot = plate.getContainerSize() - 1; slot >= 0; slot--) {
@@ -140,11 +129,11 @@ public class PlateBlock extends BaseEntityBlock {
                         player.getInventory().placeItemBackInInventory(plate.removeItem(slot, 1));
                         level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1, 1);
                     }
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
                 }
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override

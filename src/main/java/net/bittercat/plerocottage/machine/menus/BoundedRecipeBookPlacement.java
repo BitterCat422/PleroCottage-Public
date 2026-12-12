@@ -10,8 +10,6 @@ import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -28,26 +26,26 @@ public final class BoundedRecipeBookPlacement {
     private BoundedRecipeBookPlacement() {
     }
 
-    public static void place(RecipeBookMenu menu, ServerPlayer player, RecipeHolder<?> recipe,
+    public static void place(RecipeBookMenu menu, ServerPlayer player, Recipe recipe,
                              boolean useMaxItems, int containerSlot, int containersPerBatch) {
         Placer placer = new Placer(menu, recipe, containerSlot, containersPerBatch);
-        placer.recipeClicked(player, recipe, useMaxItems);
+        placer.recipeClicked(player, placer.inputs, useMaxItems);
     }
 
     private static final class Placer extends ServerPlaceRecipe {
-        private final RecipeHolder<?> original;
+        private final Recipe original;
         private final Inputs inputs;
 
-        private Placer(RecipeBookMenu menu, RecipeHolder<?> original, int containerSlot, int containersPerBatch) {
+        private Placer(RecipeBookMenu menu, Recipe original, int containerSlot, int containersPerBatch) {
             super(menu);
             this.original = original;
-            this.inputs = new Inputs(original.value(), containerSlot, containersPerBatch);
+            this.inputs = new Inputs(original, containerSlot, containersPerBatch);
         }
 
         @Override
-        protected void handleRecipeClicked(RecipeHolder recipe, boolean useMaxItems) {
+        protected void handleRecipeClicked(Recipe recipe, boolean useMaxItems) {
             boolean recipeMatches = this.menu.recipeMatches(this.original);
-            int maxPossible = this.stackedContents.getBiggestCraftableStack(this.original, null);
+            int maxPossible = this.stackedContents.getBiggestCraftableStack(this.inputs, null);
             int batches = getStackSize(useMaxItems, maxPossible, recipeMatches);
             IntArrayList chosen = new IntArrayList();
             if (batches <= 0 || !this.stackedContents.canCraft(this.inputs, chosen, batches)
@@ -57,7 +55,7 @@ public final class BoundedRecipeBookPlacement {
 
             clearGrid();
             placeRecipe(this.menu.getGridWidth(), this.menu.getGridHeight(),
-                    this.menu.getResultSlotIndex(), this.original, chosen.iterator(), batches);
+                    this.menu.getResultSlotIndex(), this.inputs, chosen.iterator(), batches);
         }
 
         @Override
@@ -71,7 +69,7 @@ public final class BoundedRecipeBookPlacement {
             }
 
             int limit = Math.min(requested,
-                    this.stackedContents.getBiggestCraftableStack(this.original, requested, null));
+                    this.stackedContents.getBiggestCraftableStack(this.inputs, requested, null));
             for (int batches = limit; batches > 0; batches--) {
                 IntArrayList chosen = new IntArrayList();
                 if (!this.stackedContents.canCraft(this.inputs, chosen, batches)) {
@@ -85,8 +83,7 @@ public final class BoundedRecipeBookPlacement {
         }
 
         @Override
-        @SuppressWarnings("rawtypes")
-        public void placeRecipe(int width, int height, int result, RecipeHolder recipe,
+        public void placeRecipe(int width, int height, int result, Recipe recipe,
                                 Iterator iterator, int batches) {
             for (int target : this.inputs.targets) {
                 int stackingIndex = (Integer) iterator.next();
@@ -95,7 +92,7 @@ public final class BoundedRecipeBookPlacement {
                 if (PleroCottageCompat.isDamageableMaterial(stack)) {
                     moveDamageableToGrid(slot, this.inputs.originalIngredients.get(target), batches);
                 } else {
-                    this.addItemToSlot(stackingIndex, target, batches, 0, 0);
+                    super.addItemToSlot(new SingleIndexIterator(stackingIndex), target, batches, 0, 0);
                 }
             }
         }
@@ -219,7 +216,7 @@ public final class BoundedRecipeBookPlacement {
         }
     }
 
-    private static final class Inputs extends BaseRecipe<RecipeInput> {
+    private static final class Inputs extends BaseRecipe<Container> {
         private final Recipe original;
         private final NonNullList<Ingredient> originalIngredients;
         private final NonNullList<Ingredient> ingredients = NonNullList.create();
@@ -227,7 +224,7 @@ public final class BoundedRecipeBookPlacement {
         private final int[] amounts;
 
         private Inputs(Recipe original, int containerSlot, int containersPerBatch) {
-            super(original.getResultItem(null));
+            super(original.getId(), original.getResultItem(null));
             this.original = original;
             this.originalIngredients = original.getIngredients();
             this.amounts = new int[this.originalIngredients.size()];
@@ -248,7 +245,7 @@ public final class BoundedRecipeBookPlacement {
         }
 
         @Override
-        public boolean matches(RecipeInput container, Level level) {
+        public boolean matches(Container container, Level level) {
             return this.original.matches(container, level);
         }
 

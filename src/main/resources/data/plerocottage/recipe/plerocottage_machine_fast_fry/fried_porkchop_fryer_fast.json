@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:fast_fry",
-  "input": {
-    "item": "minecraft:cooked_porkchop"
-  },
-  "output": {
-    "id": "plerocottage:fried_porkchop"
-  }
-}

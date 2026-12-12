@@ -3,7 +3,6 @@ package net.bittercat.plerocottage.blocks;
 import net.bittercat.plerocottage.blockentities.EggIncubatorBlockEntity;
 import net.bittercat.plerocottage.config.Config;
 import net.bittercat.plerocottage.content.entities.PoultryContent;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,7 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -63,7 +62,7 @@ final class EggIncubatorHatching {
         EntityType<?> type = getHatchingMappings().get(egg);
         if (type == null) return;
         int age = type == EntityType.SNIFFER ? -54000 : -24000;
-        Entity entity = type.create(level, null,
+        Entity entity = type.create(level, null, null,
             BlockPos.containing(pos.getX() + x, pos.getY() + 1.05, pos.getZ() + z),
             MobSpawnType.MOB_SUMMONED, false, false);
         if (entity != null) {
@@ -87,10 +86,10 @@ final class EggIncubatorHatching {
             ResourceLocation itemId = ResourceLocation.tryParse(ids[0].trim());
             ResourceLocation entityId = ResourceLocation.tryParse(ids[1].trim());
             if (itemId == null || entityId == null) continue;
-            if (!BuiltInRegistries.ITEM.containsKey(itemId)
-                || !BuiltInRegistries.ENTITY_TYPE.containsKey(entityId)) continue;
-            Item mappedItem = BuiltInRegistries.ITEM.get(itemId);
-            EntityType<?> mappedEntity = BuiltInRegistries.ENTITY_TYPE.get(entityId);
+            if (!ForgeRegistries.ITEMS.containsKey(itemId)
+                || !ForgeRegistries.ENTITY_TYPES.containsKey(entityId)) continue;
+            Item mappedItem = ForgeRegistries.ITEMS.getValue(itemId);
+            EntityType<?> mappedEntity = ForgeRegistries.ENTITY_TYPES.getValue(entityId);
             if (mappedItem != null && mappedItem != Items.AIR && mappedEntity != null) {
                 mappings.putIfAbsent(mappedItem, mappedEntity);
             }

@@ -1,6 +1,5 @@
 package net.bittercat.plerocottage.machine.compat.plerocottage;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -14,8 +13,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.bittercat.plerocottage.machine.PleroCottageMachine;
 import net.bittercat.plerocottage.machine.blocks.CooktopBlock;
 
@@ -88,11 +87,11 @@ public class PleroCottageCompat {
     }
 
     public static ResourceLocation getForgeResourceLocation(String name) {
-        return ResourceLocation.fromNamespaceAndPath("c", name);
+        return ResourceLocation.fromNamespaceAndPath("forge", name);
     }
 
     public static Item getPleroCottageItem(String name) {
-        return BuiltInRegistries.ITEM.get(getPleroCottageResourceLocation(name));
+        return ForgeRegistries.ITEMS.getValue(getPleroCottageResourceLocation(name));
     }
 
     public static ItemStack getPleroCottageItemStack(String name, int count) {
@@ -104,7 +103,7 @@ public class PleroCottageCompat {
     }
 
     public static Fluid getManorBountyFluid(String name) {
-        return BuiltInRegistries.FLUID.get(getPleroCottageResourceLocation(name));
+        return ForgeRegistries.FLUIDS.getValue(getPleroCottageResourceLocation(name));
     }
 
     public static boolean isIceCreamAndCone(ItemStack itemStack) {
@@ -328,12 +327,9 @@ public class PleroCottageCompat {
 
     public static void damageItem(int amount, ItemStack stack, Level level) {
         if (level.isClientSide()) return;
-        if (!stack.isDamageableItem()) return;
-        if (stack.getDamageValue() + amount >= stack.getMaxDamage()) {
+        if (stack.hurt(amount, level.random, null)) {
             stack.shrink(1);
             stack.setDamageValue(0);
-        } else {
-            stack.setDamageValue(stack.getDamageValue() + amount);
         }
     }
 }

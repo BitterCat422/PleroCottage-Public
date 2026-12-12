@@ -1,13 +1,10 @@
 package net.bittercat.plerocottage.machine.recipes;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -16,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.bittercat.plerocottage.machine.blockentities.OvenBlockEntity;
 import net.bittercat.plerocottage.machine.compat.plerocottage.PleroCottageCompat;
 import net.bittercat.plerocottage.init.RecipeRegistry;
+import org.jetbrains.annotations.Nullable;
 
 import static net.bittercat.plerocottage.machine.blockentities.OvenBlockEntity.*;
 
@@ -25,13 +23,13 @@ public class OvenRecipe extends BaseRecipe<OvenBlockEntity> implements CookingTi
     public final Ingredient container;
     public final NonNullList<Ingredient> input;
 
-    public OvenRecipe(int temperature, int maxCookingTime, Ingredient container,
+    public OvenRecipe(ResourceLocation id, int temperature, int maxCookingTime, Ingredient container,
                       NonNullList<Ingredient> input, ItemStack output) {
-        super(output);
+        super(id, output);
         this.temperature = temperature;
         this.maxCookingTime = maxCookingTime;
         this.container = container;
-        this.input = padIngredients(input, INPUT_SLOTS.length);
+        this.input = input;
     }
 
     public boolean isTemperatureMatch(OvenBlockEntity pContainer) {
@@ -54,7 +52,7 @@ public class OvenRecipe extends BaseRecipe<OvenBlockEntity> implements CookingTi
     }
 
     @Override
-    public ItemStack assemble(OvenBlockEntity pContainer, HolderLookup.Provider pRegistryAccess) {
+    public ItemStack assemble(OvenBlockEntity pContainer, RegistryAccess pRegistryAccess) {
         ItemStack output = this.output.copy();
         int count = output.getCount();
         int multiple = Math.min(pContainer.getMaxStackSize(), output.getMaxStackSize()) / count;
@@ -120,30 +118,41 @@ public class OvenRecipe extends BaseRecipe<OvenBlockEntity> implements CookingTi
     }
 
     public static class Serializer extends BaseRecipeSerializer<OvenRecipe> {
-        private static final MapCodec<OvenRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.INT.fieldOf("temperature").forGetter(recipe -> recipe.temperature),
-            Codec.INT.fieldOf("cookingTime").forGetter(recipe -> recipe.maxCookingTime),
-            OPTIONAL_INGREDIENT_CODEC.optionalFieldOf("container", Ingredient.EMPTY).forGetter(recipe -> recipe.container),
-            INGREDIENT_LIST_CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
-            ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
-        ).apply(instance, OvenRecipe::new));
-
-        private static final StreamCodec<RegistryFriendlyByteBuf, OvenRecipe> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.INT, recipe -> recipe.temperature,
-            ByteBufCodecs.INT, recipe -> recipe.maxCookingTime,
-            Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.container,
-            INGREDIENT_LIST_STREAM_CODEC, recipe -> recipe.input,
-            ItemStack.STREAM_CODEC, recipe -> recipe.output,
-            OvenRecipe::new);
-
         @Override
-        public MapCodec<OvenRecipe> codec() {
-            return CODEC;
+        public OvenRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
+            return new OvenRecipe(
+                    pRecipeId,
+                    this.getInt(pSerializedRecipe, "temperature"),
+                    this.getCookingTime(pSerializedRecipe),
+                    this.getContainer(pSerializedRecipe),
+                    this.getInput(pSerializedRecipe, INPUT_SLOTS.length),
+                    this.getOutput(pSerializedRecipe)
+            );
         }
 
         @Override
-        public StreamCodec<RegistryFriendlyByteBuf, OvenRecipe> streamCodec() {
-            return STREAM_CODEC;
+        public @Nullable OvenRecipe fromNetwork(ResourceLocation pRecipeId, FriendlyByteBuf pBuffer) {
+            return new OvenRecipe(
+                    pRecipeId,
+                    this.getInt(pBuffer),
+                    this.getCookingTime(pBuffer),
+                    this.getContainer(pBuffer),
+                    this.getInput(pBuffer, INPUT_SLOTS.length),
+                    this.getOutput(pBuffer)
+            );
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf pBuffer, OvenRecipe pRecipe) {
+            this.toInt(pBuffer, pRecipe.temperature);
+            this.toCookingTime(pBuffer, pRecipe.maxCookingTime);
+            this.toContainer(pBuffer, pRecipe.container);
+            NonNullList<Ingredient> input = NonNullList.withSize(INPUT_SLOTS.length, Ingredient.EMPTY);
+            for (int index = 0; index < Math.min(input.size(), pRecipe.input.size()); index++) {
+                input.set(index, pRecipe.input.get(index));
+            }
+            this.toInput(pBuffer, input);
+            this.toOutput(pBuffer, pRecipe.output);
         }
     }
 }

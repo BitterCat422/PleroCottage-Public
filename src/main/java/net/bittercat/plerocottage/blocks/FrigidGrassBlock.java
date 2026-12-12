@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class FrigidGrassBlock extends FlowerBlock {
 
     public FrigidGrassBlock() {
-        super(MobEffects.MOVEMENT_SPEED, 100, BlockBehaviour.Properties.of()
+        super(() -> MobEffects.MOVEMENT_SPEED, 100, BlockBehaviour.Properties.of()
             .mapColor(MapColor.WARPED_WART_BLOCK)
             .sound(SoundType.GRASS)
             .instabreak()
@@ -36,7 +36,7 @@ public final class FrigidGrassBlock extends FlowerBlock {
     }
 
     @Override
-    public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, Mob entity) {
-        return PathType.OPEN;
+    public BlockPathTypes getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, Mob entity) {
+        return BlockPathTypes.OPEN;
     }
 }

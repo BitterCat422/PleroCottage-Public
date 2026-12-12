@@ -1,43 +1,57 @@
 package net.bittercat.plerocottage.capability;
 
-import net.bittercat.plerocottage.PleroCottage;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import net.neoforged.neoforge.attachment.IAttachmentSerializer;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.common.util.INBTSerializable;
+import net.minecraftforge.common.util.LazyOptional;
+import net.bittercat.plerocottage.PleroCottage;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 
-public final class TomatoKnowledgeProvider {
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
-    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
-        DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, PleroCottage.MODID);
+@Mod.EventBusSubscriber(modid = PleroCottage.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+public final class TomatoKnowledgeProvider implements ICapabilityProvider,
+    INBTSerializable<CompoundTag> {
+    public static final Capability<TomatoKnowledge> CAPABILITY =
+        CapabilityManager.get(new CapabilityToken<>() {});
+    public static final ResourceLocation ID =
+        new ResourceLocation(PleroCottage.MODID, TomatoKnowledge.ID);
 
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<TomatoKnowledge>> TOMATO_KNOWLEDGE =
-        ATTACHMENT_TYPES.register(TomatoKnowledge.ID, () -> AttachmentType.builder(TomatoKnowledge::new)
-            .serialize(new TomatoKnowledgeSerializer())
-            .copyOnDeath()
-            .build());
+    private final TomatoKnowledge knowledge = new TomatoKnowledge();
+    private final LazyOptional<TomatoKnowledge> optional = LazyOptional.of(() -> knowledge);
 
-    private TomatoKnowledgeProvider() {
+    @SubscribeEvent
+    public static void register(RegisterCapabilitiesEvent event) {
+        event.register(TomatoKnowledge.class);
     }
 
-    private static final class TomatoKnowledgeSerializer
-        implements IAttachmentSerializer<CompoundTag, TomatoKnowledge> {
-        @Override
-        public TomatoKnowledge read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider registries) {
-            TomatoKnowledge knowledge = new TomatoKnowledge();
-            knowledge.load(tag);
-            return knowledge;
-        }
+    @Override
+    @Nonnull
+    public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
+        return capability == CAPABILITY ? optional.cast() : LazyOptional.empty();
+    }
 
-        @Override
-        public CompoundTag write(TomatoKnowledge knowledge, HolderLookup.Provider registries) {
-            CompoundTag tag = new CompoundTag();
-            knowledge.save(tag);
-            return tag;
-        }
+    @Override
+    public CompoundTag serializeNBT() {
+        CompoundTag tag = new CompoundTag();
+        knowledge.save(tag);
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(CompoundTag tag) {
+        knowledge.load(tag);
+    }
+
+    public void invalidate() {
+        optional.invalidate();
     }
 }

@@ -12,13 +12,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.bittercat.plerocottage.items.ConsumableItem;
 import net.minecraft.world.effect.MobEffects;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public record FoodDefinition(String name, int nutrition, float saturation, boolean meat, boolean alwaysEat,
                              int stackSize, Rarity rarity, int useDuration, UseAnim useAnim) {
@@ -587,7 +586,7 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
     public Item item() {
         return new Item(itemProperties()) {
             @Override
-            public int getUseDuration(ItemStack stack, LivingEntity entity) {
+            public int getUseDuration(ItemStack stack) {
                 return useDuration;
             }
 
@@ -606,7 +605,7 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
         if (itemName) {
             return new ItemNameBlockItem(block, itemProperties()) {
                 @Override
-                public int getUseDuration(ItemStack stack, LivingEntity entity) {
+                public int getUseDuration(ItemStack stack) {
                     return useDuration;
                 }
 
@@ -618,7 +617,7 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
         }
         return new BlockItem(block, itemProperties()) {
             @Override
-            public int getUseDuration(ItemStack stack, LivingEntity entity) {
+            public int getUseDuration(ItemStack stack) {
                 return useDuration;
             }
 
@@ -643,10 +642,6 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
         FoodDefinition definition = DEFINITIONS.get(name);
         if (definition == null) throw new IllegalArgumentException("缺少食物定义：" + name);
         return definition;
-    }
-
-    public static java.util.Collection<FoodDefinition> all() {
-        return DEFINITIONS.values();
     }
 
     public static FoodDefinition of(String name, int nutrition, float saturation, boolean meat,
@@ -682,9 +677,12 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
                                               boolean meat, boolean alwaysEat, UseAnim useAnim) {
         FoodProperties.Builder builder = new FoodProperties.Builder()
             .nutrition(nutrition)
-            .saturationModifier(saturation);
+            .saturationMod(saturation);
+        if (meat) {
+            builder.meat();
+        }
         if (alwaysEat) {
-            builder.alwaysEdible();
+            builder.alwaysEat();
         }
         addEffects(builder, name);
         addFormerFruitEffects(builder, name, useAnim);
@@ -692,7 +690,7 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
     }
 
     private static void addFormerFruitEffects(FoodProperties.Builder builder, String name, UseAnim useAnim) {
-        List<DeferredHolder<MobEffect, MobEffect>> effects = FRUIT_EFFECTS.get(name);
+        List<RegistryObject<MobEffect>> effects = FRUIT_EFFECTS.get(name);
         if (effects == null) {
             return;
         }
@@ -700,12 +698,12 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
         boolean drink = useAnim == UseAnim.DRINK;
         int amplifier = drink ? (rare ? 5 : 3) : (rare ? 9 : 7);
         int duration = drink ? (rare ? 21_600 : 14_400) : (rare ? 10_800 : 7_200);
-        for (DeferredHolder<MobEffect, MobEffect> effect : effects) {
-            builder.effect(() -> new MobEffectInstance(effect, duration, amplifier, false, true), 1.0F);
+        for (RegistryObject<MobEffect> effect : effects) {
+            builder.effect(() -> new MobEffectInstance(effect.get(), duration, amplifier, false, true), 1.0F);
         }
     }
 
-    private static final Map<String, List<DeferredHolder<MobEffect, MobEffect>>> FRUIT_EFFECTS = fruitEffects();
+    private static final Map<String, List<RegistryObject<MobEffect>>> FRUIT_EFFECTS = fruitEffects();
     private static final Set<String> RARE_EFFECT_FOODS = Set.of(
         "glass_of_white_wine", "brandy", "mince_pie", "glass_of_starfruit_wine", "earl_grey_tea",
         "jewellery_box_salad", "prune", "frutas_con_chamoy", "starfruit_wine",
@@ -717,8 +715,8 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
         "glass_of_champagne", "muscat_grape_paleta", "citrus_bavarois", "gooseberry_fool",
         "blackberry_bubble_gum", "bomb_paleta");
 
-    private static Map<String, List<DeferredHolder<MobEffect, MobEffect>>> fruitEffects() {
-        Map<String, List<DeferredHolder<MobEffect, MobEffect>>> effects = new java.util.HashMap<>();
+    private static Map<String, List<RegistryObject<MobEffect>>> fruitEffects() {
+        Map<String, List<RegistryObject<MobEffect>>> effects = new java.util.HashMap<>();
         addFruitEffect(effects, MobEffectContent.BURSTING_BERRY,
             "figgy_pudding", "strawberry_shortcake", "colorful_fruit_parfait", "pink_snowman_paleta",
             "pavlova_cake_slice", "strawberry_donut", "pudding_a_la_mode", "pineberry_pon_de_ring",
@@ -811,8 +809,8 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
         return Map.copyOf(effects);
     }
 
-    private static void addFruitEffect(Map<String, List<DeferredHolder<MobEffect, MobEffect>>> effects,
-                                       DeferredHolder<MobEffect, MobEffect> effect,
+    private static void addFruitEffect(Map<String, List<RegistryObject<MobEffect>>> effects,
+                                       RegistryObject<MobEffect> effect,
                                        String... names) {
         for (String name : names) {
             effects.computeIfAbsent(name, ignored -> new java.util.ArrayList<>()).add(effect);
@@ -834,35 +832,35 @@ public record FoodDefinition(String name, int nutrition, float saturation, boole
         }
         if (MENTHOL_AWAKENING_FOODS.contains(name)) {
             builder.effect(() -> new MobEffectInstance(
-                MobEffectContent.MENTHOL_AWAKENING, 1800, 0, false, true), 1.0F);
+                MobEffectContent.MENTHOL_AWAKENING.get(), 1800, 0, false, true), 1.0F);
         }
         if (WINE_GLASSES.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.TIPSY, 1800, 1, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.TIPSY.get(), 1800, 1, false, true), 1.0F);
         } else if (WINE.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.TIPSY, 1800, 3, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.TIPSY.get(), 1800, 3, false, true), 1.0F);
         }
         if (STRONG_COFFEE.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.INNER_FOCUS, 9600, 5, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.INNER_FOCUS.get(), 9600, 5, false, true), 1.0F);
         } else if (WEAK_COFFEE.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.INNER_FOCUS, 4800, 1, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.INNER_FOCUS.get(), 4800, 1, false, true), 1.0F);
         } else if (COFFEE.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.INNER_FOCUS, 7200, 3, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.INNER_FOCUS.get(), 7200, 3, false, true), 1.0F);
         }
         if (PALETERIA.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.ICE_BARRIER, 7200, 3, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.ICE_BARRIER.get(), 7200, 3, false, true), 1.0F);
         }
         if (ICE_CREAM.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.SNOW_VEIL, 7200, 3, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.SNOW_VEIL.get(), 7200, 3, false, true), 1.0F);
         }
         if (TEA.contains(name)) {
             builder.effect(() -> new MobEffectInstance(
-                MILK_TEA.contains(name) ? MobEffectContent.PURITY : MobEffectContent.FRAGRANT,
+                MILK_TEA.contains(name) ? MobEffectContent.PURITY.get() : MobEffectContent.FRAGRANT.get(),
                 1, 1, false, true), 1.0F);
         }
         if (NUT_LEVEL_TWO.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.WALLNUT_FIRST_AID, 7200, 1, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.WALLNUT_FIRST_AID.get(), 7200, 1, false, true), 1.0F);
         } else if (NUT_LEVEL_ONE.contains(name)) {
-            builder.effect(() -> new MobEffectInstance(MobEffectContent.WALLNUT_FIRST_AID, 7200, 0, false, true), 1.0F);
+            builder.effect(() -> new MobEffectInstance(MobEffectContent.WALLNUT_FIRST_AID.get(), 7200, 0, false, true), 1.0F);
         }
     }
 

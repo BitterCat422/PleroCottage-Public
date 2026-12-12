@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:slow_fry",
-  "input": {
-    "item": "plerocottage:sweet_dough"
-  },
-  "output": {
-    "id": "plerocottage:donut"
-  }
-}

@@ -1,9 +1,0 @@
-{
-  "type": "plerocottage:fast_fry",
-  "input": {
-    "item": "plerocottage:naan"
-  },
-  "output": {
-    "id": "plerocottage:you_tiao"
-  }
-}

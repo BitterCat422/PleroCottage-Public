@@ -74,6 +74,6 @@ public final class StageFiveHatModels {
     }
 
     private static ModelLayerLocation layer(String name) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("plerocottage", name), "main");
+        return new ModelLayerLocation(new ResourceLocation("plerocottage", name), "main");
     }
 }

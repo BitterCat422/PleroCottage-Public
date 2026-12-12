@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "minecraft:forest",
-  "features": "plerocottage:lucky_clovers",
-  "step": "vegetal_decoration"
-}

@@ -1,8 +1,8 @@
 {
   "type": "create:mixing",
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "c:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "create"
     }
   ],
@@ -34,9 +34,9 @@
   ],
   "results": [
     {
-      "fluid": "plerocottage:olive_oil",
+      "id": "plerocottage:olive_oil",
       "amount": 1000
     }
   ],
-  "heatRequirement": "heated"
+  "heat_requirement": "heated"
 }

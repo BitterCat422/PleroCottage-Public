@@ -1,32 +1,33 @@
 {
-    "type":"create:mixing",
-    "conditions": [
-        {
-            "type": "c:mod_loaded",
-            "modid": "create"
-        }
-    ],
-    "ingredients": [
+  "type": "create:mixing",
+  "neoforge:conditions": [
     {
-  	  "tag": "c:fruits/blueberries"
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "ingredients": [
+    {
+      "tag": "c:fruits/blueberries"
     },
     {
-  	  "tag": "c:fruits/blueberries"
+      "tag": "c:fruits/blueberries"
     },
     {
-  	  "tag": "c:fruits/blueberries"
+      "tag": "c:fruits/blueberries"
     },
     {
-  	  "tag": "c:fruits/blueberries"
+      "tag": "c:fruits/blueberries"
     },
     {
       "fluid": "plerocottage:vanilla_ice_cream_fluid",
-      "amount": 1000
+      "amount": 1000,
+      "type": "neoforge:single"
     }
   ],
   "results": [
     {
-      "fluid": "plerocottage:blueberry_ice_cream_fluid",
+      "id": "plerocottage:blueberry_ice_cream_fluid",
       "amount": 1000
     }
   ]
